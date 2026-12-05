@@ -1,0 +1,50 @@
+.market-intro { display:none }
+.storefront .site-home-link { display:flex; align-items:center; gap:9px }
+.market-logo { width:32px; height:32px; object-fit:contain }
+.storefront { --menu-accent:#bd410a; --menu-blush:#fff0e4; --rust:#bf400c; background:#fcf6ef }
+.storefront .hero { background-image:linear-gradient(90deg,#361806e8,transparent),url('/restaurant/Sushi-thien-long-paradies.jpg') }
+@media(max-width:700px){
+ .storefront .topbar { position:relative;display:grid;height:auto;padding:22px 18px 17px;gap:16px;grid-template-columns:1fr auto;grid-template-areas:"brand language" "intro intro" "search search"; background:linear-gradient(90deg,#371603f5,#4d200ab8 47%,#27140c30),url('/restaurant/Sushi-thien-long-paradies.jpg') center/cover;color:white;border:0 }
+ .storefront .identity { grid-area:brand }
+ .storefront .identity b {color:white;font-size:20px}
+ .storefront .language-picker {grid-area:language}
+ .market-intro {display:block;grid-area:intro}
+ .market-intro h1 {font-size:clamp(25px,6vw,34px);max-width:12ch;line-height:1.08;letter-spacing:-.035em;margin:0 0 8px;color:white;font-weight:700}
+ .market-intro p {font-size:13px;max-width:25ch;line-height:1.5;margin:0}
+ .storefront .topbar .header-search {grid-area:search;background:white;min-height:44px;color:#614936;border-radius:16px}
+ .storefront .catalog>.hero {display:none}
+ .storefront .mobile-navigation {position:relative;top:auto;margin:0;background:transparent;border:0}
+ .storefront .mobile-navigation .categories {gap:8px;padding:4px 0}
+ .storefront .mobile-navigation .categories button:is(.active,:not(.active)) {display:flex;flex-direction:column;justify-content:center;gap:5px;width:76px;height:76px;padding:5px;border-radius:16px;background:#fff;color:#36271f;box-shadow:0 2px 8px #6739110c}
+ .storefront .mobile-navigation .categories button.active {background:linear-gradient(145deg,#ffaf67,#ff871e);color:#431e08}
+ .category-thumb {width:36px;height:36px;object-fit:cover;border-radius:50%}
+ .category-indicator {display:none}
+ .storefront .menu-section .grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .storefront .menu-section .item {display:flex;flex-direction:column;height:auto;min-width:0;gap:0;border-radius:16px;overflow:hidden;background:white}
+ .storefront .menu-section .item .photo {width:100%;height:auto;min-height:0;flex:none;aspect-ratio:1.65;border-radius:0}
+ .storefront .menu-section .item .photo img {width:100%;height:100%;border-radius:0}
+ .storefront .menu-section .item .item-body {padding:10px;width:100%;gap:4px}
+ .storefront .menu-section .item h3 {font-weight:650;font-size:14px;line-height:1.35;min-height:2.7em;margin:0}
+ .storefront .menu-section .item .row {display:flex;flex-wrap:wrap;align-content:end;align-items:center;justify-content:space-between;gap:4px}
+ .storefront .item .row .qty {margin-left:auto;flex:0 0 84px;justify-content:flex-end;background:transparent}
+ .storefront .section-head h2 {font-weight:700;color:#30221b;font-size:21px}
+ .storefront .menu-section {scroll-margin-top:12px}
+}
+@media (max-width:700px) {
+  .storefront .topbar .header-search {
+    width: 80%;
+    border: 0;
+    border-radius: 999px;
+  }
+  .storefront .topbar .header-search:focus-within {
+    background: #fff5eb;
+    box-shadow: none;
+  }
+  .storefront .topbar .language-trigger[data-slot=select-trigger] {
+    height: 30px;
+    min-height: 30px;
+    padding-inline: 8px;
+    border-radius: 999px;
+  }
+  .storefront .language-trigger > svg { display: none; }
+}

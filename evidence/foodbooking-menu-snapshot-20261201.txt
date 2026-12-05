@@ -1,0 +1,2113 @@
+### Page
+- Page URL: https://www.foodbooking.com/ordering/restaurant/menu?restaurant_uid=905aefc7-97b6-4aee-9b13-b4d7eeb4a056
+- Page Title: Thien Long Paradies Restaurant - Menu
+- Console: 0 errors, 1 warnings
+### Snapshot
+```yaml
+- generic [ref=e5]:
+  - progressbar
+  - generic [ref=e8]:
+    - generic [ref=e9]:
+      - generic [ref=e10]:
+        - heading "Thien Long Paradies Restaurant" [level=1] [ref=e12]
+        - button "Menu" [ref=e13] [cursor=pointer]
+        - button "Info" [ref=e16] [cursor=pointer]
+        - button "Checkout" [ref=e19] [cursor=pointer]
+      - generic [ref=e23]:
+        - generic [ref=e25]:
+          - generic "You can place online orders at these online opening hours." [ref=e26]
+          - button "See Opening Hours" [ref=e27] [cursor=pointer]
+        - button "Close" [active] [ref=e28] [cursor=pointer]
+    - region "scrollable content" [ref=e35]:
+      - generic [ref=e44]:
+        - generic [ref=e45]:
+          - heading "VORSPEISEN" [level=2] [ref=e47]
+          - generic [ref=e48]:
+            - button "S1. Miso Suppe (6) - 4,90 € - Tofu, Seetang, Lauchzwiebeln & Miso-Paste" [ref=e49] [cursor=pointer]:
+              - generic [ref=e50]:
+                - generic [ref=e51]:
+                  - heading "S1. Miso Suppe (6)" [level=3] [ref=e52]
+                  - generic [ref=e53]: Tofu, Seetang, Lauchzwiebeln & Miso-Paste
+                - generic [ref=e54]:
+                  - generic [ref=e55]: 4,90
+                  - group [ref=e56]
+            - button "S2. Miso Sake Suppe (6) - 5,90 € - Lachs, Seetang, Lauchzwiebeln & Miso-Paste" [ref=e58] [cursor=pointer]:
+              - generic [ref=e59]:
+                - generic [ref=e60]:
+                  - heading "S2. Miso Sake Suppe (6)" [level=3] [ref=e61]
+                  - generic [ref=e62]: Lachs, Seetang, Lauchzwiebeln & Miso-Paste
+                - generic [ref=e63]:
+                  - generic [ref=e64]: 5,90
+                  - group [ref=e65]
+            - button "S3. Goma Wakame Algensalat - 6,90 €" [ref=e67] [cursor=pointer]:
+              - generic [ref=e68]:
+                - heading "S3. Goma Wakame Algensalat" [level=3] [ref=e70]
+                - generic [ref=e71]:
+                  - generic [ref=e72]: 6,90
+                  - group [ref=e73]
+            - button "S5. Edamame - 6,90 € - Grüne Sojabohnen, blanchiert" [ref=e75] [cursor=pointer]:
+              - generic [ref=e76]:
+                - generic [ref=e77]:
+                  - heading "S5. Edamame" [level=3] [ref=e78]
+                  - generic [ref=e79]: Grüne Sojabohnen, blanchiert
+                - generic [ref=e80]:
+                  - generic [ref=e81]: 6,90
+                  - group [ref=e82]
+            - button "S6. Panierte Garnelen (1) 5 Stück - 7,90 € - mit süß-scharfer Chili-Soße" [ref=e84] [cursor=pointer]:
+              - generic [ref=e85]:
+                - generic [ref=e86]:
+                  - heading "S6. Panierte Garnelen (1) 5 Stück" [level=3] [ref=e87]
+                  - generic [ref=e88]: mit süß-scharfer Chili-Soße
+                - generic [ref=e89]:
+                  - generic [ref=e90]: 7,90
+                  - group [ref=e91]
+            - button "01. Peking Suppe (3) - 4,90 €" [ref=e93] [cursor=pointer]:
+              - generic [ref=e94]:
+                - heading "01. Peking Suppe (3)" [level=3] [ref=e96]
+                - generic [ref=e97]:
+                  - generic [ref=e98]: 4,90
+                  - group [ref=e99]
+            - button "02. Wantan Suppe - 5,90 €" [ref=e101] [cursor=pointer]:
+              - generic [ref=e102]:
+                - heading "02. Wantan Suppe" [level=3] [ref=e104]
+                - generic [ref=e105]:
+                  - generic [ref=e106]: 5,90
+                  - group [ref=e107]
+            - button "03. Gemüsesuppe - 4,90 €" [ref=e109] [cursor=pointer]:
+              - generic [ref=e110]:
+                - heading "03. Gemüsesuppe" [level=3] [ref=e112]
+                - generic [ref=e113]:
+                  - generic [ref=e114]: 4,90
+                  - group [ref=e115]
+            - button "04. Hühnerfleisch-Suppe - 5,50 €" [ref=e117] [cursor=pointer]:
+              - generic [ref=e118]:
+                - heading "04. Hühnerfleisch-Suppe" [level=3] [ref=e120]
+                - generic [ref=e121]:
+                  - generic [ref=e122]: 5,50
+                  - group [ref=e123]
+            - button "05. Krabben Chips - 4,50 €" [ref=e125] [cursor=pointer]:
+              - generic [ref=e126]:
+                - heading "05. Krabben Chips" [level=3] [ref=e128]
+                - generic [ref=e129]:
+                  - generic [ref=e130]: 4,50
+                  - group [ref=e131]
+            - button "06. Mini Frühlingsrollen- 8 Stück - 5,90 € - vegetarisch" [ref=e133] [cursor=pointer]:
+              - generic [ref=e134]:
+                - generic [ref=e135]:
+                  - heading "06. Mini Frühlingsrollen- 8 Stück" [level=3] [ref=e136]
+                  - generic [ref=e137]: vegetarisch
+                - generic [ref=e138]:
+                  - generic [ref=e139]: 5,90
+                  - group [ref=e140]
+            - button "07. Frühlingsrollen - 2 Stück - 6,90 € - mit Putenfleisch" [ref=e142] [cursor=pointer]:
+              - generic [ref=e143]:
+                - generic [ref=e144]:
+                  - heading "07. Frühlingsrollen - 2 Stück" [level=3] [ref=e145]
+                  - generic [ref=e146]: mit Putenfleisch
+                - generic [ref=e147]:
+                  - generic [ref=e148]: 6,90
+                  - group [ref=e149]
+            - button "08. Sate Hühnchen-Spieß - 6,90 € - mit Erdnusssoße" [ref=e151] [cursor=pointer]:
+              - generic [ref=e152]:
+                - generic [ref=e153]:
+                  - heading "08. Sate Hühnchen-Spieß" [level=3] [ref=e154]
+                  - generic [ref=e155]: mit Erdnusssoße
+                - generic [ref=e156]:
+                  - generic [ref=e157]: 6,90
+                  - group [ref=e158]
+            - img "VORSPEISEN" [ref=e160]
+            - button "09. Gebackener Wantan (5) - 6 Stück - 6,90 €" [ref=e161] [cursor=pointer]:
+              - generic [ref=e162]:
+                - heading "09. Gebackener Wantan (5) - 6 Stück" [level=3] [ref=e164]
+                - generic [ref=e165]:
+                  - generic [ref=e166]: 6,90
+                  - group [ref=e167]
+            - button "10. Gemischter Salat (7) - 5,50 € - mit Joghurt-Dressing" [ref=e169] [cursor=pointer]:
+              - generic [ref=e170]:
+                - generic [ref=e171]:
+                  - heading "10. Gemischter Salat (7)" [level=3] [ref=e172]
+                  - generic [ref=e173]: mit Joghurt-Dressing
+                - generic [ref=e174]:
+                  - generic [ref=e175]: 5,50
+                  - group [ref=e176]
+            - button "11. Hühnerfleisch-Salat - 6,50 € - mit Joghurt-Dressing" [ref=e178] [cursor=pointer]:
+              - generic [ref=e179]:
+                - generic [ref=e180]:
+                  - heading "11. Hühnerfleisch-Salat" [level=3] [ref=e181]
+                  - generic [ref=e182]: mit Joghurt-Dressing
+                - generic [ref=e183]:
+                  - generic [ref=e184]: 6,50
+                  - group [ref=e185]
+            - button "12. Gebackener Hühnerfleisch Salat (7) - 6,90 €" [ref=e187] [cursor=pointer]:
+              - generic [ref=e188]:
+                - heading "12. Gebackener Hühnerfleisch Salat (7)" [level=3] [ref=e190]
+                - generic [ref=e191]:
+                  - generic [ref=e192]: 6,90
+                  - group [ref=e193]
+            - button "13. Garnelensalat (7) - 6,90 € - mit Joghurt-Dressing" [ref=e195] [cursor=pointer]:
+              - generic [ref=e196]:
+                - generic [ref=e197]:
+                  - heading "13. Garnelensalat (7)" [level=3] [ref=e198]
+                  - generic [ref=e199]: mit Joghurt-Dressing
+                - generic [ref=e200]:
+                  - generic [ref=e201]: 6,90
+                  - group [ref=e202]
+            - button "14. Vietnamesischer Salat - 7,90 € - verschiedene Salate mit vielen frischen vietnamesischen & deutschen Kräutern, Limetten-Dressing" [ref=e204] [cursor=pointer]:
+              - generic [ref=e205]:
+                - generic [ref=e206]:
+                  - heading "14. Vietnamesischer Salat" [level=3] [ref=e207]
+                  - generic [ref=e208]: verschiedene Salate mit vielen frischen vietnamesischen & deutschen Kräutern, Limetten-Dressing
+                - generic [ref=e209]:
+                  - generic [ref=e210]: 7,90
+                  - group [ref=e211]
+            - button "15A. VORSPEISEN FÜR 2 PERSONEN - 11,80 € - 2x 4 Mini-Frühlingsrollen (vegetarisch), 2x Krabbenchips, 2x 4 gebackener Wan-Tan" [ref=e213] [cursor=pointer]:
+              - generic [ref=e214]:
+                - generic [ref=e215]:
+                  - heading "15A. VORSPEISEN FÜR 2 PERSONEN" [level=3] [ref=e216]
+                  - generic [ref=e217]: 2x 4 Mini-Frühlingsrollen (vegetarisch), 2x Krabbenchips, 2x 4 gebackener Wan-Tan
+                - generic [ref=e218]:
+                  - generic [ref=e219]: 11,80
+                  - group [ref=e220]
+            - button "15B. VORSPEISEN FÜR 2 PERSONEN - 15,80 € - 2x 2 Frühlingsrollen ( mit Putenfleisch), 2x 4 gebackene Wan-Tan, 2x 4 panierte Garnelen" [ref=e222] [cursor=pointer]:
+              - generic [ref=e223]:
+                - generic [ref=e224]:
+                  - heading "15B. VORSPEISEN FÜR 2 PERSONEN" [level=3] [ref=e225]
+                  - generic [ref=e226]: 2x 2 Frühlingsrollen ( mit Putenfleisch), 2x 4 gebackene Wan-Tan, 2x 4 panierte Garnelen
+                - generic [ref=e227]:
+                  - generic [ref=e228]: 15,80
+                  - group [ref=e229]
+            - button "16.Sommerrollen - 5,90 € - frische Sommerrollen aus zartem Reispapier gefüllt mit Reisbandnudeln, Saisonsalat, Erdnüsse, frische Kräuter und Limettendressing" [ref=e231] [cursor=pointer]:
+              - generic [ref=e232]:
+                - generic [ref=e233]:
+                  - heading "16.Sommerrollen" [level=3] [ref=e234]
+                  - generic [ref=e235]: frische Sommerrollen aus zartem Reispapier gefüllt mit Reisbandnudeln, Saisonsalat, Erdnüsse, frische Kräuter und Limettendressing
+                - generic [ref=e236]:
+                  - generic [ref=e237]: 5,90
+                  - group [ref=e238]
+        - generic [ref=e240]:
+          - generic [ref=e241]:
+            - heading "GROSSE VORSPEISE" [level=2] [ref=e242]
+            - generic [ref=e243]: Für 2 Personen
+          - generic [ref=e244]:
+            - button "15A - 11,80 € - Krabben Chips, 4 Mini Frühlingsrollen ( vegetarisch), 4 gebackene Wantan" [ref=e245] [cursor=pointer]:
+              - generic [ref=e246]:
+                - generic [ref=e247]:
+                  - heading "15A" [level=3] [ref=e248]
+                  - generic [ref=e249]: Krabben Chips, 4 Mini Frühlingsrollen ( vegetarisch), 4 gebackene Wantan
+                - generic [ref=e250]:
+                  - generic [ref=e251]: 11,80
+                  - group [ref=e252]
+            - button "15B - 15,80 € - 2 Frühlingsrollen mit Putenfleisch, 4 gebackene Wantan, 4 Panierte Garnelen" [ref=e254] [cursor=pointer]:
+              - generic [ref=e255]:
+                - generic [ref=e256]:
+                  - heading "15B" [level=3] [ref=e257]
+                  - generic [ref=e258]: 2 Frühlingsrollen mit Putenfleisch, 4 gebackene Wantan, 4 Panierte Garnelen
+                - generic [ref=e259]:
+                  - generic [ref=e260]: 15,80
+                  - group [ref=e261]
+        - generic [ref=e263]:
+          - heading "THAILÄNDISCHE SUPPEN" [level=2] [ref=e265]
+          - generic [ref=e266]:
+            - button "T1. Tom Yam Gai, scharf - 5,90 € - Thailändische Hühnerfleisch-Suppe" [ref=e267] [cursor=pointer]:
+              - generic [ref=e268]:
+                - generic [ref=e269]:
+                  - heading "T1. Tom Yam Gai, scharf" [level=3] [ref=e270]
+                  - generic [ref=e271]: Thailändische Hühnerfleisch-Suppe
+                - generic [ref=e272]:
+                  - generic [ref=e273]: 5,90
+                  - group [ref=e274]
+            - button "T2. Tom Yam Gung, scharf (7) - 6,90 € - Thailändische Garnelen-Suppe" [ref=e276] [cursor=pointer]:
+              - generic [ref=e277]:
+                - generic [ref=e278]:
+                  - heading "T2. Tom Yam Gung, scharf (7)" [level=3] [ref=e279]
+                  - generic [ref=e280]: Thailändische Garnelen-Suppe
+                - generic [ref=e281]:
+                  - generic [ref=e282]: 6,90
+                  - group [ref=e283]
+            - button "T3. Tom Kha Gai, scharf (7) - 5,90 € - Hühnerfleisch-Suppe mit Kokosmilch, Zucchini & Champignons" [ref=e285] [cursor=pointer]:
+              - generic [ref=e286]:
+                - generic [ref=e287]:
+                  - heading "T3. Tom Kha Gai, scharf (7)" [level=3] [ref=e288]
+                  - generic [ref=e289]: Hühnerfleisch-Suppe mit Kokosmilch, Zucchini & Champignons
+                - generic [ref=e290]:
+                  - generic [ref=e291]: 5,90
+                  - group [ref=e292]
+            - button "T4. Tom Kha Gung, scharf (7) - 6,90 € - Garnelen-Suppe mit Kokosmilch, Zucchini & Champignons" [ref=e294] [cursor=pointer]:
+              - generic [ref=e295]:
+                - generic [ref=e296]:
+                  - heading "T4. Tom Kha Gung, scharf (7)" [level=3] [ref=e297]
+                  - generic [ref=e298]: Garnelen-Suppe mit Kokosmilch, Zucchini & Champignons
+                - generic [ref=e299]:
+                  - generic [ref=e300]: 6,90
+                  - group [ref=e301]
+            - img "THAILÄNDISCHE SUPPEN" [ref=e303]
+            - button "T5. Tom Kha Tofu , scharf (7) - 5,90 € - Tofu-Suppe mit Kokosmilch, Zucchini & Champignons" [ref=e304] [cursor=pointer]:
+              - generic [ref=e305]:
+                - generic [ref=e306]:
+                  - heading "T5. Tom Kha Tofu , scharf (7)" [level=3] [ref=e307]
+                  - generic [ref=e308]: Tofu-Suppe mit Kokosmilch, Zucchini & Champignons
+                - generic [ref=e309]:
+                  - generic [ref=e310]: 5,90
+                  - group [ref=e311]
+            - button "T6. Ca Hoi Suppe, scharf - 5,90 € - mit Lachs, Champignons & Thai-Gewürzen" [ref=e313] [cursor=pointer]:
+              - generic [ref=e314]:
+                - generic [ref=e315]:
+                  - heading "T6. Ca Hoi Suppe, scharf" [level=3] [ref=e316]
+                  - generic [ref=e317]: mit Lachs, Champignons & Thai-Gewürzen
+                - generic [ref=e318]:
+                  - generic [ref=e319]: 5,90
+                  - group [ref=e320]
+        - generic [ref=e322]:
+          - heading "VIETNAMESISCHE GERICHTE" [level=2] [ref=e324]
+          - generic [ref=e325]:
+            - button "V1. Pho Ga - 12,90 € - Traditionelle Reisbandnudelsuppe mit Hühnerbrustfilet, frischem Koriander & Lauchzwiebeln." [ref=e326] [cursor=pointer]:
+              - generic [ref=e327]:
+                - generic [ref=e328]:
+                  - heading "V1. Pho Ga" [level=3] [ref=e329]
+                  - generic [ref=e330]: Traditionelle Reisbandnudelsuppe mit Hühnerbrustfilet, frischem Koriander & Lauchzwiebeln.
+                - generic [ref=e331]:
+                  - generic [ref=e332]: 12,90
+                  - group [ref=e333]
+            - button "V2. Pho Bo - 13,90 € - Traditionelle Reisbandnudelsuppe mit Rindfleisch, frischem Koriander & Lauchzwiebeln." [ref=e335] [cursor=pointer]:
+              - generic [ref=e336]:
+                - generic [ref=e337]:
+                  - heading "V2. Pho Bo" [level=3] [ref=e338]
+                  - generic [ref=e339]: Traditionelle Reisbandnudelsuppe mit Rindfleisch, frischem Koriander & Lauchzwiebeln.
+                - generic [ref=e340]:
+                  - generic [ref=e341]: 13,90
+                  - group [ref=e342]
+            - button "V3. Pho Tofu - 11,90 € - Traditionelle Reisbandnudelsuppe mit Tofu, frischem Koriander & Lauchzwiebeln" [ref=e344] [cursor=pointer]:
+              - generic [ref=e345]:
+                - generic [ref=e346]:
+                  - heading "V3. Pho Tofu" [level=3] [ref=e347]
+                  - generic [ref=e348]: Traditionelle Reisbandnudelsuppe mit Tofu, frischem Koriander & Lauchzwiebeln
+                - generic [ref=e349]:
+                  - generic [ref=e350]: 11,90
+                  - group [ref=e351]
+            - button "V5. Pho Dac Biet - 13,90 € - Traditionelle Reisbandnudelsuppe mit Hühnerbrustfilet, Rindfleisch, frischem Koriander & Lauchzwiebeln." [ref=e353] [cursor=pointer]:
+              - generic [ref=e354]:
+                - generic [ref=e355]:
+                  - heading "V5. Pho Dac Biet" [level=3] [ref=e356]
+                  - generic [ref=e357]: Traditionelle Reisbandnudelsuppe mit Hühnerbrustfilet, Rindfleisch, frischem Koriander & Lauchzwiebeln.
+                - generic [ref=e358]:
+                  - generic [ref=e359]: 13,90
+                  - group [ref=e360]
+            - button "V6. Udon-Nudelsuppe - 14,90 € - mit Gemüse, Rindfleisch, Hühnerfleisch, Garnelen & Koriander & Lauch" [ref=e362] [cursor=pointer]:
+              - generic [ref=e363]:
+                - generic [ref=e364]:
+                  - heading "V6. Udon-Nudelsuppe" [level=3] [ref=e365]
+                  - generic [ref=e366]: mit Gemüse, Rindfleisch, Hühnerfleisch, Garnelen & Koriander & Lauch
+                - generic [ref=e367]:
+                  - generic [ref=e368]: 14,90
+                  - group [ref=e369]
+            - img "VIETNAMESISCHE GERICHTE" [ref=e371]
+            - button "V7. Gebratene Reisbandnudeln - 11,90 € - mit verschiedenem Gemüse" [ref=e372] [cursor=pointer]:
+              - generic [ref=e373]:
+                - generic [ref=e374]:
+                  - heading "V7. Gebratene Reisbandnudeln" [level=3] [ref=e375]
+                  - generic [ref=e376]: mit verschiedenem Gemüse
+                - generic [ref=e377]:
+                  - generic [ref=e378]: 11,90
+                  - group [ref=e379]
+            - button "V8. Gebratene Glasnudeln - 11,90 € - mit verschiedenem Gemüse" [ref=e381] [cursor=pointer]:
+              - generic [ref=e382]:
+                - generic [ref=e383]:
+                  - heading "V8. Gebratene Glasnudeln" [level=3] [ref=e384]
+                  - generic [ref=e385]: mit verschiedenem Gemüse
+                - generic [ref=e386]:
+                  - generic [ref=e387]: 11,90
+                  - group [ref=e388]
+            - button "V9. Gebratene japanische Udon-Nudeln - 11,90 €" [ref=e390] [cursor=pointer]:
+              - generic [ref=e391]:
+                - heading "V9. Gebratene japanische Udon-Nudeln" [level=3] [ref=e393]
+                - generic [ref=e394]:
+                  - generic [ref=e395]: 11,90
+                  - group [ref=e396]
+        - generic [ref=e398]:
+          - generic [ref=e399]:
+            - heading "NUDELGERICHTE" [level=2] [ref=e400]
+            - generic [ref=e401]: Gebratene Nudeln mit verschiedenem Gemüse
+          - generic [ref=e402]:
+            - button "21. Gebratenes Hühnerfleisch (A, 3,6) - 9,90 €" [ref=e403] [cursor=pointer]:
+              - generic [ref=e404]:
+                - heading "21. Gebratenes Hühnerfleisch (A, 3,6)" [level=3] [ref=e406]
+                - generic [ref=e407]:
+                  - generic [ref=e408]: 9,90
+                  - group [ref=e409]
+            - button "23. Gebratenes Rindfleisch (A, 3,6) - 11,90 €" [ref=e411] [cursor=pointer]:
+              - generic [ref=e412]:
+                - heading "23. Gebratenes Rindfleisch (A, 3,6)" [level=3] [ref=e414]
+                - generic [ref=e415]:
+                  - generic [ref=e416]: 11,90
+                  - group [ref=e417]
+            - button "24. Gebratene Garnelen (A, 3, 6) - 12,90 €" [ref=e419] [cursor=pointer]:
+              - generic [ref=e420]:
+                - heading "24. Gebratene Garnelen (A, 3, 6)" [level=3] [ref=e422]
+                - generic [ref=e423]:
+                  - generic [ref=e424]: 12,90
+                  - group [ref=e425]
+            - button "25. Bambi-Goreng, scharf(A,3,6) - 12,90 € - mit Hühnerfleisch, Rindfleisch, Garnelen" [ref=e427] [cursor=pointer]:
+              - generic [ref=e428]:
+                - generic [ref=e429]:
+                  - heading "25. Bambi-Goreng, scharf(A,3,6)" [level=3] [ref=e430]
+                  - generic [ref=e431]: mit Hühnerfleisch, Rindfleisch, Garnelen
+                - generic [ref=e432]:
+                  - generic [ref=e433]: 12,90
+                  - group [ref=e434]
+            - button "26. Paniertes Hühnerfleisch (A,1,3,6) - 12,90 € - Gemüse & Pikante Soße" [ref=e436] [cursor=pointer]:
+              - generic [ref=e437]:
+                - generic [ref=e438]:
+                  - heading "26. Paniertes Hühnerfleisch (A,1,3,6)" [level=3] [ref=e439]
+                  - generic [ref=e440]: Gemüse & Pikante Soße
+                - generic [ref=e441]:
+                  - generic [ref=e442]: 12,90
+                  - group [ref=e443]
+            - img "NUDELGERICHTE" [ref=e445]
+            - button "27. Knusprige Ente - 13,90 € - Gemüse & Pikante Soße" [ref=e446] [cursor=pointer]:
+              - generic [ref=e447]:
+                - generic [ref=e448]:
+                  - heading "27. Knusprige Ente" [level=3] [ref=e449]
+                  - generic [ref=e450]: Gemüse & Pikante Soße
+                - generic [ref=e451]:
+                  - generic [ref=e452]: 13,90
+                  - group [ref=e453]
+        - generic [ref=e455]:
+          - heading "GEBRATENER REIS-GERICHTE" [level=2] [ref=e457]
+          - generic [ref=e458]:
+            - button "31. Gebratenes Hühnerfleisch(A,3,6) - 9,90 €" [ref=e459] [cursor=pointer]:
+              - generic [ref=e460]:
+                - heading "31. Gebratenes Hühnerfleisch(A,3,6)" [level=3] [ref=e462]
+                - generic [ref=e463]:
+                  - generic [ref=e464]: 9,90
+                  - group [ref=e465]
+            - button "33. Gebratenes Rindfleisch (A, 3,6) - 11,90 €" [ref=e467] [cursor=pointer]:
+              - generic [ref=e468]:
+                - heading "33. Gebratenes Rindfleisch (A, 3,6)" [level=3] [ref=e470]
+                - generic [ref=e471]:
+                  - generic [ref=e472]: 11,90
+                  - group [ref=e473]
+            - button "34. Gebratene Garnelen (A, 3, 6) - 12,90 €" [ref=e475] [cursor=pointer]:
+              - generic [ref=e476]:
+                - heading "34. Gebratene Garnelen (A, 3, 6)" [level=3] [ref=e478]
+                - generic [ref=e479]:
+                  - generic [ref=e480]: 12,90
+                  - group [ref=e481]
+            - button "35. Nasi-Goreng, scharf(A,3,6) - 12,90 € - mit Hühnerfleisch, Rindfleisch, Garnelen" [ref=e483] [cursor=pointer]:
+              - generic [ref=e484]:
+                - generic [ref=e485]:
+                  - heading "35. Nasi-Goreng, scharf(A,3,6)" [level=3] [ref=e486]
+                  - generic [ref=e487]: mit Hühnerfleisch, Rindfleisch, Garnelen
+                - generic [ref=e488]:
+                  - generic [ref=e489]: 12,90
+                  - group [ref=e490]
+            - button "36. Paniertes Hühnerfleisch (A,1,3,6) - 12,90 € - Gemüse & Pikante Soße" [ref=e492] [cursor=pointer]:
+              - generic [ref=e493]:
+                - generic [ref=e494]:
+                  - heading "36. Paniertes Hühnerfleisch (A,1,3,6)" [level=3] [ref=e495]
+                  - generic [ref=e496]: Gemüse & Pikante Soße
+                - generic [ref=e497]:
+                  - generic [ref=e498]: 12,90
+                  - group [ref=e499]
+            - img "GEBRATENER REIS-GERICHTE" [ref=e501]
+            - button "37. Knusprige Ente - 13,90 € - mit pikante Soße" [ref=e502] [cursor=pointer]:
+              - generic [ref=e503]:
+                - generic [ref=e504]:
+                  - heading "37. Knusprige Ente" [level=3] [ref=e505]
+                  - generic [ref=e506]: mit pikante Soße
+                - generic [ref=e507]:
+                  - generic [ref=e508]: 13,90
+                  - group [ref=e509]
+        - generic [ref=e511]:
+          - generic [ref=e512]:
+            - heading "HÜHNERFLEISCH-GERICHTE" [level=2] [ref=e513]
+            - generic [ref=e514]: serviert mit Reis
+          - generic [ref=e515]:
+            - button "41. Hühnerfleisch Chop-Suey (6) - 11,90 € - mit verschiedenem Gemüse" [ref=e516] [cursor=pointer]:
+              - generic [ref=e517]:
+                - generic [ref=e518]:
+                  - heading "41. Hühnerfleisch Chop-Suey (6)" [level=3] [ref=e519]
+                  - generic [ref=e520]: mit verschiedenem Gemüse
+                - generic [ref=e521]:
+                  - generic [ref=e522]: 11,90
+                  - group [ref=e523]
+            - button "43. Gebratenes Hühnerfleisch - 11,90 € - mit Ananas, Karotten, Paprika, Erbsen in Süß-Sauer-Soße" [ref=e525] [cursor=pointer]:
+              - generic [ref=e526]:
+                - generic [ref=e527]:
+                  - heading "43. Gebratenes Hühnerfleisch" [level=3] [ref=e528]
+                  - generic [ref=e529]: mit Ananas, Karotten, Paprika, Erbsen in Süß-Sauer-Soße
+                - generic [ref=e530]:
+                  - generic [ref=e531]: 11,90
+                  - group [ref=e532]
+            - button "45. Gebratenes Hühnerfleisch - 11,90 € - mit Bambus, Morcheln, verschiedenes Gemüse, Glasnudeln" [ref=e534] [cursor=pointer]:
+              - generic [ref=e535]:
+                - generic [ref=e536]:
+                  - heading "45. Gebratenes Hühnerfleisch" [level=3] [ref=e537]
+                  - generic [ref=e538]: mit Bambus, Morcheln, verschiedenes Gemüse, Glasnudeln
+                - generic [ref=e539]:
+                  - generic [ref=e540]: 11,90
+                  - group [ref=e541]
+            - button "46. Paniertes Hühnerfleisch(1) - 12,90 € - mit Ananas, Karotten, Paprika, Erbsen in Süß-Sauer-Soße" [ref=e543] [cursor=pointer]:
+              - generic [ref=e544]:
+                - generic [ref=e545]:
+                  - heading "46. Paniertes Hühnerfleisch(1)" [level=3] [ref=e546]
+                  - generic [ref=e547]: mit Ananas, Karotten, Paprika, Erbsen in Süß-Sauer-Soße
+                - generic [ref=e548]:
+                  - generic [ref=e549]: 12,90
+                  - group [ref=e550]
+            - button "47. Paniertes Hühnerfleisch, scharf (1) - 12,90 € - mit verschiedenem Gemüse in pikanter Soße" [ref=e552] [cursor=pointer]:
+              - generic [ref=e553]:
+                - generic [ref=e554]:
+                  - heading "47. Paniertes Hühnerfleisch, scharf (1)" [level=3] [ref=e555]
+                  - generic [ref=e556]: mit verschiedenem Gemüse in pikanter Soße
+                - generic [ref=e557]:
+                  - generic [ref=e558]: 12,90
+                  - group [ref=e559]
+            - button "48. Doppel gebackenes Hühnerfleisch, scharf (1) - 12,90 € - mit verschiedenem Gemüse in Kung-Po-Soße" [ref=e561] [cursor=pointer]:
+              - generic [ref=e562]:
+                - generic [ref=e563]:
+                  - heading "48. Doppel gebackenes Hühnerfleisch, scharf (1)" [level=3] [ref=e564]
+                  - generic [ref=e565]: mit verschiedenem Gemüse in Kung-Po-Soße
+                - generic [ref=e566]:
+                  - generic [ref=e567]: 12,90
+                  - group [ref=e568]
+            - button "49. Sate Hühnerspieß (7,8) - 12,90 € - mit verschiedenem Gemüse in Erdnusssoße" [ref=e570] [cursor=pointer]:
+              - generic [ref=e571]:
+                - generic [ref=e572]:
+                  - heading "49. Sate Hühnerspieß (7,8)" [level=3] [ref=e573]
+                  - generic [ref=e574]: mit verschiedenem Gemüse in Erdnusssoße
+                - generic [ref=e575]:
+                  - generic [ref=e576]: 12,90
+                  - group [ref=e577]
+            - button "49A.Paniertes Hühnerfleisch (1,7,8) - 12,90 € - mit verschiedenem Gemüse in Erdnusssoße" [ref=e579] [cursor=pointer]:
+              - generic [ref=e580]:
+                - generic [ref=e581]:
+                  - heading "49A.Paniertes Hühnerfleisch (1,7,8)" [level=3] [ref=e582]
+                  - generic [ref=e583]: mit verschiedenem Gemüse in Erdnusssoße
+                - generic [ref=e584]:
+                  - generic [ref=e585]: 12,90
+                  - group [ref=e586]
+            - button "49B.Gebrat. Hühnerfleisch (1,7,8) - 12,50 € - mit verschiedenem Gemüsen in Erdnusssoße" [ref=e588] [cursor=pointer]:
+              - generic [ref=e589]:
+                - generic [ref=e590]:
+                  - heading "49B.Gebrat. Hühnerfleisch (1,7,8)" [level=3] [ref=e591]
+                  - generic [ref=e592]: mit verschiedenem Gemüsen in Erdnusssoße
+                - generic [ref=e593]:
+                  - generic [ref=e594]: 12,50
+                  - group [ref=e595]
+            - button "T13. Gebratenes Hühnerfleisch, extra scharf - 11,90 € - mit Zitronengras, Peperoni, versch. Gemüse" [ref=e597] [cursor=pointer]:
+              - generic [ref=e598]:
+                - generic [ref=e599]:
+                  - heading "T13. Gebratenes Hühnerfleisch, extra scharf" [level=3] [ref=e600]
+                  - generic [ref=e601]: mit Zitronengras, Peperoni, versch. Gemüse
+                - generic [ref=e602]:
+                  - generic [ref=e603]: 11,90
+                  - group [ref=e604]
+            - button "T13A. Gebackenes Hühnerfleisch (1) - 12,90 € - mit Zitronengras, Peperoni, verschiedenem Gemüse" [ref=e606] [cursor=pointer]:
+              - generic [ref=e607]:
+                - generic [ref=e608]:
+                  - heading "T13A. Gebackenes Hühnerfleisch (1)" [level=3] [ref=e609]
+                  - generic [ref=e610]: mit Zitronengras, Peperoni, verschiedenem Gemüse
+                - generic [ref=e611]:
+                  - generic [ref=e612]: 12,90
+                  - group [ref=e613]
+        - generic [ref=e615]:
+          - generic [ref=e616]:
+            - heading "RINDFLEISCH GERICHTE" [level=2] [ref=e617]
+            - generic [ref=e618]: serviert mit Reis & verschiedenem Gemüse
+          - generic [ref=e619]:
+            - button "60. Erdnusssoße (7,8 ) - 12,90 €" [ref=e620] [cursor=pointer]:
+              - generic [ref=e621]:
+                - heading "60. Erdnusssoße (7,8 )" [level=3] [ref=e623]
+                - generic [ref=e624]:
+                  - generic [ref=e625]: 12,90
+                  - group [ref=e626]
+            - button "61. Chop-Suey (6) - 11,90 €" [ref=e628] [cursor=pointer]:
+              - generic [ref=e629]:
+                - heading "61. Chop-Suey (6)" [level=3] [ref=e631]
+                - generic [ref=e632]:
+                  - generic [ref=e633]: 11,90
+                  - group [ref=e634]
+            - button "64. Bambus & Morcheln - 11,90 €" [ref=e636] [cursor=pointer]:
+              - generic [ref=e637]:
+                - heading "64. Bambus & Morcheln" [level=3] [ref=e639]
+                - generic [ref=e640]:
+                  - generic [ref=e641]: 11,90
+                  - group [ref=e642]
+            - button "65. Bo Xao Mang - 11,90 € - mit Bambus, Morcheln & Glasnudeln" [ref=e644] [cursor=pointer]:
+              - generic [ref=e645]:
+                - generic [ref=e646]:
+                  - heading "65. Bo Xao Mang" [level=3] [ref=e647]
+                  - generic [ref=e648]: mit Bambus, Morcheln & Glasnudeln
+                - generic [ref=e649]:
+                  - generic [ref=e650]: 11,90
+                  - group [ref=e651]
+            - button "66. Bo Xao Sa, extra scharf - 11,90 € - mit Zitronengras, Peperoni" [ref=e653] [cursor=pointer]:
+              - generic [ref=e654]:
+                - generic [ref=e655]:
+                  - heading "66. Bo Xao Sa, extra scharf" [level=3] [ref=e656]
+                  - generic [ref=e657]: mit Zitronengras, Peperoni
+                - generic [ref=e658]:
+                  - generic [ref=e659]: 11,90
+                  - group [ref=e660]
+            - button "68. Kung-Po-Soße, mittelscharf - 12,90 € - mit Doppel gebackenem Rindfleisch" [ref=e662] [cursor=pointer]:
+              - generic [ref=e663]:
+                - generic [ref=e664]:
+                  - heading "68. Kung-Po-Soße, mittelscharf" [level=3] [ref=e665]
+                  - generic [ref=e666]: mit Doppel gebackenem Rindfleisch
+                - generic [ref=e667]:
+                  - generic [ref=e668]: 12,90
+                  - group [ref=e669]
+            - button "69. Bo Xao Hanh, mittelscharf - 11,90 € - mit Zwiebeln, Karotten, Paprika" [ref=e671] [cursor=pointer]:
+              - generic [ref=e672]:
+                - generic [ref=e673]:
+                  - heading "69. Bo Xao Hanh, mittelscharf" [level=3] [ref=e674]
+                  - generic [ref=e675]: mit Zwiebeln, Karotten, Paprika
+                - generic [ref=e676]:
+                  - generic [ref=e677]: 11,90
+                  - group [ref=e678]
+        - generic [ref=e680]:
+          - generic [ref=e681]:
+            - heading "MEERESFRÜCHTE" [level=2] [ref=e682]
+            - generic [ref=e683]: serviert mit Reis & verschiedenem Gemüse
+          - generic [ref=e684]:
+            - button "71. Gebratene Garnelen (6) - 13,90 € - in Chop-Suey-Soße" [ref=e685] [cursor=pointer]:
+              - generic [ref=e686]:
+                - generic [ref=e687]:
+                  - heading "71. Gebratene Garnelen (6)" [level=3] [ref=e688]
+                  - generic [ref=e689]: in Chop-Suey-Soße
+                - generic [ref=e690]:
+                  - generic [ref=e691]: 13,90
+                  - group [ref=e692]
+            - button "72. Gebackene Garnelen , mittelscharf (1) - 13,90 € - in Kung-Po-Soße" [ref=e694] [cursor=pointer]:
+              - generic [ref=e695]:
+                - generic [ref=e696]:
+                  - heading "72. Gebackene Garnelen , mittelscharf (1)" [level=3] [ref=e697]
+                  - generic [ref=e698]: in Kung-Po-Soße
+                - generic [ref=e699]:
+                  - generic [ref=e700]: 13,90
+                  - group [ref=e701]
+            - button "73. Gebackene Garnelen (1) - 13,90 € - mit Ananas, Karotten, Paprika, Erbsen in Süß-Sauer-Soße" [ref=e703] [cursor=pointer]:
+              - generic [ref=e704]:
+                - generic [ref=e705]:
+                  - heading "73. Gebackene Garnelen (1)" [level=3] [ref=e706]
+                  - generic [ref=e707]: mit Ananas, Karotten, Paprika, Erbsen in Süß-Sauer-Soße
+                - generic [ref=e708]:
+                  - generic [ref=e709]: 13,90
+                  - group [ref=e710]
+            - button "74. Gebratene Garnelen, extra scharf - 13,90 € - mit Zitronengras & Peperoni" [ref=e712] [cursor=pointer]:
+              - generic [ref=e713]:
+                - generic [ref=e714]:
+                  - heading "74. Gebratene Garnelen, extra scharf" [level=3] [ref=e715]
+                  - generic [ref=e716]: mit Zitronengras & Peperoni
+                - generic [ref=e717]:
+                  - generic [ref=e718]: 13,90
+                  - group [ref=e719]
+            - button "77. Gebackene Garnelen, extra scharf (B,1,7) - 14,90 € - in Erdnuss-Soße" [ref=e721] [cursor=pointer]:
+              - generic [ref=e722]:
+                - generic [ref=e723]:
+                  - heading "77. Gebackene Garnelen, extra scharf (B,1,7)" [level=3] [ref=e724]
+                  - generic [ref=e725]: in Erdnuss-Soße
+                - generic [ref=e726]:
+                  - generic [ref=e727]: 14,90
+                  - group [ref=e728]
+            - button "78. Gegrilltes Lachsfilet (6) - 16,90 € - mit versch. Gemüse, Knoblauch, Pfeffer" [ref=e730] [cursor=pointer]:
+              - generic [ref=e731]:
+                - generic [ref=e732]:
+                  - heading "78. Gegrilltes Lachsfilet (6)" [level=3] [ref=e733]
+                  - generic [ref=e734]: mit versch. Gemüse, Knoblauch, Pfeffer
+                - generic [ref=e735]:
+                  - generic [ref=e736]: 16,90
+                  - group [ref=e737]
+        - generic [ref=e739]:
+          - generic [ref=e740]:
+            - heading "KNUSPRIGE ENTE" [level=2] [ref=e741]
+            - generic [ref=e742]: serviert mit Reis & verschiedenem Gemüse
+          - generic [ref=e743]:
+            - button "81. Chop-Suey-Soße (6) - 13,90 €" [ref=e744] [cursor=pointer]:
+              - generic [ref=e745]:
+                - heading "81. Chop-Suey-Soße (6)" [level=3] [ref=e747]
+                - generic [ref=e748]:
+                  - generic [ref=e749]: 13,90
+                  - group [ref=e750]
+            - button "83. Erdnusssoße (7, 8) - 14,90 €" [ref=e752] [cursor=pointer]:
+              - generic [ref=e753]:
+                - heading "83. Erdnusssoße (7, 8)" [level=3] [ref=e755]
+                - generic [ref=e756]:
+                  - generic [ref=e757]: 14,90
+                  - group [ref=e758]
+            - button "84. Bambus, Morcheln - 13,90 €" [ref=e760] [cursor=pointer]:
+              - generic [ref=e761]:
+                - heading "84. Bambus, Morcheln" [level=3] [ref=e763]
+                - generic [ref=e764]:
+                  - generic [ref=e765]: 13,90
+                  - group [ref=e766]
+            - button "86. Süß-Sauer-Soße - 13,90 € - Ananas, Karotten, Paprika & Erbsen" [ref=e768] [cursor=pointer]:
+              - generic [ref=e769]:
+                - generic [ref=e770]:
+                  - heading "86. Süß-Sauer-Soße" [level=3] [ref=e771]
+                  - generic [ref=e772]: Ananas, Karotten, Paprika & Erbsen
+                - generic [ref=e773]:
+                  - generic [ref=e774]: 13,90
+                  - group [ref=e775]
+            - button "87. Kung-Po-Soße, extra scharf - 16,90 € - mit acht Kostbarkeiten (Rindfleisch, Hühnerfleisch)" [ref=e777] [cursor=pointer]:
+              - generic [ref=e778]:
+                - generic [ref=e779]:
+                  - heading "87. Kung-Po-Soße, extra scharf" [level=3] [ref=e780]
+                  - generic [ref=e781]: mit acht Kostbarkeiten (Rindfleisch, Hühnerfleisch)
+                - generic [ref=e782]:
+                  - generic [ref=e783]: 16,90
+                  - group [ref=e784]
+            - button "88. Zitronengras, Peperoni, extra scharf - 13,90 €" [ref=e786] [cursor=pointer]:
+              - generic [ref=e787]:
+                - heading "88. Zitronengras, Peperoni, extra scharf" [level=3] [ref=e789]
+                - generic [ref=e790]:
+                  - generic [ref=e791]: 13,90
+                  - group [ref=e792]
+        - generic [ref=e794]:
+          - heading "VEGETARISCHE GERICHTE" [level=2] [ref=e796]
+          - generic [ref=e797]:
+            - button "91. Gebratene Eiernudeln (A,3) - 8,90 € - mit verschiedenem Gemüse" [ref=e798] [cursor=pointer]:
+              - generic [ref=e799]:
+                - generic [ref=e800]:
+                  - heading "91. Gebratene Eiernudeln (A,3)" [level=3] [ref=e801]
+                  - generic [ref=e802]: mit verschiedenem Gemüse
+                - generic [ref=e803]:
+                  - generic [ref=e804]: 8,90
+                  - group [ref=e805]
+            - button "91A. Gebratene Eiernudeln (A,3) - 10,90 € - mit Tofu & versch. Gemüse" [ref=e807] [cursor=pointer]:
+              - generic [ref=e808]:
+                - generic [ref=e809]:
+                  - heading "91A. Gebratene Eiernudeln (A,3)" [level=3] [ref=e810]
+                  - generic [ref=e811]: mit Tofu & versch. Gemüse
+                - generic [ref=e812]:
+                  - generic [ref=e813]: 10,90
+                  - group [ref=e814]
+            - button "92. Gebratener Eierreis (A,3) - 8,90 € - mit verschiedenem Gemüse" [ref=e816] [cursor=pointer]:
+              - generic [ref=e817]:
+                - generic [ref=e818]:
+                  - heading "92. Gebratener Eierreis (A,3)" [level=3] [ref=e819]
+                  - generic [ref=e820]: mit verschiedenem Gemüse
+                - generic [ref=e821]:
+                  - generic [ref=e822]: 8,90
+                  - group [ref=e823]
+            - button "92A.Gebratener Eierreis (A,3) - 10,90 € - mit Tofu & versch. Gemüse" [ref=e825] [cursor=pointer]:
+              - generic [ref=e826]:
+                - generic [ref=e827]:
+                  - heading "92A.Gebratener Eierreis (A,3)" [level=3] [ref=e828]
+                  - generic [ref=e829]: mit Tofu & versch. Gemüse
+                - generic [ref=e830]:
+                  - generic [ref=e831]: 10,90
+                  - group [ref=e832]
+            - button "93. Verschiedenes Gemüse(A,3) - 9,90 € - Chop-Suey & Reis" [ref=e834] [cursor=pointer]:
+              - generic [ref=e835]:
+                - generic [ref=e836]:
+                  - heading "93. Verschiedenes Gemüse(A,3)" [level=3] [ref=e837]
+                  - generic [ref=e838]: Chop-Suey & Reis
+                - generic [ref=e839]:
+                  - generic [ref=e840]: 9,90
+                  - group [ref=e841]
+            - button "93A.Verschiedenes Gemüse, extra scharf - 9,90 € - gebraten mit Zitronengras, Peperoni & Reis" [ref=e843] [cursor=pointer]:
+              - generic [ref=e844]:
+                - generic [ref=e845]:
+                  - heading "93A.Verschiedenes Gemüse, extra scharf" [level=3] [ref=e846]
+                  - generic [ref=e847]: gebraten mit Zitronengras, Peperoni & Reis
+                - generic [ref=e848]:
+                  - generic [ref=e849]: 9,90
+                  - group [ref=e850]
+            - button "94. Tofu Chop-Suey - 10,90 € - mit verschiedenem Gemüse & Reis" [ref=e852] [cursor=pointer]:
+              - generic [ref=e853]:
+                - generic [ref=e854]:
+                  - heading "94. Tofu Chop-Suey" [level=3] [ref=e855]
+                  - generic [ref=e856]: mit verschiedenem Gemüse & Reis
+                - generic [ref=e857]:
+                  - generic [ref=e858]: 10,90
+                  - group [ref=e859]
+            - button "94A.Gebratenes Tofu, extra scharf - 10,90 € - mit Zitronengras, Peperoni, versch. Gemüse & Reis" [ref=e861] [cursor=pointer]:
+              - generic [ref=e862]:
+                - generic [ref=e863]:
+                  - heading "94A.Gebratenes Tofu, extra scharf" [level=3] [ref=e864]
+                  - generic [ref=e865]: mit Zitronengras, Peperoni, versch. Gemüse & Reis
+                - generic [ref=e866]:
+                  - generic [ref=e867]: 10,90
+                  - group [ref=e868]
+            - button "95. Gebratenes verschiedenes Gemüse (7,8) - 10,90 € - in Erdnusssoße & Reis" [ref=e870] [cursor=pointer]:
+              - generic [ref=e871]:
+                - generic [ref=e872]:
+                  - heading "95. Gebratenes verschiedenes Gemüse (7,8)" [level=3] [ref=e873]
+                  - generic [ref=e874]: in Erdnusssoße & Reis
+                - generic [ref=e875]:
+                  - generic [ref=e876]: 10,90
+                  - group [ref=e877]
+            - button "96. Gebratener Tofu - 10,90 € - mit Ananas, Karotten, Paprika, Erbsen in Süß-Sauer-Soße & Reis" [ref=e879] [cursor=pointer]:
+              - generic [ref=e880]:
+                - generic [ref=e881]:
+                  - heading "96. Gebratener Tofu" [level=3] [ref=e882]
+                  - generic [ref=e883]: mit Ananas, Karotten, Paprika, Erbsen in Süß-Sauer-Soße & Reis
+                - generic [ref=e884]:
+                  - generic [ref=e885]: 10,90
+                  - group [ref=e886]
+            - button "97. Gebratener Tofu (7,8) - 11,90 € - mit verschiedenem Gemüse in Erdnusssoße & Reis" [ref=e888] [cursor=pointer]:
+              - generic [ref=e889]:
+                - generic [ref=e890]:
+                  - heading "97. Gebratener Tofu (7,8)" [level=3] [ref=e891]
+                  - generic [ref=e892]: mit verschiedenem Gemüse in Erdnusssoße & Reis
+                - generic [ref=e893]:
+                  - generic [ref=e894]: 11,90
+                  - group [ref=e895]
+            - button "98. Gebratenes verschiedenes Gemüse, extra scharf (7) - 10,90 € - in Curry-Soße & Reis" [ref=e897] [cursor=pointer]:
+              - generic [ref=e898]:
+                - generic [ref=e899]:
+                  - heading "98. Gebratenes verschiedenes Gemüse, extra scharf (7)" [level=3] [ref=e900]
+                  - generic [ref=e901]: in Curry-Soße & Reis
+                - generic [ref=e902]:
+                  - generic [ref=e903]: 10,90
+                  - group [ref=e904]
+        - generic [ref=e906]:
+          - generic [ref=e907]:
+            - heading "THAILÄNDISCHE GERICHTE (7)" [level=2] [ref=e908]
+            - generic [ref=e909]: serviert mit Reis, Kokosmilch in Thai-Curry-Soße & verschiedenem Gemüse, extra scharf
+          - generic [ref=e910]:
+            - button "T11. Gebratenes Hühnerfleisch - 11,90 €" [ref=e911] [cursor=pointer]:
+              - generic [ref=e912]:
+                - heading "T11. Gebratenes Hühnerfleisch" [level=3] [ref=e914]
+                - generic [ref=e915]:
+                  - generic [ref=e916]: 11,90
+                  - group [ref=e917]
+            - button "T12. Paniertes Hühnerfleisch ( 1) - 12,90 €" [ref=e919] [cursor=pointer]:
+              - generic [ref=e920]:
+                - heading "T12. Paniertes Hühnerfleisch ( 1)" [level=3] [ref=e922]
+                - generic [ref=e923]:
+                  - generic [ref=e924]: 12,90
+                  - group [ref=e925]
+            - button "T14. Rindfleisch - 12,90 €" [ref=e927] [cursor=pointer]:
+              - generic [ref=e928]:
+                - heading "T14. Rindfleisch" [level=3] [ref=e930]
+                - generic [ref=e931]:
+                  - generic [ref=e932]: 12,90
+                  - group [ref=e933]
+            - button "T15. Knusprige Ente - 14,90 €" [ref=e935] [cursor=pointer]:
+              - generic [ref=e936]:
+                - heading "T15. Knusprige Ente" [level=3] [ref=e938]
+                - generic [ref=e939]:
+                  - generic [ref=e940]: 14,90
+                  - group [ref=e941]
+            - button "T16. Tofu - 11,90 €" [ref=e943] [cursor=pointer]:
+              - generic [ref=e944]:
+                - heading "T16. Tofu" [level=3] [ref=e946]
+                - generic [ref=e947]:
+                  - generic [ref=e948]: 11,90
+                  - group [ref=e949]
+            - button "T17. Gebackene Garnelen (1) - 15,90 €" [ref=e951] [cursor=pointer]:
+              - generic [ref=e952]:
+                - heading "T17. Gebackene Garnelen (1)" [level=3] [ref=e954]
+                - generic [ref=e955]:
+                  - generic [ref=e956]: 15,90
+                  - group [ref=e957]
+            - button "T18. Gebratene Garnelen - 15,90 €" [ref=e959] [cursor=pointer]:
+              - generic [ref=e960]:
+                - heading "T18. Gebratene Garnelen" [level=3] [ref=e962]
+                - generic [ref=e963]:
+                  - generic [ref=e964]: 15,90
+                  - group [ref=e965]
+            - button "T20.Gegrilltes Lachsfilet - 16,90 €" [ref=e967] [cursor=pointer]:
+              - generic [ref=e968]:
+                - heading "T20.Gegrilltes Lachsfilet" [level=3] [ref=e970]
+                - generic [ref=e971]:
+                  - generic [ref=e972]: 16,90
+                  - group [ref=e973]
+        - generic [ref=e975]:
+          - generic [ref=e976]:
+            - heading "MANGOSOßE -GERICHTE (7)" [level=2] [ref=e977]
+            - generic [ref=e978]: Verschiedene Gemüse-Sorten in Mango-Soße & Reis
+          - generic [ref=e979]:
+            - button "T21. mit gebratenem Hühnerfleisch - 11,90 €" [ref=e980] [cursor=pointer]:
+              - generic [ref=e981]:
+                - heading "T21. mit gebratenem Hühnerfleisch" [level=3] [ref=e983]
+                - generic [ref=e984]:
+                  - generic [ref=e985]: 11,90
+                  - group [ref=e986]
+            - button "T22.mit paniertem Hühnerfleisch - 12,90 €" [ref=e988] [cursor=pointer]:
+              - generic [ref=e989]:
+                - heading "T22.mit paniertem Hühnerfleisch" [level=3] [ref=e991]
+                - generic [ref=e992]:
+                  - generic [ref=e993]: 12,90
+                  - group [ref=e994]
+            - button "T24. mit Rindfleisch - 12,90 €" [ref=e996] [cursor=pointer]:
+              - generic [ref=e997]:
+                - heading "T24. mit Rindfleisch" [level=3] [ref=e999]
+                - generic [ref=e1000]:
+                  - generic [ref=e1001]: 12,90
+                  - group [ref=e1002]
+            - button "T25. mit knuspriger Ente - 14,90 €" [ref=e1004] [cursor=pointer]:
+              - generic [ref=e1005]:
+                - heading "T25. mit knuspriger Ente" [level=3] [ref=e1007]
+                - generic [ref=e1008]:
+                  - generic [ref=e1009]: 14,90
+                  - group [ref=e1010]
+            - button "T26. mit Tofu - 11,90 €" [ref=e1012] [cursor=pointer]:
+              - generic [ref=e1013]:
+                - heading "T26. mit Tofu" [level=3] [ref=e1015]
+                - generic [ref=e1016]:
+                  - generic [ref=e1017]: 11,90
+                  - group [ref=e1018]
+            - button "T27. mit panierten Garnelen ( 1) - 15,90 €" [ref=e1020] [cursor=pointer]:
+              - generic [ref=e1021]:
+                - heading "T27. mit panierten Garnelen ( 1)" [level=3] [ref=e1023]
+                - generic [ref=e1024]:
+                  - generic [ref=e1025]: 15,90
+                  - group [ref=e1026]
+            - button "T28. mit gebratenen Garnelen - 15,90 €" [ref=e1028] [cursor=pointer]:
+              - generic [ref=e1029]:
+                - heading "T28. mit gebratenen Garnelen" [level=3] [ref=e1031]
+                - generic [ref=e1032]:
+                  - generic [ref=e1033]: 15,90
+                  - group [ref=e1034]
+        - generic [ref=e1036]:
+          - generic [ref=e1037]:
+            - heading "MENÜ AB 2 PERSONEN" [level=2] [ref=e1038]
+            - generic [ref=e1039]: inkl. Reis
+          - generic [ref=e1040]:
+            - button "M1. Romantische Platte ( für 2 Personen) - 39,80 € - 1. Ca Hoi Suppe (T6), Peking Suppe (1) | Minifrühlingsrolle (6). 2. Gebratene Meeresfrüchte (Garnelen, Tintenfish, Krebfleisch) mit Gemüse in Kung-Po Soße (leicht scharf) 3. Gebackene Banane mit Honig & Vanille-Eis oder Bananenpudding mit Kokosmilch & Sesam." [ref=e1041] [cursor=pointer]:
+              - generic [ref=e1042]:
+                - generic [ref=e1043]:
+                  - heading "M1. Romantische Platte ( für 2 Personen)" [level=3] [ref=e1044]
+                  - generic [ref=e1045]: 1. Ca Hoi Suppe (T6), Peking Suppe (1) | Minifrühlingsrolle (6). 2. Gebratene Meeresfrüchte (Garnelen, Tintenfish, Krebfleisch) mit Gemüse in Kung-Po Soße (leicht scharf) 3. Gebackene Banane mit Honig & Vanille-Eis oder Bananenpudding mit Kokosmilch & Sesam.
+                - generic [ref=e1046]:
+                  - generic [ref=e1047]: 39,80
+                  - group [ref=e1048]
+            - button "M2. Glücksplatte ( für 2 Personen) - 39,80 € - 1. Gemischter Salat mit Joghurtdressing (10), Frühlingsrolle (7) oder Peking Suppe (1) 2. Knusprige Ente mit verschiedenem Fleisch & asiatischem Gemüse gebraten in Barbeque-Soße 3. Verschiedenes, gebackenes Obst mit Honig oder Bananenpudding mit Kokosmilch & Sesam." [ref=e1050] [cursor=pointer]:
+              - generic [ref=e1051]:
+                - generic [ref=e1052]:
+                  - heading "M2. Glücksplatte ( für 2 Personen)" [level=3] [ref=e1053]
+                  - generic [ref=e1054]: 1. Gemischter Salat mit Joghurtdressing (10), Frühlingsrolle (7) oder Peking Suppe (1) 2. Knusprige Ente mit verschiedenem Fleisch & asiatischem Gemüse gebraten in Barbeque-Soße 3. Verschiedenes, gebackenes Obst mit Honig oder Bananenpudding mit Kokosmilch & Sesam.
+                - generic [ref=e1055]:
+                  - generic [ref=e1056]: 39,80
+                  - group [ref=e1057]
+            - button "M3. Thien-Long-Platte ( für 2 Personen) - 41,80 € - 1. Gemischter Salat mit JogurtDressing (10), Tom Yam Gai Suppe (T1) oder Tom Kha Gai Suppe (T3). 2. Gebratene Rindfleisch mit verschiedenem Gemüse, Kokosmilch in Thai-Curry-Soße & paniertes Hühnerfleisch & knusp. Ente dazu. 3.Verschiedenes, gebackenes Obst mit Honig & Eis oder mit Bananenpudding" [ref=e1059] [cursor=pointer]:
+              - generic [ref=e1060]:
+                - generic [ref=e1061]:
+                  - heading "M3. Thien-Long-Platte ( für 2 Personen)" [level=3] [ref=e1062]
+                  - generic [ref=e1063]: 1. Gemischter Salat mit JogurtDressing (10), Tom Yam Gai Suppe (T1) oder Tom Kha Gai Suppe (T3). 2. Gebratene Rindfleisch mit verschiedenem Gemüse, Kokosmilch in Thai-Curry-Soße & paniertes Hühnerfleisch & knusp. Ente dazu. 3.Verschiedenes, gebackenes Obst mit Honig & Eis oder mit Bananenpudding
+                - generic [ref=e1064]:
+                  - generic [ref=e1065]: 41,80
+                  - group [ref=e1066]
+        - generic [ref=e1068]:
+          - heading "DESSERTS" [level=2] [ref=e1070]
+          - generic [ref=e1071]:
+            - button "N1. Gebackene Banane (8) - 4,90 € - mit Honig & gerösteten Erdnüssen" [ref=e1072] [cursor=pointer]:
+              - generic [ref=e1073]:
+                - generic [ref=e1074]:
+                  - heading "N1. Gebackene Banane (8)" [level=3] [ref=e1075]
+                  - generic [ref=e1076]: mit Honig & gerösteten Erdnüssen
+                - generic [ref=e1077]:
+                  - generic [ref=e1078]: 4,90
+                  - group [ref=e1079]
+            - button "N2. Sesambällchen - 5,90 € - mit süßer Rotbohnenpaste" [ref=e1081] [cursor=pointer]:
+              - generic [ref=e1082]:
+                - generic [ref=e1083]:
+                  - heading "N2. Sesambällchen" [level=3] [ref=e1084]
+                  - generic [ref=e1085]: mit süßer Rotbohnenpaste
+                - generic [ref=e1086]:
+                  - generic [ref=e1087]: 5,90
+                  - group [ref=e1088]
+            - button "N3. Gebackene Banane ( 8) - 5,90 € - mit Vanille-Eis, Honig & gerösteten Erdnüssen" [ref=e1090] [cursor=pointer]:
+              - generic [ref=e1091]:
+                - generic [ref=e1092]:
+                  - heading "N3. Gebackene Banane ( 8)" [level=3] [ref=e1093]
+                  - generic [ref=e1094]: mit Vanille-Eis, Honig & gerösteten Erdnüssen
+                - generic [ref=e1095]:
+                  - generic [ref=e1096]: 5,90
+                  - group [ref=e1097]
+            - img "DESSERTS" [ref=e1099]
+            - button "N4. Bananen-Pudding (8) - 4,90 € - mit Kokosmilch, Sesam & gerösteten Erdnüssen" [ref=e1100] [cursor=pointer]:
+              - generic [ref=e1101]:
+                - generic [ref=e1102]:
+                  - heading "N4. Bananen-Pudding (8)" [level=3] [ref=e1103]
+                  - generic [ref=e1104]: mit Kokosmilch, Sesam & gerösteten Erdnüssen
+                - generic [ref=e1105]:
+                  - generic [ref=e1106]: 4,90
+                  - group [ref=e1107]
+        - generic [ref=e1109]:
+          - generic [ref=e1110]:
+            - heading "SUSHI- NIGIRI" [level=2] [ref=e1111]
+            - generic [ref=e1112]: Je 2 Stück
+          - generic [ref=e1113]:
+            - button "500. Inari - 4,50 € - Tofutasche" [ref=e1114] [cursor=pointer]:
+              - generic [ref=e1115]:
+                - generic [ref=e1116]:
+                  - heading "500. Inari" [level=3] [ref=e1117]
+                  - generic [ref=e1118]: Tofutasche
+                - generic [ref=e1119]:
+                  - generic [ref=e1120]: 4,50
+                  - group [ref=e1121]
+            - button "501. Tamago - 4,50 € - Eierstich" [ref=e1123] [cursor=pointer]:
+              - generic [ref=e1124]:
+                - generic [ref=e1125]:
+                  - heading "501. Tamago" [level=3] [ref=e1126]
+                  - generic [ref=e1127]: Eierstich
+                - generic [ref=e1128]:
+                  - generic [ref=e1129]: 4,50
+                  - group [ref=e1130]
+            - button "502. Avocado - 4,50 € - Avocado" [ref=e1132] [cursor=pointer]:
+              - generic [ref=e1133]:
+                - generic [ref=e1134]:
+                  - heading "502. Avocado" [level=3] [ref=e1135]
+                  - generic [ref=e1136]: Avocado
+                - generic [ref=e1137]:
+                  - generic [ref=e1138]: 4,50
+                  - group [ref=e1139]
+            - button "503. Kürbis - 3,90 € - Kürbis" [ref=e1141] [cursor=pointer]:
+              - generic [ref=e1142]:
+                - generic [ref=e1143]:
+                  - heading "503. Kürbis" [level=3] [ref=e1144]
+                  - generic [ref=e1145]: Kürbis
+                - generic [ref=e1146]:
+                  - generic [ref=e1147]: 3,90
+                  - group [ref=e1148]
+            - button "505. Tako - 4,90 € - Oktopus" [ref=e1150] [cursor=pointer]:
+              - generic [ref=e1151]:
+                - generic [ref=e1152]:
+                  - heading "505. Tako" [level=3] [ref=e1153]
+                  - generic [ref=e1154]: Oktopus
+                - generic [ref=e1155]:
+                  - generic [ref=e1156]: 4,90
+                  - group [ref=e1157]
+            - button "506. Kani - 4,50 € - Krebsfleisch" [ref=e1159] [cursor=pointer]:
+              - generic [ref=e1160]:
+                - generic [ref=e1161]:
+                  - heading "506. Kani" [level=3] [ref=e1162]
+                  - generic [ref=e1163]: Krebsfleisch
+                - generic [ref=e1164]:
+                  - generic [ref=e1165]: 4,50
+                  - group [ref=e1166]
+            - button "507. Maguro - 5,90 € - Thunfisch" [ref=e1168] [cursor=pointer]:
+              - generic [ref=e1169]:
+                - generic [ref=e1170]:
+                  - heading "507. Maguro" [level=3] [ref=e1171]
+                  - generic [ref=e1172]: Thunfisch
+                - generic [ref=e1173]:
+                  - generic [ref=e1174]: 5,90
+                  - group [ref=e1175]
+            - img "SUSHI- NIGIRI" [ref=e1177]
+            - button "508. Maguro Tataki - 5,90 € - gegrillter Thunfisch, mit Frühlingszwiebel" [ref=e1178] [cursor=pointer]:
+              - generic [ref=e1179]:
+                - generic [ref=e1180]:
+                  - heading "508. Maguro Tataki" [level=3] [ref=e1181]
+                  - generic [ref=e1182]: gegrillter Thunfisch, mit Frühlingszwiebel
+                - generic [ref=e1183]:
+                  - generic [ref=e1184]: 5,90
+                  - group [ref=e1185]
+            - button "509. Ebi - 5,90 € - Scampi" [ref=e1187] [cursor=pointer]:
+              - generic [ref=e1188]:
+                - generic [ref=e1189]:
+                  - heading "509. Ebi" [level=3] [ref=e1190]
+                  - generic [ref=e1191]: Scampi
+                - generic [ref=e1192]:
+                  - generic [ref=e1193]: 5,90
+                  - group [ref=e1194]
+            - button "512. Unagi - 5,90 € - Aal" [ref=e1196] [cursor=pointer]:
+              - generic [ref=e1197]:
+                - generic [ref=e1198]:
+                  - heading "512. Unagi" [level=3] [ref=e1199]
+                  - generic [ref=e1200]: Aal
+                - generic [ref=e1201]:
+                  - generic [ref=e1202]: 5,90
+                  - group [ref=e1203]
+            - button "516. Sake - 5,50 € - Lachs" [ref=e1205] [cursor=pointer]:
+              - generic [ref=e1206]:
+                - generic [ref=e1207]:
+                  - heading "516. Sake" [level=3] [ref=e1208]
+                  - generic [ref=e1209]: Lachs
+                - generic [ref=e1210]:
+                  - generic [ref=e1211]: 5,50
+                  - group [ref=e1212]
+            - button "517. Sake Tataki - 5,90 € - gegrillter Lachs mit Frühlingszwiebel" [ref=e1214] [cursor=pointer]:
+              - generic [ref=e1215]:
+                - generic [ref=e1216]:
+                  - heading "517. Sake Tataki" [level=3] [ref=e1217]
+                  - generic [ref=e1218]: gegrillter Lachs mit Frühlingszwiebel
+                - generic [ref=e1219]:
+                  - generic [ref=e1220]: 5,90
+                  - group [ref=e1221]
+        - generic [ref=e1223]:
+          - generic [ref=e1224]:
+            - heading "SUSHI - MAKI" [level=2] [ref=e1225]
+            - generic [ref=e1226]: aufgeschnitten in 6 Stücke
+          - generic [ref=e1227]:
+            - button "526. Spicy Sake - 6,50 € - Lachs, Lauschzwiebeln, scharf" [ref=e1228] [cursor=pointer]:
+              - generic [ref=e1229]:
+                - generic [ref=e1230]:
+                  - heading "526. Spicy Sake" [level=3] [ref=e1231]
+                  - generic [ref=e1232]: Lachs, Lauschzwiebeln, scharf
+                - generic [ref=e1233]:
+                  - generic [ref=e1234]: 6,50
+                  - group [ref=e1235]
+            - button "528. Mango - 5,50 €" [ref=e1237] [cursor=pointer]:
+              - generic [ref=e1238]:
+                - heading "528. Mango" [level=3] [ref=e1240]
+                - generic [ref=e1241]:
+                  - generic [ref=e1242]: 5,50
+                  - group [ref=e1243]
+            - button "529. Paprika - 4,90 €" [ref=e1245] [cursor=pointer]:
+              - generic [ref=e1246]:
+                - heading "529. Paprika" [level=3] [ref=e1248]
+                - generic [ref=e1249]:
+                  - generic [ref=e1250]: 4,90
+                  - group [ref=e1251]
+            - button "530.Kappa - 4,90 € - Gurken" [ref=e1253] [cursor=pointer]:
+              - generic [ref=e1254]:
+                - generic [ref=e1255]:
+                  - heading "530.Kappa" [level=3] [ref=e1256]
+                  - generic [ref=e1257]: Gurken
+                - generic [ref=e1258]:
+                  - generic [ref=e1259]: 4,90
+                  - group [ref=e1260]
+            - button "531. Avocado - 5,50 €" [ref=e1262] [cursor=pointer]:
+              - generic [ref=e1263]:
+                - heading "531. Avocado" [level=3] [ref=e1265]
+                - generic [ref=e1266]:
+                  - generic [ref=e1267]: 5,50
+                  - group [ref=e1268]
+            - button "532.Kampyo - 4,90 € - . eingelegter Kürbis" [ref=e1270] [cursor=pointer]:
+              - generic [ref=e1271]:
+                - generic [ref=e1272]:
+                  - heading "532.Kampyo" [level=3] [ref=e1273]
+                  - generic [ref=e1274]: . eingelegter Kürbis
+                - generic [ref=e1275]:
+                  - generic [ref=e1276]: 4,90
+                  - group [ref=e1277]
+            - button "533.Oshinko - 4,90 € - eingelegter Rettich" [ref=e1279] [cursor=pointer]:
+              - generic [ref=e1280]:
+                - generic [ref=e1281]:
+                  - heading "533.Oshinko" [level=3] [ref=e1282]
+                  - generic [ref=e1283]: eingelegter Rettich
+                - generic [ref=e1284]:
+                  - generic [ref=e1285]: 4,90
+                  - group [ref=e1286]
+            - button "534.Tamago - 5,50 € - Eierstich" [ref=e1288] [cursor=pointer]:
+              - generic [ref=e1289]:
+                - generic [ref=e1290]:
+                  - heading "534.Tamago" [level=3] [ref=e1291]
+                  - generic [ref=e1292]: Eierstich
+                - generic [ref=e1293]:
+                  - generic [ref=e1294]: 5,50
+                  - group [ref=e1295]
+            - button "535. Sake Avocado - 6,50 € - Lachs & Avocado" [ref=e1297] [cursor=pointer]:
+              - generic [ref=e1298]:
+                - generic [ref=e1299]:
+                  - heading "535. Sake Avocado" [level=3] [ref=e1300]
+                  - generic [ref=e1301]: Lachs & Avocado
+                - generic [ref=e1302]:
+                  - generic [ref=e1303]: 6,50
+                  - group [ref=e1304]
+            - button "536. Sake - 6,50 € - Lachs" [ref=e1306] [cursor=pointer]:
+              - generic [ref=e1307]:
+                - generic [ref=e1308]:
+                  - heading "536. Sake" [level=3] [ref=e1309]
+                  - generic [ref=e1310]: Lachs
+                - generic [ref=e1311]:
+                  - generic [ref=e1312]: 6,50
+                  - group [ref=e1313]
+            - img "SUSHI - MAKI" [ref=e1315]
+            - button "537. Tekka - 6,50 € - Thunfisch" [ref=e1316] [cursor=pointer]:
+              - generic [ref=e1317]:
+                - generic [ref=e1318]:
+                  - heading "537. Tekka" [level=3] [ref=e1319]
+                  - generic [ref=e1320]: Thunfisch
+                - generic [ref=e1321]:
+                  - generic [ref=e1322]: 6,50
+                  - group [ref=e1323]
+            - button "538. Kani - 5,90 € - Krebsfleisch" [ref=e1325] [cursor=pointer]:
+              - generic [ref=e1326]:
+                - generic [ref=e1327]:
+                  - heading "538. Kani" [level=3] [ref=e1328]
+                  - generic [ref=e1329]: Krebsfleisch
+                - generic [ref=e1330]:
+                  - generic [ref=e1331]: 5,90
+                  - group [ref=e1332]
+            - button "539.Unagi - 6,90 € - Flussaal" [ref=e1334] [cursor=pointer]:
+              - generic [ref=e1335]:
+                - generic [ref=e1336]:
+                  - heading "539.Unagi" [level=3] [ref=e1337]
+                  - generic [ref=e1338]: Flussaal
+                - generic [ref=e1339]:
+                  - generic [ref=e1340]: 6,90
+                  - group [ref=e1341]
+            - button "540.Ebi - 6,50 € - gekochte Garnelen" [ref=e1343] [cursor=pointer]:
+              - generic [ref=e1344]:
+                - generic [ref=e1345]:
+                  - heading "540.Ebi" [level=3] [ref=e1346]
+                  - generic [ref=e1347]: gekochte Garnelen
+                - generic [ref=e1348]:
+                  - generic [ref=e1349]: 6,50
+                  - group [ref=e1350]
+            - button "541. Tonochilli - 6,20 € - Thunfisch & Chilli" [ref=e1352] [cursor=pointer]:
+              - generic [ref=e1353]:
+                - generic [ref=e1354]:
+                  - heading "541. Tonochilli" [level=3] [ref=e1355]
+                  - generic [ref=e1356]: Thunfisch & Chilli
+                - generic [ref=e1357]:
+                  - generic [ref=e1358]: 6,20
+                  - group [ref=e1359]
+            - button "542. Negitoro - 6,50 € - . gehackter Thunfisch mit Frühlingszwiebeln" [ref=e1361] [cursor=pointer]:
+              - generic [ref=e1362]:
+                - generic [ref=e1363]:
+                  - heading "542. Negitoro" [level=3] [ref=e1364]
+                  - generic [ref=e1365]: . gehackter Thunfisch mit Frühlingszwiebeln
+                - generic [ref=e1366]:
+                  - generic [ref=e1367]: 6,50
+                  - group [ref=e1368]
+        - generic [ref=e1370]:
+          - generic [ref=e1371]:
+            - heading "SUSHI - TEMAKI" [level=2] [ref=e1372]
+            - generic [ref=e1373]: "Temaki (deutsch: handgerollt): Hierbei wird das Nori zu einer Tüte gerollt & mit Reis & den Zutaten wie bei Maki-Sushi gefüllt."
+          - generic [ref=e1374]:
+            - button "550. Negitoro - 6,90 € - gehackter Thunfisch & Frühlingszwiebeln" [ref=e1375] [cursor=pointer]:
+              - generic [ref=e1376]:
+                - generic [ref=e1377]:
+                  - heading "550. Negitoro" [level=3] [ref=e1378]
+                  - generic [ref=e1379]: gehackter Thunfisch & Frühlingszwiebeln
+                - generic [ref=e1380]:
+                  - generic [ref=e1381]: 6,90
+                  - group [ref=e1382]
+            - button "551. California - 6,50 € - Krebsfleisch & Avocado" [ref=e1384] [cursor=pointer]:
+              - generic [ref=e1385]:
+                - generic [ref=e1386]:
+                  - heading "551. California" [level=3] [ref=e1387]
+                  - generic [ref=e1388]: Krebsfleisch & Avocado
+                - generic [ref=e1389]:
+                  - generic [ref=e1390]: 6,50
+                  - group [ref=e1391]
+            - button "552. Unagi - 7,50 € - Flussaal & Gurken" [ref=e1393] [cursor=pointer]:
+              - generic [ref=e1394]:
+                - generic [ref=e1395]:
+                  - heading "552. Unagi" [level=3] [ref=e1396]
+                  - generic [ref=e1397]: Flussaal & Gurken
+                - generic [ref=e1398]:
+                  - generic [ref=e1399]: 7,50
+                  - group [ref=e1400]
+            - button "553. Alaska - 7,50 € - Lachs & Avocado" [ref=e1402] [cursor=pointer]:
+              - generic [ref=e1403]:
+                - generic [ref=e1404]:
+                  - heading "553. Alaska" [level=3] [ref=e1405]
+                  - generic [ref=e1406]: Lachs & Avocado
+                - generic [ref=e1407]:
+                  - generic [ref=e1408]: 7,50
+                  - group [ref=e1409]
+            - button "554.Ebi - 7,50 € - panierte Garnelen & Gurke" [ref=e1411] [cursor=pointer]:
+              - generic [ref=e1412]:
+                - generic [ref=e1413]:
+                  - heading "554.Ebi" [level=3] [ref=e1414]
+                  - generic [ref=e1415]: panierte Garnelen & Gurke
+                - generic [ref=e1416]:
+                  - generic [ref=e1417]: 7,50
+                  - group [ref=e1418]
+            - img "SUSHI - TEMAKI" [ref=e1420]
+            - button "555. Avo - 6,50 € - Avocado, Gurke, Paprika" [ref=e1421] [cursor=pointer]:
+              - generic [ref=e1422]:
+                - generic [ref=e1423]:
+                  - heading "555. Avo" [level=3] [ref=e1424]
+                  - generic [ref=e1425]: Avocado, Gurke, Paprika
+                - generic [ref=e1426]:
+                  - generic [ref=e1427]: 6,50
+                  - group [ref=e1428]
+            - button "556. Mango - 6,50 € - Mango, Rucola, Parika" [ref=e1430] [cursor=pointer]:
+              - generic [ref=e1431]:
+                - generic [ref=e1432]:
+                  - heading "556. Mango" [level=3] [ref=e1433]
+                  - generic [ref=e1434]: Mango, Rucola, Parika
+                - generic [ref=e1435]:
+                  - generic [ref=e1436]: 6,50
+                  - group [ref=e1437]
+        - generic [ref=e1439]:
+          - heading "SUSHI - SANDWICHES ( je 4 Stück)" [level=2] [ref=e1441]
+          - generic [ref=e1442]:
+            - button "520. Everest - 6,90 € - mit Avocado & Sesam" [ref=e1443] [cursor=pointer]:
+              - generic [ref=e1444]:
+                - generic [ref=e1445]:
+                  - heading "520. Everest" [level=3] [ref=e1446]
+                  - generic [ref=e1447]: mit Avocado & Sesam
+                - generic [ref=e1448]:
+                  - generic [ref=e1449]: 6,90
+                  - group [ref=e1450]
+            - button "521. Tekka - 7,90 € - mit Thunfisch, Frühlingszwiebeln & Chili" [ref=e1452] [cursor=pointer]:
+              - generic [ref=e1453]:
+                - generic [ref=e1454]:
+                  - heading "521. Tekka" [level=3] [ref=e1455]
+                  - generic [ref=e1456]: mit Thunfisch, Frühlingszwiebeln & Chili
+                - generic [ref=e1457]:
+                  - generic [ref=e1458]: 7,90
+                  - group [ref=e1459]
+            - button "522. Playcu - 7,90 € - mit gedämpften Thunfisch, Chili" [ref=e1461] [cursor=pointer]:
+              - generic [ref=e1462]:
+                - generic [ref=e1463]:
+                  - heading "522. Playcu" [level=3] [ref=e1464]
+                  - generic [ref=e1465]: mit gedämpften Thunfisch, Chili
+                - generic [ref=e1466]:
+                  - generic [ref=e1467]: 7,90
+                  - group [ref=e1468]
+            - button "523. Himalaya - 7,90 € - mit Garnelen, Mayo, Sesam" [ref=e1470] [cursor=pointer]:
+              - generic [ref=e1471]:
+                - generic [ref=e1472]:
+                  - heading "523. Himalaya" [level=3] [ref=e1473]
+                  - generic [ref=e1474]: mit Garnelen, Mayo, Sesam
+                - generic [ref=e1475]:
+                  - generic [ref=e1476]: 7,90
+                  - group [ref=e1477]
+            - button "524. Alpen - 7,90 € - mit Lachs & Avocado" [ref=e1479] [cursor=pointer]:
+              - generic [ref=e1480]:
+                - generic [ref=e1481]:
+                  - heading "524. Alpen" [level=3] [ref=e1482]
+                  - generic [ref=e1483]: mit Lachs & Avocado
+                - generic [ref=e1484]:
+                  - generic [ref=e1485]: 7,90
+                  - group [ref=e1486]
+        - generic [ref=e1488]:
+          - generic [ref=e1489]:
+            - heading "INSIDE-OUT-MAKI" [level=2] [ref=e1490]
+            - generic [ref=e1491]: aufgeschnitten in 8 Stk.
+          - generic [ref=e1492]:
+            - button "560.Alaska Lachs - 9,50 € - Avocado, ummantelt mit Sesam" [ref=e1493] [cursor=pointer]:
+              - generic [ref=e1494]:
+                - generic [ref=e1495]:
+                  - heading "560.Alaska Lachs" [level=3] [ref=e1496]
+                  - generic [ref=e1497]: Avocado, ummantelt mit Sesam
+                - generic [ref=e1498]:
+                  - generic [ref=e1499]: 9,50
+                  - group [ref=e1500]
+            - button "561. Sakekawa - 9,90 € - panierter Lachs, Avocado, Sesam" [ref=e1502] [cursor=pointer]:
+              - generic [ref=e1503]:
+                - generic [ref=e1504]:
+                  - heading "561. Sakekawa" [level=3] [ref=e1505]
+                  - generic [ref=e1506]: panierter Lachs, Avocado, Sesam
+                - generic [ref=e1507]:
+                  - generic [ref=e1508]: 9,90
+                  - group [ref=e1509]
+            - button "562.Maguro Salata - 9,90 € - marinierter Thunfisch, Zwiebel, Mayo., Sesam" [ref=e1511] [cursor=pointer]:
+              - generic [ref=e1512]:
+                - generic [ref=e1513]:
+                  - heading "562.Maguro Salata" [level=3] [ref=e1514]
+                  - generic [ref=e1515]: marinierter Thunfisch, Zwiebel, Mayo., Sesam
+                - generic [ref=e1516]:
+                  - generic [ref=e1517]: 9,90
+                  - group [ref=e1518]
+            - button "563.Tori Karaage - 9,90 € - panierte Hühnerbrust, Gurken, Mayo., Sesam" [ref=e1520] [cursor=pointer]:
+              - generic [ref=e1521]:
+                - generic [ref=e1522]:
+                  - heading "563.Tori Karaage" [level=3] [ref=e1523]
+                  - generic [ref=e1524]: panierte Hühnerbrust, Gurken, Mayo., Sesam
+                - generic [ref=e1525]:
+                  - generic [ref=e1526]: 9,90
+                  - group [ref=e1527]
+            - button "564.California - 9,50 € - Sesam Krebsfleisch, Avocado, Sesam" [ref=e1529] [cursor=pointer]:
+              - generic [ref=e1530]:
+                - generic [ref=e1531]:
+                  - heading "564.California" [level=3] [ref=e1532]
+                  - generic [ref=e1533]: Sesam Krebsfleisch, Avocado, Sesam
+                - generic [ref=e1534]:
+                  - generic [ref=e1535]: 9,50
+                  - group [ref=e1536]
+            - button "565.California Tobiko - 9,90 € - Krebsfl., Avo., Fliegender Fisch-Rogen" [ref=e1538] [cursor=pointer]:
+              - generic [ref=e1539]:
+                - generic [ref=e1540]:
+                  - heading "565.California Tobiko" [level=3] [ref=e1541]
+                  - generic [ref=e1542]: Krebsfl., Avo., Fliegender Fisch-Rogen
+                - generic [ref=e1543]:
+                  - generic [ref=e1544]: 9,90
+                  - group [ref=e1545]
+            - button "566.Boston - 9,90 € - Thunfisch, Avocado, Sesam" [ref=e1547] [cursor=pointer]:
+              - generic [ref=e1548]:
+                - generic [ref=e1549]:
+                  - heading "566.Boston" [level=3] [ref=e1550]
+                  - generic [ref=e1551]: Thunfisch, Avocado, Sesam
+                - generic [ref=e1552]:
+                  - generic [ref=e1553]: 9,90
+                  - group [ref=e1554]
+            - button "567.Kappa - 8,90 € - Philadelphia Gurken, Frischkäse, Sesam" [ref=e1556] [cursor=pointer]:
+              - generic [ref=e1557]:
+                - generic [ref=e1558]:
+                  - heading "567.Kappa" [level=3] [ref=e1559]
+                  - generic [ref=e1560]: Philadelphia Gurken, Frischkäse, Sesam
+                - generic [ref=e1561]:
+                  - generic [ref=e1562]: 8,90
+                  - group [ref=e1563]
+            - button "568.Salmon Philadelphia - 9,90 € - Lachs, Gurken, Frischkäse, Sesam" [ref=e1565] [cursor=pointer]:
+              - generic [ref=e1566]:
+                - generic [ref=e1567]:
+                  - heading "568.Salmon Philadelphia" [level=3] [ref=e1568]
+                  - generic [ref=e1569]: Lachs, Gurken, Frischkäse, Sesam
+                - generic [ref=e1570]:
+                  - generic [ref=e1571]: 9,90
+                  - group [ref=e1572]
+            - button "569.Alaska Tobiko - 9,90 € - Lachs, Avocado, Fliegender Fisch-Rogen" [ref=e1574] [cursor=pointer]:
+              - generic [ref=e1575]:
+                - generic [ref=e1576]:
+                  - heading "569.Alaska Tobiko" [level=3] [ref=e1577]
+                  - generic [ref=e1578]: Lachs, Avocado, Fliegender Fisch-Rogen
+                - generic [ref=e1579]:
+                  - generic [ref=e1580]: 9,90
+                  - group [ref=e1581]
+            - button "570. Unagi - 10,90 € - Flussaal, Gurken, Sesam" [ref=e1583] [cursor=pointer]:
+              - generic [ref=e1584]:
+                - generic [ref=e1585]:
+                  - heading "570. Unagi" [level=3] [ref=e1586]
+                  - generic [ref=e1587]: Flussaal, Gurken, Sesam
+                - generic [ref=e1588]:
+                  - generic [ref=e1589]: 10,90
+                  - group [ref=e1590]
+            - img "INSIDE-OUT-MAKI" [ref=e1592]
+            - button "571. Tuna Philadelphia - 9,90 € - Thunfisch, Gurken, Frischkäse, Sesam" [ref=e1593] [cursor=pointer]:
+              - generic [ref=e1594]:
+                - generic [ref=e1595]:
+                  - heading "571. Tuna Philadelphia" [level=3] [ref=e1596]
+                  - generic [ref=e1597]: Thunfisch, Gurken, Frischkäse, Sesam
+                - generic [ref=e1598]:
+                  - generic [ref=e1599]: 9,90
+                  - group [ref=e1600]
+            - button "572. Ebi - 9,90 € - gekochte Garnele, Gurke, Sesam" [ref=e1602] [cursor=pointer]:
+              - generic [ref=e1603]:
+                - generic [ref=e1604]:
+                  - heading "572. Ebi" [level=3] [ref=e1605]
+                  - generic [ref=e1606]: gekochte Garnele, Gurke, Sesam
+                - generic [ref=e1607]:
+                  - generic [ref=e1608]: 9,90
+                  - group [ref=e1609]
+            - button "573. Ebi - 10,90 € - panierte Garnele, Avocado, Sesam Ei-" [ref=e1611] [cursor=pointer]:
+              - generic [ref=e1612]:
+                - generic [ref=e1613]:
+                  - heading "573. Ebi" [level=3] [ref=e1614]
+                  - generic [ref=e1615]: panierte Garnele, Avocado, Sesam Ei-
+                - generic [ref=e1616]:
+                  - generic [ref=e1617]: 10,90
+                  - group [ref=e1618]
+            - button "574. Avocado - 8,90 € - Avocado, Frischkäse, Sesam" [ref=e1620] [cursor=pointer]:
+              - generic [ref=e1621]:
+                - generic [ref=e1622]:
+                  - heading "574. Avocado" [level=3] [ref=e1623]
+                  - generic [ref=e1624]: Avocado, Frischkäse, Sesam
+                - generic [ref=e1625]:
+                  - generic [ref=e1626]: 8,90
+                  - group [ref=e1627]
+            - button "575. Oshinko - 8,00 € - eingelegter Rettich, Sesam" [ref=e1629] [cursor=pointer]:
+              - generic [ref=e1630]:
+                - generic [ref=e1631]:
+                  - heading "575. Oshinko" [level=3] [ref=e1632]
+                  - generic [ref=e1633]: eingelegter Rettich, Sesam
+                - generic [ref=e1634]:
+                  - generic [ref=e1635]: 8,00
+                  - group [ref=e1636]
+            - button "576.Kampyo - 8,90 € - eingelegter Kürbis, Sesam" [ref=e1638] [cursor=pointer]:
+              - generic [ref=e1639]:
+                - generic [ref=e1640]:
+                  - heading "576.Kampyo" [level=3] [ref=e1641]
+                  - generic [ref=e1642]: eingelegter Kürbis, Sesam
+                - generic [ref=e1643]:
+                  - generic [ref=e1644]: 8,90
+                  - group [ref=e1645]
+            - button "577. Tamago - 8,90 € - Ei-Omlette, Avocado, Sesam" [ref=e1647] [cursor=pointer]:
+              - generic [ref=e1648]:
+                - generic [ref=e1649]:
+                  - heading "577. Tamago" [level=3] [ref=e1650]
+                  - generic [ref=e1651]: Ei-Omlette, Avocado, Sesam
+                - generic [ref=e1652]:
+                  - generic [ref=e1653]: 8,90
+                  - group [ref=e1654]
+            - button "578. Ebi Tempura - 10,90 € - Panierte Garnelen, Mango, Philadelphia, Rucola" [ref=e1656] [cursor=pointer]:
+              - generic [ref=e1657]:
+                - generic [ref=e1658]:
+                  - heading "578. Ebi Tempura" [level=3] [ref=e1659]
+                  - generic [ref=e1660]: Panierte Garnelen, Mango, Philadelphia, Rucola
+                - generic [ref=e1661]:
+                  - generic [ref=e1662]: 10,90
+                  - group [ref=e1663]
+            - button "579. Rucola Lachs Roll - 8,90 € - Rucola, Philadelphia, Lachs, Sesam" [ref=e1665] [cursor=pointer]:
+              - generic [ref=e1666]:
+                - generic [ref=e1667]:
+                  - heading "579. Rucola Lachs Roll" [level=3] [ref=e1668]
+                  - generic [ref=e1669]: Rucola, Philadelphia, Lachs, Sesam
+                - generic [ref=e1670]:
+                  - generic [ref=e1671]: 8,90
+                  - group [ref=e1672]
+        - generic [ref=e1674]:
+          - generic [ref=e1675]:
+            - heading "GEGRILLTE INSIDE OUT-MAKI" [level=2] [ref=e1676]
+            - generic [ref=e1677]: aufgeschnitten in 8 Stk.
+          - generic [ref=e1678]:
+            - button "580. Salmon Tataki Sesam - 10,50 € - gegrillter Lachs, Frischkäse, Avocado, Sesam" [ref=e1679] [cursor=pointer]:
+              - generic [ref=e1680]:
+                - generic [ref=e1681]:
+                  - heading "580. Salmon Tataki Sesam" [level=3] [ref=e1682]
+                  - generic [ref=e1683]: gegrillter Lachs, Frischkäse, Avocado, Sesam
+                - generic [ref=e1684]:
+                  - generic [ref=e1685]: 10,50
+                  - group [ref=e1686]
+            - button "581. Salmon Tataki Tobiko - 10,90 € - gegrillter Lachs, Frischkäse, Avocado, Fischrogen." [ref=e1688] [cursor=pointer]:
+              - generic [ref=e1689]:
+                - generic [ref=e1690]:
+                  - heading "581. Salmon Tataki Tobiko" [level=3] [ref=e1691]
+                  - generic [ref=e1692]: gegrillter Lachs, Frischkäse, Avocado, Fischrogen.
+                - generic [ref=e1693]:
+                  - generic [ref=e1694]: 10,90
+                  - group [ref=e1695]
+            - button "582. Tuna Tataki Sesam - 11,50 € - gegrillter Thunfisch, Frischkäse, Avocado, Frühlingszwiebel, Sesam" [ref=e1697] [cursor=pointer]:
+              - generic [ref=e1698]:
+                - generic [ref=e1699]:
+                  - heading "582. Tuna Tataki Sesam" [level=3] [ref=e1700]
+                  - generic [ref=e1701]: gegrillter Thunfisch, Frischkäse, Avocado, Frühlingszwiebel, Sesam
+                - generic [ref=e1702]:
+                  - generic [ref=e1703]: 11,50
+                  - group [ref=e1704]
+            - button "583. Tuna Tataki Tobiko - 11,90 € - gegrillter Thunfisch, Frischkäse, Avocado, Frühlingszwiebel, Fischrogen" [ref=e1706] [cursor=pointer]:
+              - generic [ref=e1707]:
+                - generic [ref=e1708]:
+                  - heading "583. Tuna Tataki Tobiko" [level=3] [ref=e1709]
+                  - generic [ref=e1710]: gegrillter Thunfisch, Frischkäse, Avocado, Frühlingszwiebel, Fischrogen
+                - generic [ref=e1711]:
+                  - generic [ref=e1712]: 11,90
+                  - group [ref=e1713]
+            - button "584. Ebi Tataki Sesam - 11,50 € - gegrillte Garnelen, Frischkäse, Avocado, Frühlingszwiebel, Sesam" [ref=e1715] [cursor=pointer]:
+              - generic [ref=e1716]:
+                - generic [ref=e1717]:
+                  - heading "584. Ebi Tataki Sesam" [level=3] [ref=e1718]
+                  - generic [ref=e1719]: gegrillte Garnelen, Frischkäse, Avocado, Frühlingszwiebel, Sesam
+                - generic [ref=e1720]:
+                  - generic [ref=e1721]: 11,50
+                  - group [ref=e1722]
+            - button "585.Ebi Tataki Tobiko - 11,90 € - Fischrogen gegrillte Garnelen, Frischkäse, Avocado, Frühlingszwiebel, Fischrogen" [ref=e1724] [cursor=pointer]:
+              - generic [ref=e1725]:
+                - generic [ref=e1726]:
+                  - heading "585.Ebi Tataki Tobiko" [level=3] [ref=e1727]
+                  - generic [ref=e1728]: Fischrogen gegrillte Garnelen, Frischkäse, Avocado, Frühlingszwiebel, Fischrogen
+                - generic [ref=e1729]:
+                  - generic [ref=e1730]: 11,90
+                  - group [ref=e1731]
+            - button "586.Tori Tataki Sesam - 10,50 € - gegrilltes Hühnerfleisch, Frischkäse, Gurke, Frühlingszwiebel, Sesam" [ref=e1733] [cursor=pointer]:
+              - generic [ref=e1734]:
+                - generic [ref=e1735]:
+                  - heading "586.Tori Tataki Sesam" [level=3] [ref=e1736]
+                  - generic [ref=e1737]: gegrilltes Hühnerfleisch, Frischkäse, Gurke, Frühlingszwiebel, Sesam
+                - generic [ref=e1738]:
+                  - generic [ref=e1739]: 10,50
+                  - group [ref=e1740]
+            - button "587.Tori Tataki Tobiko - 11,90 € - gegrilltes Hühnerfleisch, Frischkäse, Gurke, Frühlingszwiebel, Fischrogen" [ref=e1742] [cursor=pointer]:
+              - generic [ref=e1743]:
+                - generic [ref=e1744]:
+                  - heading "587.Tori Tataki Tobiko" [level=3] [ref=e1745]
+                  - generic [ref=e1746]: gegrilltes Hühnerfleisch, Frischkäse, Gurke, Frühlingszwiebel, Fischrogen
+                - generic [ref=e1747]:
+                  - generic [ref=e1748]: 11,90
+                  - group [ref=e1749]
+        - generic [ref=e1751]:
+          - generic [ref=e1752]:
+            - heading "TEMPURA BIG ROLL -PANIERTER ROLL" [level=2] [ref=e1753]
+            - generic [ref=e1754]: mit Spezial-Unagi-Soße und Cocktail Sauce
+          - generic [ref=e1755]:
+            - button "701. Alaska Tempura Roll ( 6Stk.) - 11,90 € - panierte Rolle mit Lachs, Lauch, Frischkäse, Gurke & Avocado" [ref=e1756] [cursor=pointer]:
+              - generic [ref=e1757]:
+                - generic [ref=e1758]:
+                  - heading "701. Alaska Tempura Roll ( 6Stk.)" [level=3] [ref=e1759]
+                  - generic [ref=e1760]: panierte Rolle mit Lachs, Lauch, Frischkäse, Gurke & Avocado
+                - generic [ref=e1761]:
+                  - generic [ref=e1762]: 11,90
+                  - group [ref=e1763]
+            - button "702. Tokyo Roll ( 6Stk.) - 11,90 € - panierte Rolle mit gekochten Garnelen, Fischrogen, Mayo., Lauch & Gurke" [ref=e1765] [cursor=pointer]:
+              - generic [ref=e1766]:
+                - generic [ref=e1767]:
+                  - heading "702. Tokyo Roll ( 6Stk.)" [level=3] [ref=e1768]
+                  - generic [ref=e1769]: panierte Rolle mit gekochten Garnelen, Fischrogen, Mayo., Lauch & Gurke
+                - generic [ref=e1770]:
+                  - generic [ref=e1771]: 11,90
+                  - group [ref=e1772]
+            - button "703. Fujosama Roll (6 Stk.) - 11,90 € - panierte Rolle mit gekochtem Thunfisch, Lauch, Mayo., Chilli & Gurke" [ref=e1774] [cursor=pointer]:
+              - generic [ref=e1775]:
+                - generic [ref=e1776]:
+                  - heading "703. Fujosama Roll (6 Stk.)" [level=3] [ref=e1777]
+                  - generic [ref=e1778]: panierte Rolle mit gekochtem Thunfisch, Lauch, Mayo., Chilli & Gurke
+                - generic [ref=e1779]:
+                  - generic [ref=e1780]: 11,90
+                  - group [ref=e1781]
+            - button "704. Xakitori Roll ( 6 Stk.) - 11,90 € - panierte Rolle mit Lachs, Surimi, Gurke, Avocado, Kürbis & Rettich" [ref=e1783] [cursor=pointer]:
+              - generic [ref=e1784]:
+                - generic [ref=e1785]:
+                  - heading "704. Xakitori Roll ( 6 Stk.)" [level=3] [ref=e1786]
+                  - generic [ref=e1787]: panierte Rolle mit Lachs, Surimi, Gurke, Avocado, Kürbis & Rettich
+                - generic [ref=e1788]:
+                  - generic [ref=e1789]: 11,90
+                  - group [ref=e1790]
+            - button "705. Spicy Tuna Roll ( 6Stk.) - 11,90 € - panierte Rolle mit rohem Thunfisch, Lauch, Chilli & Gurke" [ref=e1792] [cursor=pointer]:
+              - generic [ref=e1793]:
+                - generic [ref=e1794]:
+                  - heading "705. Spicy Tuna Roll ( 6Stk.)" [level=3] [ref=e1795]
+                  - generic [ref=e1796]: panierte Rolle mit rohem Thunfisch, Lauch, Chilli & Gurke
+                - generic [ref=e1797]:
+                  - generic [ref=e1798]: 11,90
+                  - group [ref=e1799]
+            - button "706. Buddha Roll (6 Stk.) - 10,90 € - panierte Rolle mit Avocado, Gurke, Kürbis & Rettich" [ref=e1801] [cursor=pointer]:
+              - generic [ref=e1802]:
+                - generic [ref=e1803]:
+                  - heading "706. Buddha Roll (6 Stk.)" [level=3] [ref=e1804]
+                  - generic [ref=e1805]: panierte Rolle mit Avocado, Gurke, Kürbis & Rettich
+                - generic [ref=e1806]:
+                  - generic [ref=e1807]: 10,90
+                  - group [ref=e1808]
+            - img "TEMPURA BIG ROLL -PANIERTER ROLL" [ref=e1810]
+            - button "715. Tempel Roll - 10,90 € - Panierte Rolle mit Mango, Paprika, Gurke" [ref=e1811] [cursor=pointer]:
+              - generic [ref=e1812]:
+                - generic [ref=e1813]:
+                  - heading "715. Tempel Roll" [level=3] [ref=e1814]
+                  - generic [ref=e1815]: Panierte Rolle mit Mango, Paprika, Gurke
+                - generic [ref=e1816]:
+                  - generic [ref=e1817]: 10,90
+                  - group [ref=e1818]
+            - button "716. Ebi Roll - 11,90 € - Panierte Roll mit Ebi Tempura, Mango, Kürbis, Fischrogen, Philadelphia" [ref=e1820] [cursor=pointer]:
+              - generic [ref=e1821]:
+                - generic [ref=e1822]:
+                  - heading "716. Ebi Roll" [level=3] [ref=e1823]
+                  - generic [ref=e1824]: Panierte Roll mit Ebi Tempura, Mango, Kürbis, Fischrogen, Philadelphia
+                - generic [ref=e1825]:
+                  - generic [ref=e1826]: 11,90
+                  - group [ref=e1827]
+            - button "717. Unagi Roll - 13,90 € - Panierte Rolle mit Aal, Tamago, Fischrogen, Avocado, Philadelphia" [ref=e1829] [cursor=pointer]:
+              - generic [ref=e1830]:
+                - generic [ref=e1831]:
+                  - heading "717. Unagi Roll" [level=3] [ref=e1832]
+                  - generic [ref=e1833]: Panierte Rolle mit Aal, Tamago, Fischrogen, Avocado, Philadelphia
+                - generic [ref=e1834]:
+                  - generic [ref=e1835]: 13,90
+                  - group [ref=e1836]
+        - generic [ref=e1838]:
+          - heading "FUTO ROLL" [level=2] [ref=e1840]
+          - generic [ref=e1841]:
+            - button "707. Olanka Roll (5 Stk.) - 10,50 € - gekochter Thunfisch, Lauch, Mayonnaise, Chilli, mit Avocado umwickelt" [ref=e1842] [cursor=pointer]:
+              - generic [ref=e1843]:
+                - generic [ref=e1844]:
+                  - heading "707. Olanka Roll (5 Stk.)" [level=3] [ref=e1845]
+                  - generic [ref=e1846]: gekochter Thunfisch, Lauch, Mayonnaise, Chilli, mit Avocado umwickelt
+                - generic [ref=e1847]:
+                  - generic [ref=e1848]: 10,50
+                  - group [ref=e1849]
+            - button "708.Crunchy Roll (5 Stk.) - 11,50 € - gekochte Garnelen, Flussaal, Gurke, Frischkäse, mit Avocado umwickelt" [ref=e1851] [cursor=pointer]:
+              - generic [ref=e1852]:
+                - generic [ref=e1853]:
+                  - heading "708.Crunchy Roll (5 Stk.)" [level=3] [ref=e1854]
+                  - generic [ref=e1855]: gekochte Garnelen, Flussaal, Gurke, Frischkäse, mit Avocado umwickelt
+                - generic [ref=e1856]:
+                  - generic [ref=e1857]: 11,50
+                  - group [ref=e1858]
+            - button "709. Sakura Roll (5 Stk.) - 12,50 € - Lachs, Avocado, Gurke, Fischrogen, außen mit Lachs umwickelt" [ref=e1860] [cursor=pointer]:
+              - generic [ref=e1861]:
+                - generic [ref=e1862]:
+                  - heading "709. Sakura Roll (5 Stk.)" [level=3] [ref=e1863]
+                  - generic [ref=e1864]: Lachs, Avocado, Gurke, Fischrogen, außen mit Lachs umwickelt
+                - generic [ref=e1865]:
+                  - generic [ref=e1866]: 12,50
+                  - group [ref=e1867]
+            - button "710. Lachs Tempura Roll (5 Stk.) - 10,50 € - panierter Lachs, Gurke, Avocado, Frischkäse, außen mit Sesam" [ref=e1869] [cursor=pointer]:
+              - generic [ref=e1870]:
+                - generic [ref=e1871]:
+                  - heading "710. Lachs Tempura Roll (5 Stk.)" [level=3] [ref=e1872]
+                  - generic [ref=e1873]: panierter Lachs, Gurke, Avocado, Frischkäse, außen mit Sesam
+                - generic [ref=e1874]:
+                  - generic [ref=e1875]: 10,50
+                  - group [ref=e1876]
+            - button "711. Ebi Tempura Roll (5 Stk.) - 10,50 € - panierte Garnelen, Gurke, Avocado, Frischkäse, außen mit Fischrogen & Sesam" [ref=e1878] [cursor=pointer]:
+              - generic [ref=e1879]:
+                - generic [ref=e1880]:
+                  - heading "711. Ebi Tempura Roll (5 Stk.)" [level=3] [ref=e1881]
+                  - generic [ref=e1882]: panierte Garnelen, Gurke, Avocado, Frischkäse, außen mit Fischrogen & Sesam
+                - generic [ref=e1883]:
+                  - generic [ref=e1884]: 10,50
+                  - group [ref=e1885]
+            - button "713. Budda Futo Roll (6 Stk.) - 9,90 € - Reisrolle mit Avocado, Gurke, Rettich, Kürbis" [ref=e1887] [cursor=pointer]:
+              - generic [ref=e1888]:
+                - generic [ref=e1889]:
+                  - heading "713. Budda Futo Roll (6 Stk.)" [level=3] [ref=e1890]
+                  - generic [ref=e1891]: Reisrolle mit Avocado, Gurke, Rettich, Kürbis
+                - generic [ref=e1892]:
+                  - generic [ref=e1893]: 9,90
+                  - group [ref=e1894]
+            - button "714. Tempel Roll - 9,90 € - Reisrolle mit Mango, Paprika, Rucola, Gurke" [ref=e1896] [cursor=pointer]:
+              - generic [ref=e1897]:
+                - generic [ref=e1898]:
+                  - heading "714. Tempel Roll" [level=3] [ref=e1899]
+                  - generic [ref=e1900]: Reisrolle mit Mango, Paprika, Rucola, Gurke
+                - generic [ref=e1901]:
+                  - generic [ref=e1902]: 9,90
+                  - group [ref=e1903]
+        - generic [ref=e1905]:
+          - generic [ref=e1906]:
+            - heading "TEMPURA MAKI" [level=2] [ref=e1907]
+            - generic [ref=e1908]: 6 Stück - Panierte Rolle mit Spezial Unagi Soße
+          - generic [ref=e1909]:
+            - button "720. Sake Roll - 8,50 € - Panierte Maki Rolle mit Lachs und Avocado" [ref=e1910] [cursor=pointer]:
+              - generic [ref=e1911]:
+                - generic [ref=e1912]:
+                  - heading "720. Sake Roll" [level=3] [ref=e1913]
+                  - generic [ref=e1914]: Panierte Maki Rolle mit Lachs und Avocado
+                - generic [ref=e1915]:
+                  - generic [ref=e1916]: 8,50
+                  - group [ref=e1917]
+            - button "721. Thunfisch Roll - 8,50 € - Panierte Rolle mit Thunfisch & Gurke" [ref=e1919] [cursor=pointer]:
+              - generic [ref=e1920]:
+                - generic [ref=e1921]:
+                  - heading "721. Thunfisch Roll" [level=3] [ref=e1922]
+                  - generic [ref=e1923]: Panierte Rolle mit Thunfisch & Gurke
+                - generic [ref=e1924]:
+                  - generic [ref=e1925]: 8,50
+                  - group [ref=e1926]
+            - button "722. Tuna Roll - 8,50 € - Panierte Roll mit gekochten Thunfisch" [ref=e1928] [cursor=pointer]:
+              - generic [ref=e1929]:
+                - generic [ref=e1930]:
+                  - heading "722. Tuna Roll" [level=3] [ref=e1931]
+                  - generic [ref=e1932]: Panierte Roll mit gekochten Thunfisch
+                - generic [ref=e1933]:
+                  - generic [ref=e1934]: 8,50
+                  - group [ref=e1935]
+            - button "723. Vegetarisch Roll - 7,90 € - Panierte Rolle mit Avocado" [ref=e1937] [cursor=pointer]:
+              - generic [ref=e1938]:
+                - generic [ref=e1939]:
+                  - heading "723. Vegetarisch Roll" [level=3] [ref=e1940]
+                  - generic [ref=e1941]: Panierte Rolle mit Avocado
+                - generic [ref=e1942]:
+                  - generic [ref=e1943]: 7,90
+                  - group [ref=e1944]
+            - button "724. Temple Roll - 7,90 € - Panierte Rolle mit Mango, Gurke" [ref=e1946] [cursor=pointer]:
+              - generic [ref=e1947]:
+                - generic [ref=e1948]:
+                  - heading "724. Temple Roll" [level=3] [ref=e1949]
+                  - generic [ref=e1950]: Panierte Rolle mit Mango, Gurke
+                - generic [ref=e1951]:
+                  - generic [ref=e1952]: 7,90
+                  - group [ref=e1953]
+        - generic [ref=e1955]:
+          - heading "SASHIMI" [level=2] [ref=e1957]
+          - generic [ref=e1958]:
+            - button "801. Sake Aburi (4 Stk.) - 11,90 € - Kurz gebratener Lachs , Pfeffer-Zitronen, Seetang-Salat, Sesam, Teriyaki-Sauce" [ref=e1959] [cursor=pointer]:
+              - generic [ref=e1960]:
+                - generic [ref=e1961]:
+                  - heading "801. Sake Aburi (4 Stk.)" [level=3] [ref=e1962]
+                  - generic [ref=e1963]: Kurz gebratener Lachs , Pfeffer-Zitronen, Seetang-Salat, Sesam, Teriyaki-Sauce
+                - generic [ref=e1964]:
+                  - generic [ref=e1965]: 11,90
+                  - group [ref=e1966]
+            - button "802. Tuna Aburi (4 Stk.) - 12,90 € - Flambierter Thunfisch, Pfeffer-Zitrone, Seetang-Salat, Teriyaki Sauce" [ref=e1968] [cursor=pointer]:
+              - generic [ref=e1969]:
+                - generic [ref=e1970]:
+                  - heading "802. Tuna Aburi (4 Stk.)" [level=3] [ref=e1971]
+                  - generic [ref=e1972]: Flambierter Thunfisch, Pfeffer-Zitrone, Seetang-Salat, Teriyaki Sauce
+                - generic [ref=e1973]:
+                  - generic [ref=e1974]: 12,90
+                  - group [ref=e1975]
+            - button "803. Sake Sashimi (9 Stk.) - 19,90 €" [ref=e1977] [cursor=pointer]:
+              - generic [ref=e1978]:
+                - heading "803. Sake Sashimi (9 Stk.)" [level=3] [ref=e1980]
+                - generic [ref=e1981]:
+                  - generic [ref=e1982]: 19,90
+                  - group [ref=e1983]
+            - button "804. Tuna Sashimi (9 Stk.) - 23,90 €" [ref=e1985] [cursor=pointer]:
+              - generic [ref=e1986]:
+                - heading "804. Tuna Sashimi (9 Stk.)" [level=3] [ref=e1988]
+                - generic [ref=e1989]:
+                  - generic [ref=e1990]: 23,90
+                  - group [ref=e1991]
+            - button "805. Sake-Tuna Sashimi (9 Stk.) - 21,90 €" [ref=e1993] [cursor=pointer]:
+              - generic [ref=e1994]:
+                - heading "805. Sake-Tuna Sashimi (9 Stk.)" [level=3] [ref=e1996]
+                - generic [ref=e1997]:
+                  - generic [ref=e1998]: 21,90
+                  - group [ref=e1999]
+        - generic [ref=e2001]:
+          - generic [ref=e2002]:
+            - heading "THIEN LONG ROLLS (8 STK)" [level=2] [ref=e2003]
+            - generic [ref=e2004]: Kreative Neuinspirationen von 10 Maki nach Thien Long-Art
+          - generic [ref=e2005]:
+            - button "821. Salmon on Fire Roll - 14,90 € - Lachs, Mango, Gurke, umwickelt mit flambiertem Lachs, Teriyaki-Sauce & hausgemachte Cocktails-Sauce" [ref=e2006] [cursor=pointer]:
+              - generic [ref=e2007]:
+                - generic [ref=e2008]:
+                  - heading "821. Salmon on Fire Roll" [level=3] [ref=e2009]
+                  - generic [ref=e2010]: Lachs, Mango, Gurke, umwickelt mit flambiertem Lachs, Teriyaki-Sauce & hausgemachte Cocktails-Sauce
+                - generic [ref=e2011]:
+                  - generic [ref=e2012]: 14,90
+                  - group [ref=e2013]
+            - button "822.Tuna on Fire Roll - 15,90 € - Thunfisch, Mango, Gurke, umwickelt mit flambiertem Thunfisch Teriyaki-Sauce & hausgemachte Cocktails-Sauce" [ref=e2015] [cursor=pointer]:
+              - generic [ref=e2016]:
+                - generic [ref=e2017]:
+                  - heading "822.Tuna on Fire Roll" [level=3] [ref=e2018]
+                  - generic [ref=e2019]: Thunfisch, Mango, Gurke, umwickelt mit flambiertem Thunfisch Teriyaki-Sauce & hausgemachte Cocktails-Sauce
+                - generic [ref=e2020]:
+                  - generic [ref=e2021]: 15,90
+                  - group [ref=e2022]
+            - button "823.Rainbow Roll - 15,90 € - Lachs Tempura, Mango, Gurke, umwickelt mit Lachs, Thunfisch, Butterfisch, Avocado, Teriyaki-Sauce & hausgemachte Cocktails-Sauce" [ref=e2024] [cursor=pointer]:
+              - generic [ref=e2025]:
+                - generic [ref=e2026]:
+                  - heading "823.Rainbow Roll" [level=3] [ref=e2027]
+                  - generic [ref=e2028]: Lachs Tempura, Mango, Gurke, umwickelt mit Lachs, Thunfisch, Butterfisch, Avocado, Teriyaki-Sauce & hausgemachte Cocktails-Sauce
+                - generic [ref=e2029]:
+                  - generic [ref=e2030]: 15,90
+                  - group [ref=e2031]
+            - button "824.Tokyo By Night - 15,90 € - Ebi Tempura, Gurke, umwickelt mit Mango, Teriyaki-Sauce & hausgemachte Cocktails-Sauce" [ref=e2033] [cursor=pointer]:
+              - generic [ref=e2034]:
+                - generic [ref=e2035]:
+                  - heading "824.Tokyo By Night" [level=3] [ref=e2036]
+                  - generic [ref=e2037]: Ebi Tempura, Gurke, umwickelt mit Mango, Teriyaki-Sauce & hausgemachte Cocktails-Sauce
+                - generic [ref=e2038]:
+                  - generic [ref=e2039]: 15,90
+                  - group [ref=e2040]
+            - button "825. White Tiger - 15,90 € - Ebi Tempura, Avo, Mayo umwickelt mit Garnelen" [ref=e2042] [cursor=pointer]:
+              - generic [ref=e2043]:
+                - generic [ref=e2044]:
+                  - heading "825. White Tiger" [level=3] [ref=e2045]
+                  - generic [ref=e2046]: Ebi Tempura, Avo, Mayo umwickelt mit Garnelen
+                - generic [ref=e2047]:
+                  - generic [ref=e2048]: 15,90
+                  - group [ref=e2049]
+            - button "826.Sake-Tuna-Tataki - 15,90 € - Flambierter Lachs, Avocado, Gurke, Cream Cheese, umwickelt mit Tuna-Tataki, Teriyaki-Sauce & hausgemachte Cocktails-Sauce" [ref=e2051] [cursor=pointer]:
+              - generic [ref=e2052]:
+                - generic [ref=e2053]:
+                  - heading "826.Sake-Tuna-Tataki" [level=3] [ref=e2054]
+                  - generic [ref=e2055]: Flambierter Lachs, Avocado, Gurke, Cream Cheese, umwickelt mit Tuna-Tataki, Teriyaki-Sauce & hausgemachte Cocktails-Sauce
+                - generic [ref=e2056]:
+                  - generic [ref=e2057]: 15,90
+                  - group [ref=e2058]
+            - img "THIEN LONG ROLLS (8 STK)" [ref=e2060]
+            - button "827. Green Dragon - 15,90 € - Ebi Tempura, flambierter Lachs, Mango, Gurke, umwickelt mit Avocado, Teriyaki-Sauce & hausgemachte Cocktails-Sauce" [ref=e2061] [cursor=pointer]:
+              - generic [ref=e2062]:
+                - generic [ref=e2063]:
+                  - heading "827. Green Dragon" [level=3] [ref=e2064]
+                  - generic [ref=e2065]: Ebi Tempura, flambierter Lachs, Mango, Gurke, umwickelt mit Avocado, Teriyaki-Sauce & hausgemachte Cocktails-Sauce
+                - generic [ref=e2066]:
+                  - generic [ref=e2067]: 15,90
+                  - group [ref=e2068]
+            - button "828.Special Lachshaut Roll - 14,90 € - Gegrillte Lachshaut, Avocado, Frischkäse, flambierter Lachs umwickelt mit Unagi & Spezialität jap. Mayonnaise Sauce" [ref=e2070] [cursor=pointer]:
+              - generic [ref=e2071]:
+                - generic [ref=e2072]:
+                  - heading "828.Special Lachshaut Roll" [level=3] [ref=e2073]
+                  - generic [ref=e2074]: Gegrillte Lachshaut, Avocado, Frischkäse, flambierter Lachs umwickelt mit Unagi & Spezialität jap. Mayonnaise Sauce
+                - generic [ref=e2075]:
+                  - generic [ref=e2076]: 14,90
+                  - group [ref=e2077]
+            - button "829. Black Panther Roll - 15,90 € - Flussaal, Rucola, Paprika umwickelt mit leicht flambiertem Aal" [ref=e2079] [cursor=pointer]:
+              - generic [ref=e2080]:
+                - generic [ref=e2081]:
+                  - heading "829. Black Panther Roll" [level=3] [ref=e2082]
+                  - generic [ref=e2083]: Flussaal, Rucola, Paprika umwickelt mit leicht flambiertem Aal
+                - generic [ref=e2084]:
+                  - generic [ref=e2085]: 15,90
+                  - group [ref=e2086]
+            - button "830. Green Lady - 12,90 € - Panierte Avocado, Philadelphia, mit Avocado Mantel" [ref=e2088] [cursor=pointer]:
+              - generic [ref=e2089]:
+                - generic [ref=e2090]:
+                  - heading "830. Green Lady" [level=3] [ref=e2091]
+                  - generic [ref=e2092]: Panierte Avocado, Philadelphia, mit Avocado Mantel
+                - generic [ref=e2093]:
+                  - generic [ref=e2094]: 12,90
+                  - group [ref=e2095]
+            - button "831. Rose Garden - 12,90 € - Mango, Paprika, Gurke, Philadelphia umwickelt mit Mango" [ref=e2097] [cursor=pointer]:
+              - generic [ref=e2098]:
+                - generic [ref=e2099]:
+                  - heading "831. Rose Garden" [level=3] [ref=e2100]
+                  - generic [ref=e2101]: Mango, Paprika, Gurke, Philadelphia umwickelt mit Mango
+                - generic [ref=e2102]:
+                  - generic [ref=e2103]: 12,90
+                  - group [ref=e2104]
+        - generic [ref=e2106]:
+          - heading "SUPREME ROLL" [level=2] [ref=e2108]
+          - generic [ref=e2109]:
+            - button "811. Salmon Deluxe - 15,90 € - Lachs, Avo, Mango Philadelphia , Lachs Mantel Topping mit Lachs Tatar" [ref=e2110] [cursor=pointer]:
+              - generic [ref=e2111]:
+                - generic [ref=e2112]:
+                  - heading "811. Salmon Deluxe" [level=3] [ref=e2113]
+                  - generic [ref=e2114]: Lachs, Avo, Mango Philadelphia , Lachs Mantel Topping mit Lachs Tatar
+                - generic [ref=e2115]:
+                  - generic [ref=e2116]: 15,90
+                  - group [ref=e2117]
+            - button "812. Bluefin Tuna Deluxe - 16,90 € - Thunfisch, Avo, Rucola, Philadelphia, Thunfisch Mantel, Topping Thunfisch Tatar leicht flambiert" [ref=e2119] [cursor=pointer]:
+              - generic [ref=e2120]:
+                - generic [ref=e2121]:
+                  - heading "812. Bluefin Tuna Deluxe" [level=3] [ref=e2122]
+                  - generic [ref=e2123]: Thunfisch, Avo, Rucola, Philadelphia, Thunfisch Mantel, Topping Thunfisch Tatar leicht flambiert
+                - generic [ref=e2124]:
+                  - generic [ref=e2125]: 16,90
+                  - group [ref=e2126]
+            - button "813. Black Tiger Deluxe - 16,90 € - Paniert Garnelen, Masago, Avo, Philadelphia mit Garnelen Mantel, Topping Avocado Tatar" [ref=e2128] [cursor=pointer]:
+              - generic [ref=e2129]:
+                - generic [ref=e2130]:
+                  - heading "813. Black Tiger Deluxe" [level=3] [ref=e2131]
+                  - generic [ref=e2132]: Paniert Garnelen, Masago, Avo, Philadelphia mit Garnelen Mantel, Topping Avocado Tatar
+                - generic [ref=e2133]:
+                  - generic [ref=e2134]: 16,90
+                  - group [ref=e2135]
+            - button "814. Avocado Deluxe - 13,90 € - Avocado, Philadelphia, Avocado Mantel, Topping Avocado Tatar" [ref=e2137] [cursor=pointer]:
+              - generic [ref=e2138]:
+                - generic [ref=e2139]:
+                  - heading "814. Avocado Deluxe" [level=3] [ref=e2140]
+                  - generic [ref=e2141]: Avocado, Philadelphia, Avocado Mantel, Topping Avocado Tatar
+                - generic [ref=e2142]:
+                  - generic [ref=e2143]: 13,90
+                  - group [ref=e2144]
+        - generic [ref=e2146]:
+          - generic [ref=e2147]:
+            - heading "SOMMERROLLE ROLL" [level=2] [ref=e2148]
+            - generic [ref=e2149]: (Maki gerollt mit Reispapier, 8 Stk.)
+          - generic [ref=e2150]:
+            - button "832. Sake, Avocado, Philadelphia - 8,50 €" [ref=e2151] [cursor=pointer]:
+              - generic [ref=e2152]:
+                - heading "832. Sake, Avocado, Philadelphia" [level=3] [ref=e2154]
+                - generic [ref=e2155]:
+                  - generic [ref=e2156]: 8,50
+                  - group [ref=e2157]
+            - button "833. Tekka, Gurke, Philadelphia - 8,90 €" [ref=e2159] [cursor=pointer]:
+              - generic [ref=e2160]:
+                - heading "833. Tekka, Gurke, Philadelphia" [level=3] [ref=e2162]
+                - generic [ref=e2163]:
+                  - generic [ref=e2164]: 8,90
+                  - group [ref=e2165]
+            - button "835. Ebi Tempura, Gurke, Philadelphia - 8,50 €" [ref=e2167] [cursor=pointer]:
+              - generic [ref=e2168]:
+                - heading "835. Ebi Tempura, Gurke, Philadelphia" [level=3] [ref=e2170]
+                - generic [ref=e2171]:
+                  - generic [ref=e2172]: 8,50
+                  - group [ref=e2173]
+            - button "836. Mango, Paprika, Rucola, Sesam - 7,50 €" [ref=e2175] [cursor=pointer]:
+              - generic [ref=e2176]:
+                - heading "836. Mango, Paprika, Rucola, Sesam" [level=3] [ref=e2178]
+                - generic [ref=e2179]:
+                  - generic [ref=e2180]: 7,50
+                  - group [ref=e2181]
+            - button "837. Avocado, Gurke, Sesam - 7,50 €" [ref=e2183] [cursor=pointer]:
+              - generic [ref=e2184]:
+                - heading "837. Avocado, Gurke, Sesam" [level=3] [ref=e2186]
+                - generic [ref=e2187]:
+                  - generic [ref=e2188]: 7,50
+                  - group [ref=e2189]
+            - button "838. Kürbis, Rettich, Avocado, Sesam - 7,50 €" [ref=e2191] [cursor=pointer]:
+              - generic [ref=e2192]:
+                - heading "838. Kürbis, Rettich, Avocado, Sesam" [level=3] [ref=e2194]
+                - generic [ref=e2195]:
+                  - generic [ref=e2196]: 7,50
+                  - group [ref=e2197]
+        - generic [ref=e2199]:
+          - generic [ref=e2200]:
+            - heading "SPECIAL-MENÜ" [level=2] [ref=e2201]
+            - generic [ref=e2202]: Des Sushi-Kochs
+          - generic [ref=e2203]:
+            - button "841. Sake Set - 27,90 € - 6 Sake Maki, 8 Sake I.O-Maki, 2 Sake Nigiri, 4 Sake Sashimi, 6 Alaska Tempura Roll" [ref=e2204] [cursor=pointer]:
+              - generic [ref=e2205]:
+                - generic [ref=e2206]:
+                  - heading "841. Sake Set" [level=3] [ref=e2207]
+                  - generic [ref=e2208]: 6 Sake Maki, 8 Sake I.O-Maki, 2 Sake Nigiri, 4 Sake Sashimi, 6 Alaska Tempura Roll
+                - generic [ref=e2209]:
+                  - generic [ref=e2210]: 27,90
+                  - group [ref=e2211]
+            - button "842.Sake Tuna Set - 28,90 € - 3 Sake Maki, 3 Tuna Maki, 1 Sake Nigiri, 1 Maguro Nigiri, 4 Sake Avocado I.O Maki, 4 Tuna Kappa I.O-Maki, 2 Sake Sashimi, 2 Tuna Sashimi, 6 Alaska Tempura Rolls" [ref=e2213] [cursor=pointer]:
+              - generic [ref=e2214]:
+                - generic [ref=e2215]:
+                  - heading "842.Sake Tuna Set" [level=3] [ref=e2216]
+                  - generic [ref=e2217]: 3 Sake Maki, 3 Tuna Maki, 1 Sake Nigiri, 1 Maguro Nigiri, 4 Sake Avocado I.O Maki, 4 Tuna Kappa I.O-Maki, 2 Sake Sashimi, 2 Tuna Sashimi, 6 Alaska Tempura Rolls
+                - generic [ref=e2218]:
+                  - generic [ref=e2219]: 28,90
+                  - group [ref=e2220]
+            - button "843.Golden Buddha - 23,90 € - 6 Kappa Maki, 4 Vege. I.O-Maki, 4 Vege. I.O Inari, 1 Avocado Nigiri, 1 Inari Nigiri, 6 Buddha Roll, kleiner Seetang-Salat" [ref=e2222] [cursor=pointer]:
+              - generic [ref=e2223]:
+                - generic [ref=e2224]:
+                  - heading "843.Golden Buddha" [level=3] [ref=e2225]
+                  - generic [ref=e2226]: 6 Kappa Maki, 4 Vege. I.O-Maki, 4 Vege. I.O Inari, 1 Avocado Nigiri, 1 Inari Nigiri, 6 Buddha Roll, kleiner Seetang-Salat
+                - generic [ref=e2227]:
+                  - generic [ref=e2228]: 23,90
+                  - group [ref=e2229]
+            - button "845.Sakura Menü (für 2 Personen) - 47,90 € - 3 Sake Maki, 3 Tuna Maki, 8 Sake Avocado I.O-Maki, 8 Nigiri, 2 Tuna Tataki Nigiri, kleines Sashimi, 6 Alaska Tempura Roll" [ref=e2231] [cursor=pointer]:
+              - generic [ref=e2232]:
+                - generic [ref=e2233]:
+                  - heading "845.Sakura Menü (für 2 Personen)" [level=3] [ref=e2234]
+                  - generic [ref=e2235]: 3 Sake Maki, 3 Tuna Maki, 8 Sake Avocado I.O-Maki, 8 Nigiri, 2 Tuna Tataki Nigiri, kleines Sashimi, 6 Alaska Tempura Roll
+                - generic [ref=e2236]:
+                  - generic [ref=e2237]: 47,90
+                  - group [ref=e2238]
+            - button "846.Thien Long Deluxe (für 2 Personen) - 47,90 € - 6 Sake Avocado Maki, 2 Sake Nigiri, 2 Unagi Nigiri, 4 Sake on Fire, Sashimi auf Seetang-Salat, 6 Fujosama Roll, 8 Alaska mit Avocado, Tuna, Sake, Butterfisch umwickelt" [ref=e2240] [cursor=pointer]:
+              - generic [ref=e2241]:
+                - generic [ref=e2242]:
+                  - heading "846.Thien Long Deluxe (für 2 Personen)" [level=3] [ref=e2243]
+                  - generic [ref=e2244]: 6 Sake Avocado Maki, 2 Sake Nigiri, 2 Unagi Nigiri, 4 Sake on Fire, Sashimi auf Seetang-Salat, 6 Fujosama Roll, 8 Alaska mit Avocado, Tuna, Sake, Butterfisch umwickelt
+                - generic [ref=e2245]:
+                  - generic [ref=e2246]: 47,90
+                  - group [ref=e2247]
+            - button "847. Pacific - 49,90 € - 12 Maki Sake, Tekka, 4 Nigiri Ebi, Oktopus, 16 In-Out Green Dragon, Black Panther, Sashimi Mix (Sake, Tekka, Ebi) Seetang Salat" [ref=e2249] [cursor=pointer]:
+              - generic [ref=e2250]:
+                - generic [ref=e2251]:
+                  - heading "847. Pacific" [level=3] [ref=e2252]
+                  - generic [ref=e2253]: 12 Maki Sake, Tekka, 4 Nigiri Ebi, Oktopus, 16 In-Out Green Dragon, Black Panther, Sashimi Mix (Sake, Tekka, Ebi) Seetang Salat
+                - generic [ref=e2254]:
+                  - generic [ref=e2255]: 49,90
+                  - group [ref=e2256]
+            - button "848. East Sea Deluxe - 69,90 € - 12 Maki Aal, Ebi, 6 Nigiri Sake, Tekka, Aal, 16 In-Out White Tiger, Sake Skin, 12 Tempura Roll (Sake, Tekka) Sashimi mix( Tekka, Sake, Ebi) Seetang Salat" [ref=e2258] [cursor=pointer]:
+              - generic [ref=e2259]:
+                - generic [ref=e2260]:
+                  - heading "848. East Sea Deluxe" [level=3] [ref=e2261]
+                  - generic [ref=e2262]: 12 Maki Aal, Ebi, 6 Nigiri Sake, Tekka, Aal, 16 In-Out White Tiger, Sake Skin, 12 Tempura Roll (Sake, Tekka) Sashimi mix( Tekka, Sake, Ebi) Seetang Salat
+                - generic [ref=e2263]:
+                  - generic [ref=e2264]: 69,90
+                  - group [ref=e2265]
+        - generic [ref=e2267]:
+          - heading "SUSHI MENÜ" [level=2] [ref=e2269]
+          - generic [ref=e2270]:
+            - button "Menü 651 - 12,90 € - 8x Gurken-philadelphia I.O., 8x Avocado Philadelphia I.O" [ref=e2271] [cursor=pointer]:
+              - generic [ref=e2272]:
+                - generic [ref=e2273]:
+                  - heading "Menü 651" [level=3] [ref=e2274]
+                  - generic [ref=e2275]: 8x Gurken-philadelphia I.O., 8x Avocado Philadelphia I.O
+                - generic [ref=e2276]:
+                  - generic [ref=e2277]: 12,90
+                  - group [ref=e2278]
+            - button "Menü 652 - 12,90 € - 6 x Avocado-Maki,8 x Avocado Philadelphia-I.O" [ref=e2280] [cursor=pointer]:
+              - generic [ref=e2281]:
+                - generic [ref=e2282]:
+                  - heading "Menü 652" [level=3] [ref=e2283]
+                  - generic [ref=e2284]: 6 x Avocado-Maki,8 x Avocado Philadelphia-I.O
+                - generic [ref=e2285]:
+                  - generic [ref=e2286]: 12,90
+                  - group [ref=e2287]
+            - button "Menü 653 - 10,90 € - 6x Avocado Maki, 6x Lachs Maki" [ref=e2289] [cursor=pointer]:
+              - generic [ref=e2290]:
+                - generic [ref=e2291]:
+                  - heading "Menü 653" [level=3] [ref=e2292]
+                  - generic [ref=e2293]: 6x Avocado Maki, 6x Lachs Maki
+                - generic [ref=e2294]:
+                  - generic [ref=e2295]: 10,90
+                  - group [ref=e2296]
+            - button "Menü 654 - 15,90 € - 2x Nigiri, 6 x Avocado Maki, 6x Lachs Maki" [ref=e2298] [cursor=pointer]:
+              - generic [ref=e2299]:
+                - generic [ref=e2300]:
+                  - heading "Menü 654" [level=3] [ref=e2301]
+                  - generic [ref=e2302]: 2x Nigiri, 6 x Avocado Maki, 6x Lachs Maki
+                - generic [ref=e2303]:
+                  - generic [ref=e2304]: 15,90
+                  - group [ref=e2305]
+            - button "Menü 655 - 20,90 € - 4 x Lachs-Nigiri, 6 x Lachs-Maki, 6 x Alaska Tempuraroll" [ref=e2307] [cursor=pointer]:
+              - generic [ref=e2308]:
+                - generic [ref=e2309]:
+                  - heading "Menü 655" [level=3] [ref=e2310]
+                  - generic [ref=e2311]: 4 x Lachs-Nigiri, 6 x Lachs-Maki, 6 x Alaska Tempuraroll
+                - generic [ref=e2312]:
+                  - generic [ref=e2313]: 20,90
+                  - group [ref=e2314]
+            - button "Menü 666 - 20,90 € - 6 x Thunfisch-Maki, 8 x Alaska Tobiko I.O-Maki, 6 x Tokyo-Roll (paniert)" [ref=e2316] [cursor=pointer]:
+              - generic [ref=e2317]:
+                - generic [ref=e2318]:
+                  - heading "Menü 666" [level=3] [ref=e2319]
+                  - generic [ref=e2320]: 6 x Thunfisch-Maki, 8 x Alaska Tobiko I.O-Maki, 6 x Tokyo-Roll (paniert)
+                - generic [ref=e2321]:
+                  - generic [ref=e2322]: 20,90
+                  - group [ref=e2323]
+            - button "Menü 667 - 13,90 € - 3 x Gurken-Maki, 3 x Avocado-Maki 3 x Rettich-Maki, 3 x Kürbis-Maki, 4 x Spinat-Inside-Out, 4 x Gurken-Philadelphia-I.O" [ref=e2325] [cursor=pointer]:
+              - generic [ref=e2326]:
+                - generic [ref=e2327]:
+                  - heading "Menü 667" [level=3] [ref=e2328]
+                  - generic [ref=e2329]: 3 x Gurken-Maki, 3 x Avocado-Maki 3 x Rettich-Maki, 3 x Kürbis-Maki, 4 x Spinat-Inside-Out, 4 x Gurken-Philadelphia-I.O
+                - generic [ref=e2330]:
+                  - generic [ref=e2331]: 13,90
+                  - group [ref=e2332]
+            - button "Menü 668 - 19,90 € - 3x Thunfisch Maki, 3 x Gurken-Maki, 3x Lachs Maki, 3 x Avocado-Maki,4x California Sesam I.O. Maki, 4x Alaska Tobiko I.O. Maki" [ref=e2334] [cursor=pointer]:
+              - generic [ref=e2335]:
+                - generic [ref=e2336]:
+                  - heading "Menü 668" [level=3] [ref=e2337]
+                  - generic [ref=e2338]: 3x Thunfisch Maki, 3 x Gurken-Maki, 3x Lachs Maki, 3 x Avocado-Maki,4x California Sesam I.O. Maki, 4x Alaska Tobiko I.O. Maki
+                - generic [ref=e2339]:
+                  - generic [ref=e2340]: 19,90
+                  - group [ref=e2341]
+            - button "Menü 669 - 19,90 € - 3 x Nigiri (Lachs, Thunfisch, Scampi); 4 x California-Sesam-I.O-Maki,4 x Alaska-Tobiko-I.O-Maki, 3 Thunfisch Maki, 3 Lachs Maki" [ref=e2343] [cursor=pointer]:
+              - generic [ref=e2344]:
+                - generic [ref=e2345]:
+                  - heading "Menü 669" [level=3] [ref=e2346]
+                  - generic [ref=e2347]: 3 x Nigiri (Lachs, Thunfisch, Scampi); 4 x California-Sesam-I.O-Maki,4 x Alaska-Tobiko-I.O-Maki, 3 Thunfisch Maki, 3 Lachs Maki
+                - generic [ref=e2348]:
+                  - generic [ref=e2349]: 19,90
+                  - group [ref=e2350]
+            - img "SUSHI MENÜ" [ref=e2352]
+            - button "Menü 670 - 21,90 € - 8 x Sakekawa-I.O-Maki, 8 x Alaska-Tobiko-I.O-Maki, 8 x California-Sesam-I.O-Maki" [ref=e2353] [cursor=pointer]:
+              - generic [ref=e2354]:
+                - generic [ref=e2355]:
+                  - heading "Menü 670" [level=3] [ref=e2356]
+                  - generic [ref=e2357]: 8 x Sakekawa-I.O-Maki, 8 x Alaska-Tobiko-I.O-Maki, 8 x California-Sesam-I.O-Maki
+                - generic [ref=e2358]:
+                  - generic [ref=e2359]: 21,90
+                  - group [ref=e2360]
+            - button "Menü 671 (für 2 Personen) - 41,90 € - 10 x Nigiri| 3 x Lachs-Maki, 3 x Thunfisch-Maki| 8 x Alaska-Tobiko-I.O-Maki |8 x California-Sesam-I.O-Maki 3 x Avocado-Maki| 3 x Gurken-Maki|" [ref=e2362] [cursor=pointer]:
+              - generic [ref=e2363]:
+                - generic [ref=e2364]:
+                  - heading "Menü 671 (für 2 Personen)" [level=3] [ref=e2365]
+                  - generic [ref=e2366]: 10 x Nigiri| 3 x Lachs-Maki, 3 x Thunfisch-Maki| 8 x Alaska-Tobiko-I.O-Maki |8 x California-Sesam-I.O-Maki 3 x Avocado-Maki| 3 x Gurken-Maki|
+                - generic [ref=e2367]:
+                  - generic [ref=e2368]: 41,90
+                  - group [ref=e2369]
+            - button "Menü 672 (ab 2 Personen) - 56,90 € - . 12 x Nigiri, 3 x Avocado-Maki, 3 x Gurken-Maki 3 x Lachs-Maki, 3 x Thunfisch-Maki 6 x Alaska Tempuraroll (paniert) 4 x Alaska-Tobiko-I.O-Maki 4 x Cali.-Sesam-I.O-Maki + Lachs-Sashimi" [ref=e2371] [cursor=pointer]:
+              - generic [ref=e2372]:
+                - generic [ref=e2373]:
+                  - heading "Menü 672 (ab 2 Personen)" [level=3] [ref=e2374]
+                  - generic [ref=e2375]: . 12 x Nigiri, 3 x Avocado-Maki, 3 x Gurken-Maki 3 x Lachs-Maki, 3 x Thunfisch-Maki 6 x Alaska Tempuraroll (paniert) 4 x Alaska-Tobiko-I.O-Maki 4 x Cali.-Sesam-I.O-Maki + Lachs-Sashimi
+                - generic [ref=e2376]:
+                  - generic [ref=e2377]: 56,90
+                  - group [ref=e2378]
+            - button "Menü 673 - 23,90 € - . 6 x Nigiri (3 x Lachs, 3 x Thunfisch) 4 x Alaska-Tobiko-I.O-Maki, 4 x Boston-I.O-Maki 3 x Thunfisch-Maki, 3 x Lachs-Maki" [ref=e2380] [cursor=pointer]:
+              - generic [ref=e2381]:
+                - generic [ref=e2382]:
+                  - heading "Menü 673" [level=3] [ref=e2383]
+                  - generic [ref=e2384]: . 6 x Nigiri (3 x Lachs, 3 x Thunfisch) 4 x Alaska-Tobiko-I.O-Maki, 4 x Boston-I.O-Maki 3 x Thunfisch-Maki, 3 x Lachs-Maki
+                - generic [ref=e2385]:
+                  - generic [ref=e2386]: 23,90
+                  - group [ref=e2387]
+            - button "Menü 674 - 22,90 € - 3 x Avocado-Maki, 3 x Gurken-Maki 2 x gegrillte Lachs-Nigiri, 6 x Alaska-Tempura-Roll (paniert)" [ref=e2389] [cursor=pointer]:
+              - generic [ref=e2390]:
+                - generic [ref=e2391]:
+                  - heading "Menü 674" [level=3] [ref=e2392]
+                  - generic [ref=e2393]: 3 x Avocado-Maki, 3 x Gurken-Maki 2 x gegrillte Lachs-Nigiri, 6 x Alaska-Tempura-Roll (paniert)
+                - generic [ref=e2394]:
+                  - generic [ref=e2395]: 22,90
+                  - group [ref=e2396]
+        - generic [ref=e2398]:
+          - generic [ref=e2399]:
+            - heading "SUSHI BOWL (7)" [level=2] [ref=e2400]
+            - generic [ref=e2401]: Schale mit Avocado, Mais, Gurke, eingelegte Ingwer, japanische Omelette, Paprika, Mango, Sushi Reis, Saison Salat, mit Teriyaki, Cocktail Soße
+          - generic [ref=e2402]:
+            - button "815. Sake. (6 Sashimi) - 15,50 €" [ref=e2403] [cursor=pointer]:
+              - generic [ref=e2404]:
+                - heading "815. Sake. (6 Sashimi)" [level=3] [ref=e2406]
+                - generic [ref=e2407]:
+                  - generic [ref=e2408]: 15,50
+                  - group [ref=e2409]
+            - button "816. Flambierte Sake (6 Sashimi) - 15,90 €" [ref=e2411] [cursor=pointer]:
+              - generic [ref=e2412]:
+                - heading "816. Flambierte Sake (6 Sashimi)" [level=3] [ref=e2414]
+                - generic [ref=e2415]:
+                  - generic [ref=e2416]: 15,90
+                  - group [ref=e2417]
+            - button "817. Thunfisch. (6 Sashimi) - 17,90 €" [ref=e2419] [cursor=pointer]:
+              - generic [ref=e2420]:
+                - heading "817. Thunfisch. (6 Sashimi)" [level=3] [ref=e2422]
+                - generic [ref=e2423]:
+                  - generic [ref=e2424]: 17,90
+                  - group [ref=e2425]
+            - button "818. Ebi Tempura (5 Stk.) - 15,50 €" [ref=e2427] [cursor=pointer]:
+              - generic [ref=e2428]:
+                - heading "818. Ebi Tempura (5 Stk.)" [level=3] [ref=e2430]
+                - generic [ref=e2431]:
+                  - generic [ref=e2432]: 15,50
+                  - group [ref=e2433]
+            - button "819. Veggie - 13,50 €" [ref=e2435] [cursor=pointer]:
+              - generic [ref=e2436]:
+                - heading "819. Veggie" [level=3] [ref=e2438]
+                - generic [ref=e2439]:
+                  - generic [ref=e2440]: 13,50
+                  - group [ref=e2441]
+        - generic [ref=e2443]:
+          - heading "Information" [level=2] [ref=e2445]
+          - button "Inhaltsstoffe - 0,00 € - A = Geschmacksverstärker 1 = Weizen 2 = koffeinhaltig 3 = Eier 4 = farbstoffhaltig 5 = mit Konservierungsstoffen und Antioxidationsmittel 6 = Soja 7 = Milch / Laktose 8 = Erdnüsse" [ref=e2447] [cursor=pointer]:
+            - generic [ref=e2448]:
+              - generic [ref=e2449]:
+                - heading "Inhaltsstoffe" [level=3] [ref=e2450]
+                - generic [ref=e2451]: A = Geschmacksverstärker 1 = Weizen 2 = koffeinhaltig 3 = Eier 4 = farbstoffhaltig 5 = mit Konservierungsstoffen und Antioxidationsmittel 6 = Soja 7 = Milch / Laktose 8 = Erdnüsse
+              - generic [ref=e2452]:
+                - generic [ref=e2453]: 0,00
+                - group [ref=e2454]
+    - link "Commission free ordering system with real-time confirmation" [ref=e2458] [cursor=pointer]:
+      - /url: https://www.gloriafood.com/?utm_source=referral&utm_medium=widget
+```

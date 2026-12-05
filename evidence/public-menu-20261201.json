@@ -1,0 +1,59 @@
+{
+  "task_id": "TL-MIGRATION-01",
+  "captured_at": "2026-12-01",
+  "source": "FoodBooking public ordering page",
+  "categories": [
+    "VORSPEISEN",
+    "GROSSE VORSPEISE",
+    "THAILÄNDISCHE SUPPEN",
+    "VIETNAMESISCHE GERICHTE",
+    "NUDELGERICHTE",
+    "GEBRATENER REIS-GERICHTE",
+    "HÜHNERFLEISCH-GERICHTE",
+    "RINDFLEISCH GERICHTE",
+    "MEERESFRÜCHTE",
+    "KNUSPRIGE ENTE",
+    "VEGETARISCHE GERICHTE",
+    "THAILÄNDISCHE GERICHTE (7)",
+    "MANGOSOßE -GERICHTE (7)",
+    "MENÜ AB 2 PERSONEN",
+    "DESSERTS",
+    "SUSHI- NIGIRI",
+    "SUSHI - MAKI",
+    "SUSHI - TEMAKI",
+    "SUSHI - SANDWICHES ( je 4 Stück)",
+    "INSIDE-OUT-MAKI",
+    "GEGRILLTE INSIDE OUT-MAKI",
+    "TEMPURA BIG ROLL -PANIERTER ROLL",
+    "FUTO ROLL",
+    "TEMPURA MAKI",
+    "SASHIMI",
+    "THIEN LONG ROLLS (8 STK)",
+    "SUPREME ROLL",
+    "SOMMERROLLE ROLL",
+    "SPECIAL-MENÜ",
+    "SUSHI MENÜ",
+    "SUSHI BOWL (7)",
+    "Information"
+  ],
+  "item_count": 256,
+  "menu_images": [
+    {
+      "file": "0001.png",
+      "bytes": 389251,
+      "sha256": "464E49D51C413C6510304D362AAE8689AD3AB420526F9C46E44380CBCE89DFA7",
+      "source": "https://thienlongparadies.de/wp-content/uploads/2025/05/0001.png"
+    },
+    {
+      "file": "Thienlong-01.03.26-Sushi-Menu-15-x-26.5-cm.png",
+      "bytes": 1617974,
+      "sha256": "E814E0E831B1640E5078A5F57E13A786B6BF7979C9A40B5B6AF51403ECB1ADBF",
+      "source": "https://thienlongparadies.de/wp-content/uploads/2026/03/Thienlong-01.03.26-Sushi-Menu-15-x-26.5-cm.png"
+    }
+  ],
+  "notes": [
+    "Public menu rendered successfully read-only.",
+    "Prices/descriptions are German source data; do not import into live DB without reconciliation and translation review.",
+    "FoodBooking page exposes no proof of GloriaFood private modifiers, promotion rules, or schedule."
+  ]
+}
