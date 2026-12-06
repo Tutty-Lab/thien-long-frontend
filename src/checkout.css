@@ -9,10 +9,7 @@
   --line:#efe7db; --line-strong:#e4d8c6; --charcoal:#231a15;
   --gut:clamp(16px,4vw,32px); --wrap:1040px;
   font-family:'Be Vietnam Pro',system-ui,sans-serif;
-  color:var(--ink); min-height:100dvh;
-  background:
-    radial-gradient(120% 70% at 50% -10%, #fff4e6 0%, rgba(255,244,230,0) 60%),
-    var(--cream);
+  color:var(--ink); min-height:100dvh; background:#fff;
 }
 .tl-checkout *{box-sizing:border-box}
 .tl-checkout h1,.tl-checkout h2,.tl-checkout h3{font-family:'Playfair Display',Georgia,serif;letter-spacing:-.01em;margin:0}
@@ -30,35 +27,13 @@
 .tl-co-wrap{width:min(var(--wrap),calc(100% - 2*var(--gut)));margin-inline:auto;padding:22px 0 128px}
 .tl-co-wrap-success{padding-bottom:40px}
 
-/* ---- Progress header panel (head + stepper merged) ------------------- */
-.tl-co-head{display:flex;align-items:center;gap:14px;
-  background:var(--surface);border:1px solid var(--line);border-bottom:0;
-  border-radius:18px 18px 0 0;padding:18px 20px 16px;margin:0}
+/* ---- Header ---------------------------------------------------------- */
+.tl-co-head{display:flex;align-items:center;gap:14px;margin:4px 0 22px}
 .tl-co-head>[data-slot=button]{flex:none;width:40px;height:40px;border-radius:50%;
-  border:1px solid var(--line-strong);background:var(--cream);color:var(--ink)}
+  border:1px solid var(--line-strong);background:#fff;color:var(--ink)}
 .tl-co-head>[data-slot=button]:hover{background:var(--gold-soft);border-color:var(--gold)}
 .tl-co-kicker{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
-.tl-co-head h1{margin-top:4px;font-size:clamp(24px,5vw,32px);font-weight:600;line-height:1.05}
-
-/* ---- Stepper (single, segmented progress) ---------------------------- */
-.tl-co-steps{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;list-style:none;margin:0 0 24px;
-  background:var(--surface);border:1px solid var(--line);border-top:0;
-  border-radius:0 0 18px 18px;padding:18px 20px 20px}
-.tl-co-steps li button{display:grid;grid-template-columns:auto minmax(0,1fr);gap:9px 10px;align-items:center;
-  width:100%;padding:0;border:0;background:none;cursor:pointer;text-align:left}
-.tl-co-steps li button:disabled{cursor:default}
-.tl-co-steps li::after{content:none}
-.tl-co-steps li button::before{content:'';order:2;grid-column:1/-1;display:block;width:100%;height:5px;
-  border-radius:999px;background:#eee2cf;transition:background .25s}
-.tl-co-dot{order:1;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;flex:none;
-  background:#fff;border:2px solid #e2d6c2;color:#a3927e;font-size:12.5px;font-weight:700;transition:all .2s}
-.tl-co-steplabel{order:1;font-size:12px;font-weight:600;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-.tl-co-steps li[data-state=current] .tl-co-dot{background:var(--red);border-color:var(--red);color:#fff;
-  box-shadow:0 0 0 4px rgb(207 46 46/15%)}
-.tl-co-steps li[data-state=current] .tl-co-steplabel{color:var(--ink)}
-.tl-co-steps li[data-state=current] button::before{background:var(--red)}
-.tl-co-steps li[data-state=done] .tl-co-dot{background:var(--gold);border-color:var(--gold);color:#fff}
-.tl-co-steps li[data-state=done] button::before{background:var(--gold)}
+.tl-co-head h1{margin-top:3px;font-size:clamp(24px,5vw,32px);font-weight:600;line-height:1.05}
 
 /* ---- Empty / loading ------------------------------------------------- */
 .tl-co-empty{display:grid;gap:16px;justify-items:start;background:var(--surface);border:1px solid var(--line);
@@ -67,8 +42,7 @@
 
 /* ---- Grid ------------------------------------------------------------ */
 .tl-co-grid{display:grid;grid-template-columns:1fr;gap:16px}
-.tl-co-card{background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden;
-  box-shadow:0 1px 2px rgb(35 26 21/4%)}
+.tl-co-card{background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden}
 .tl-co-card-head{display:flex;align-items:center;justify-content:space-between;gap:12px;
   padding:16px 20px;border-bottom:1px solid var(--line)}
 .tl-co-card-head h2{display:flex;align-items:center;gap:9px;font-family:'Be Vietnam Pro',sans-serif;font-size:15px;font-weight:700}
@@ -118,8 +92,7 @@
 .tl-co-contact p{margin:4px 0 0;color:var(--muted);font-size:13.5px}
 
 /* ---- Order summary --------------------------------------------------- */
-.tl-co-sum-card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px;
-  box-shadow:0 1px 2px rgb(35 26 21/4%)}
+.tl-co-sum-card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px}
 .tl-co-sum-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:16px}
 .tl-co-sum-head h2{font-family:'Be Vietnam Pro',sans-serif;font-size:15px;font-weight:700}
 .tl-co-sum-head span{font-size:12px;color:var(--muted)}
@@ -139,12 +112,12 @@
 .tl-co-pay{margin-top:18px}
 .tl-co-pay p[role=alert]{margin:0 0 10px;color:var(--red);font-size:13px}
 .tl-co-pay [data-slot=button]{width:100%;height:50px;border-radius:12px;background:var(--red);color:#fff;
-  font-size:15px;font-weight:700;gap:8px;box-shadow:0 6px 16px rgb(207 46 46/26%)}
+  font-size:15px;font-weight:700;gap:8px;box-shadow:none}
 .tl-co-pay [data-slot=button]:hover:not(:disabled){background:var(--red-deep)}
 
 /* ---- Order success --------------------------------------------------- */
 .tl-co-wrap-success .flow-receipt{max-width:540px;margin:36px auto 0;background:var(--surface);
-  border:1px solid var(--line);border-radius:18px;box-shadow:0 14px 40px rgb(35 26 21/10%)}
+  border:1px solid var(--line-strong);border-radius:18px}
 .tl-co-wrap-success [data-slot=card-header]{padding:30px 30px 18px;display:grid;gap:12px;justify-items:start}
 .tl-co-wrap-success .flow-check{display:grid;place-items:center;width:60px;height:60px;padding:0;border-radius:50%;background:#e7f3ea;color:#2d8a55}
 .tl-co-wrap-success .flow-check svg{width:30px;height:30px}
@@ -169,11 +142,9 @@
    Mobile (<960px): fixed bottom pay bar
    ===================================================================== */
 @media(max-width:959px){
-  .tl-co-steplabel{display:none}
-  .tl-co-steps li button{grid-template-columns:1fr;justify-items:center}
   .tl-co-summary{position:fixed;inset:auto 0 0;z-index:40}
-  .tl-co-sum-card{display:flex;align-items:center;gap:14px;border:0;border-top:1px solid var(--line);border-radius:0;
-    padding:12px var(--gut) calc(12px + env(safe-area-inset-bottom));box-shadow:0 -8px 24px rgb(35 26 21/10%)}
+  .tl-co-sum-card{display:flex;align-items:center;gap:14px;border:0;border-top:1px solid var(--line-strong);border-radius:0;
+    padding:12px var(--gut) calc(12px + env(safe-area-inset-bottom));box-shadow:0 -2px 10px rgb(35 26 21/5%)}
   .tl-co-sum-head,.tl-co-sum-lines{display:none}
   .tl-co-sum-total{margin:0;flex:none}
   .tl-co-sum-total>div:not(.tl-co-sum-grand){display:none}

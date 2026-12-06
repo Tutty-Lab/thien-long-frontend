@@ -88,17 +88,9 @@ function Storefront(){
  const menuTitle = ({vi:'Thực đơn',de:'Speisekarte',en:'Menu'} as Record<string,string>)[i18n.resolvedLanguage ?? 'vi'] ?? 'Menu';
  const lines=liveItems.filter(x=>cart[x.id]>0);
  const summary=<>{lines.map(x=><div className="cart-item" key={x.id}><div><b>{menuText(x.name)}</b><span>{money(price(x)*cart[x.id])}</span></div><div className="line-actions"><QuantityControl quantity={cart[x.id]} name={menuText(x.name)} onChange={delta=>qty(x.id,delta)}/><Button variant="ghost" size="icon-sm" className="remove-line" aria-label={t('remove')+' '+menuText(x.name)} onClick={()=>setCart(c=>({...c,[x.id]:0}))}><X size={15}/></Button></div></div>)}</>;
- const [step, setStep] = useState(0);
- const steps = [t('cart'), t('recipient'), t('payment'), t('confirm')];
  const canContinue = ready && lines.length > 0 && !menuError;
  const validContact = customer.name.trim().length >= 2 && customer.phone.trim().length >= 7 && customer.address.trim().length >= 3;
- const nextLabel = ({vi:'Tiếp tục',de:'Weiter',en:'Continue'} as Record<string,string>)[i18n.resolvedLanguage ?? 'vi'] ?? 'Continue';
- const goToStep = (next:number) => {
-   setStep(next);
-   window.scrollTo(0, 0);
- };
  if (location.pathname.replace(/\/$/, '') === '/checkout') {
-   const back = () => step ? goToStep(step - 1) : location.assign('/menu');
    const subtotal = lines.reduce((sum, item) => sum + item.price * cart[item.id], 0);
    const fields = [
      {key:'name', label:t('name'), autoComplete:'name'},
@@ -107,24 +99,20 @@ function Storefront(){
      {key:'note', label:t('note'), autoComplete:'off'},
    ] as const;
    return <main className="tl-checkout">
-     <header className="tl-co-top"><a href="/"><img src="/restaurant/logo_thien_long-removebg-preview-1.png" alt=""/>{restaurant.name}</a><Badge variant="outline" className="tl-co-pickup"><Store size={14}/>{t('pickupAt')}</Badge></header>
+     <header className="tl-co-top"><a href="/"><img src="/restaurant/logo_thien_long-removebg-preview-1.png" alt=""/>{restaurant.name}</a></header>
      {receipt ? <div className="tl-co-wrap tl-co-wrap-success"><OrderSuccess receipt={receipt} address={restaurant.address} onClose={()=>location.assign('/menu')}/></div> :
        <div className="tl-co-wrap">
-         <div className="tl-co-head"><Button variant="ghost" size="icon" disabled={sending} aria-label={t('categories')} onClick={back}><ArrowLeft/></Button><div><span className="tl-co-kicker">{t('payment')} · {step+1}/{steps.length}</span><h1>{steps[step]}</h1></div></div>
-         <ol className="tl-co-steps" aria-label={t('checkoutTitle')}>{steps.map((label,index)=><li key={index} aria-current={index===step?'step':undefined} data-state={index<step?'done':index===step?'current':'todo'}><button type="button" disabled={index>=step || sending} aria-label={label} onClick={()=>goToStep(index)}><span className="tl-co-dot">{index<step?<Check size={14}/>:index+1}</span><span className="tl-co-steplabel">{label}</span></button></li>)}</ol>
+         <div className="tl-co-head"><Button variant="ghost" size="icon" disabled={sending} aria-label={t('categories')} onClick={()=>location.assign('/menu')}><ArrowLeft/></Button><div><span className="tl-co-kicker">{restaurant.name}</span><h1>{t('payment')}</h1></div></div>
          {menuError || !ready || !lines.length ? <div className="tl-co-empty"><p role="status">{t(menuError || (!ready?'menuLoading':'emptyCart'))}</p><Button asChild variant="outline"><a href="/menu">{t('categories')}</a></Button></div> :
            <div className="tl-co-grid">
              <section className="tl-co-main">
-               {(step===0 || step===3) && <div className="tl-co-card"><div className="tl-co-card-head"><h2><ClipboardCheck size={17}/>{t('orderLines',{count})}</h2>{step===3 && <Button variant="link" disabled={sending} onClick={()=>goToStep(0)}>{t('change')}</Button>}</div>
-                 <div className="tl-co-dishes">{lines.map(item=><div key={item.id} className="tl-co-dish">{item.image && <img src={item.image} alt=""/>}<div className="tl-co-dish-body"><h3>{menuText(item.name)}</h3>{step===0 ? <QuantityControl name={menuText(item.name)} quantity={cart[item.id]} onChange={delta=>qty(item.id,delta)}/> : <small>× {cart[item.id]}</small>}</div><div className="tl-co-dish-amt"><strong>{money(price(item)*cart[item.id])}</strong>{step===0 && <Button variant="ghost" size="icon-sm" aria-label={t('remove')+' '+item.name} onClick={()=>qty(item.id,-cart[item.id])}><Trash2 size={15}/></Button>}</div></div>)}</div></div>}
-               {step===1 && <div className="tl-co-card"><div className="tl-co-card-head"><h2><UserRound size={17}/>{t('recipient')}</h2><span className="tl-co-hint">{t('optional')}</span></div><div className="tl-co-fields">{fields.map(({key,label,autoComplete})=><Label key={key}>{label}{key!=='note' && ' *'}{key==='note' ? <Textarea value={customer.note} onChange={e=>setCustomer({...customer,note:e.target.value})}/> : <Input type={key==='phone'?'tel':'text'} autoComplete={autoComplete} required value={customer[key]} onChange={e=>setCustomer({...customer,[key]:e.target.value})}/>}</Label>)}</div></div>}
-               {step===2 && <div className="tl-co-card"><div className="tl-co-card-head"><h2><ReceiptText size={17}/>{t('paymentTotal')}</h2><span className="tl-co-hint">{t('pickupAt')}</span></div><dl className="tl-co-ledger"><div><dt>{t('subtotal')}</dt><dd>{money(subtotal)}</dd></div>{subtotal>total && <div className="tl-co-ledger-off"><dt>{t('discount')}</dt><dd>−{money(subtotal-total)}</dd></div>}{promoDiscount>0 && <div className="tl-co-ledger-off"><dt>{promoPick?.promo.name}</dt><dd>−{money(promoDiscount)}</dd></div>}<div className="tl-co-ledger-total"><dt>{t('total')}</dt><dd>{money(payable)}</dd></div></dl></div>}
-               {step===3 && <div className="tl-co-card"><div className="tl-co-card-head"><h2><UserRound size={17}/>{t('recipient')}</h2><Button variant="link" disabled={sending} onClick={()=>goToStep(1)}>{t('change')}</Button></div><div className="tl-co-contact"><strong>{customer.name}</strong><p>{customer.phone}</p><p>{customer.address}</p>{customer.note && <p>{customer.note}</p>}</div></div>}
+               <div className="tl-co-card"><div className="tl-co-card-head"><h2><ClipboardCheck size={17}/>{t('orderLines',{count})}</h2></div>
+                 <div className="tl-co-dishes">{lines.map(item=><div key={item.id} className="tl-co-dish">{item.image && <img src={item.image} alt=""/>}<div className="tl-co-dish-body"><h3>{menuText(item.name)}</h3><QuantityControl name={menuText(item.name)} quantity={cart[item.id]} onChange={delta=>qty(item.id,delta)}/></div><div className="tl-co-dish-amt"><strong>{money(price(item)*cart[item.id])}</strong><Button variant="ghost" size="icon-sm" aria-label={t('remove')+' '+item.name} onClick={()=>qty(item.id,-cart[item.id])}><Trash2 size={15}/></Button></div></div>)}</div></div>
+               <div className="tl-co-card"><div className="tl-co-card-head"><h2><UserRound size={17}/>{t('recipient')}</h2></div><div className="tl-co-fields">{fields.map(({key,label,autoComplete})=><Label key={key}>{label}{key!=='note' && ' *'}{key==='note' ? <Textarea value={customer.note} onChange={e=>setCustomer({...customer,note:e.target.value})}/> : <Input type={key==='phone'?'tel':'text'} autoComplete={autoComplete} required value={customer[key]} onChange={e=>setCustomer({...customer,[key]:e.target.value})}/>}</Label>)}</div></div>
              </section>
-             <aside className="tl-co-summary"><div className="tl-co-sum-card"><div className="tl-co-sum-head"><h2>{t('cart')}</h2><span>{t('orderLines',{count})}</span></div>
-               <div className="tl-co-sum-lines">{lines.map(item=><div className="tl-co-sum-line" key={item.id}>{item.image && <img src={item.image} alt=""/>}<div><strong>{menuText(item.name)}</strong><span>{cart[item.id]} × {money(price(item))}</span></div><b>{money(price(item)*cart[item.id])}</b></div>)}</div>
-               <dl className="tl-co-sum-total"><div><dt>{t('subtotal')}</dt><dd>{money(subtotal)}</dd></div>{promoDiscount>0 && <div><dt>{t('discount')}</dt><dd>−{money(promoDiscount)}</dd></div>}<div className="tl-co-sum-grand"><dt>{t('total')}</dt><dd>{money(payable)}</dd></div></dl>
-               <div className="tl-co-pay">{message && <p role="alert">{t(message)}</p>}<Button disabled={sending || !canContinue || (step>0 && !validContact)} onClick={()=>step===3 ? void submit() : goToStep(step+1)}>{sending?t('sending'):step===3?t('confirm'):step===0?t('checkout'):nextLabel}<ArrowRight size={16}/></Button></div>
+             <aside className="tl-co-summary"><div className="tl-co-sum-card"><div className="tl-co-sum-head"><h2>{t('paymentTotal')}</h2><span>{t('orderLines',{count})}</span></div>
+               <dl className="tl-co-sum-total"><div><dt>{t('subtotal')}</dt><dd>{money(subtotal)}</dd></div>{subtotal>total && <div className="tl-co-ledger-off"><dt>{t('discount')}</dt><dd>−{money(subtotal-total)}</dd></div>}{promoDiscount>0 && <div className="tl-co-ledger-off"><dt>{promoPick?.promo.name}</dt><dd>−{money(promoDiscount)}</dd></div>}<div className="tl-co-sum-grand"><dt>{t('total')}</dt><dd>{money(payable)}</dd></div></dl>
+               <div className="tl-co-pay">{message && <p role="alert">{t(message)}</p>}<Button disabled={sending || !canContinue || !validContact} onClick={()=>void submit()}>{sending?t('sending'):t('payment')}</Button></div>
              </div></aside>
            </div>}
        </div>}
