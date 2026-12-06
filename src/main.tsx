@@ -21,8 +21,8 @@ import { motion, useReducedMotion } from 'motion/react';
 import { useTranslation } from 'react-i18next';
 import './i18n';
 import './styles.css';
-import './menu-market.css';
-import './pickup-checkout.css';
+import './store.css';
+import './checkout.css';
 import {RestaurantHome} from './RestaurantHome';
 const AdminPortal=lazy(()=>import('./AdminPortal').then(module=>({default:module.AdminPortal})));
 type Item={id:string;name:string;category:string;price:number;image:string;description:string};
@@ -40,7 +40,7 @@ function LanguagePicker(){
 function MobileCartBar({count,total,onCheckout}:{count:number;total:number;onCheckout:()=>void}){
  const {t}=useTranslation();
  if (!count) return null;
- return <footer className="bottom mobile-cart"><div className="mobile-cart-info"><span>{t('cart')} · {count} {t('items')}</span><strong>{money(total)}</strong></div><Button className="mobile-pay" disabled={!count} onClick={onCheckout}>{t('payment')}</Button></footer>
+ return <div className="tl-mobilebar"><div className="tl-mobilebar-info"><span>{count} {t('items')}</span><strong>{money(total)}</strong></div><Button className="tl-mobilebar-btn" disabled={!count} onClick={onCheckout}><ShoppingBag size={17}/>{t('checkout')}</Button></div>
 }
 function Storefront(){
  const [restaurant,setRestaurant]=useState({name:'Thiên Long',address:'Olgastraße 5, 89518 Heidenheim'});
@@ -106,52 +106,67 @@ function Storefront(){
      {key:'address', label:t('address'), autoComplete:'street-address'},
      {key:'note', label:t('note'), autoComplete:'off'},
    ] as const;
-   return <main className="pickup-checkout">
-     <header className="pc-brand"><a href="/"><img src="/restaurant/logo_thien_long-removebg-preview-1.png" alt=""/>{restaurant.name}</a><Badge variant="outline"><Store size={14}/>{t('pickupAt')}</Badge></header>
-     {receipt ? <OrderSuccess receipt={receipt} address={restaurant.address} onClose={()=>location.assign('/menu')}/> :
-       <div className="pc-shell">
-         <div className="checkout-heading"><Button variant="ghost" size="icon" disabled={sending} aria-label={t('categories')} onClick={back}><ArrowLeft/></Button><div><span className="checkout-kicker">{t('payment')}</span><h1>{steps[step]}</h1></div><Badge variant="secondary">{step+1}/{steps.length}</Badge></div>
-         <nav className="flow-nav" aria-label={t('checkoutTitle')}><ol>{steps.map((label,index)=><li key={index} aria-current={index===step?'step':undefined}><Button variant="ghost" disabled={index>=step || sending} aria-label={label} onClick={()=>goToStep(index)}>{index<step?<Check size={14}/>:index+1}</Button><span>{label}</span></li>)}</ol></nav>
-         {menuError || !ready || !lines.length ? <Card><CardContent><p role="status">{t(menuError || (!ready?'menuLoading':'emptyCart'))}</p><Button asChild variant="outline"><a href="/menu">{t('categories')}</a></Button></CardContent></Card> :
-           <div className="checkout-grid"><Card className="pc-paper"><CardHeader><CardTitle className="flow-card-title">{step===0 || step===3 ? <><ClipboardCheck/>{t('orderLines',{count})}</> : step===1 ? <><UserRound/>{t('recipient')}</> : <><ReceiptText/>{t('paymentTotal')}</>}</CardTitle><CardDescription>{step===0 ? t('emptyCart') : step===1 ? t('optional') : t('pickupAt')}</CardDescription></CardHeader><Separator/><CardContent className="pc-content">
-             {(step===0 || step===3) && <section>
-               <header className="pc-line">{step===3 && <Button variant="link" disabled={sending} onClick={()=>goToStep(0)}>{t('change')}</Button>}</header>
-               {lines.map(item=><article key={item.id} className="pc-dish">
-                 {item.image && <img src={item.image} alt=""/>}<div><h3>{menuText(item.name)}</h3>
-                 {step===0 ? <QuantityControl name={menuText(item.name)} quantity={cart[item.id]} onChange={delta=>qty(item.id,delta)}/> : <small>× {cart[item.id]}</small>}</div>
-                 <div className="pc-amount"><strong>{money(price(item)*cart[item.id])}</strong>{step===0 && <Button variant="ghost" size="icon" aria-label={t('remove')+' '+item.name} onClick={()=>qty(item.id,-cart[item.id])}><Trash2 size={15}/></Button>}</div>
-               </article>)}
-             </section>}
-             {step===1 && <section className="pc-fields">{fields.map(({key,label,autoComplete})=><Label key={key}>{label}{key!=='note' && ' *'}
-               {key==='note' ? <Textarea value={customer.note} onChange={e=>setCustomer({...customer,note:e.target.value})}/> : <Input type={key==='phone'?'tel':'text'} autoComplete={autoComplete} required value={customer[key]} onChange={e=>setCustomer({...customer,[key]:e.target.value})}/>}
-             </Label>)}</section>}
-             {step===2 && <section><dl className="pc-ledger">
-               <div><dt>{t('subtotal')}</dt><dd>{money(subtotal)}</dd></div>
-               {subtotal>total && <div><dt>{t('discount')}</dt><dd>−{money(subtotal-total)}</dd></div>}
-               {promoDiscount>0 && <div><dt>{promoPick?.promo.name}</dt><dd>−{money(promoDiscount)}</dd></div>}
-               <div><dt>{t('total')}</dt><dd>{money(payable)}</dd></div>
-             </dl></section>}
-             {step===3 && <section className="pc-contact"><header className="pc-line"><h2>{t('recipient')}</h2><Button variant="link" disabled={sending} onClick={()=>goToStep(1)}>{t('change')}</Button></header>
-               <strong>{customer.name}</strong><p>{customer.phone}</p><p>{customer.address}</p>{customer.note && <p>{customer.note}</p>}
-             </section>}
-           </CardContent></Card><aside className="checkout-side"><Card className="order-summary"><CardHeader><CardTitle>{t('cart')}</CardTitle><CardDescription>{t('orderLines',{count})}</CardDescription></CardHeader><CardContent><div className="summary-lines">{lines.map(item=><div className="summary-line" key={item.id}>{item.image && <img src={item.image} alt=""/>}<div><strong>{menuText(item.name)}</strong><span>{cart[item.id]} × {money(price(item))}</span></div><b>{money(price(item)*cart[item.id])}</b></div>)}</div><Separator/><dl className="summary-total"><div><dt>{t('subtotal')}</dt><dd>{money(subtotal)}</dd></div>{promoDiscount>0 && <div><dt>{t('discount')}</dt><dd>−{money(promoDiscount)}</dd></div>}<div><dt>{t('total')}</dt><dd>{money(payable)}</dd></div></dl></CardContent><CardFooter className="flow-pay">{message && <p role="alert">{t(message)}</p>}<Button disabled={sending || !canContinue || (step>0 && !validContact)} onClick={()=>step===3 ? void submit() : goToStep(step+1)}>{sending?t('sending'):step===3?t('confirm'):step===0?t('checkout'):nextLabel}<ArrowRight size={16}/></Button></CardFooter></Card></aside></div>}
+   return <main className="tl-checkout">
+     <header className="tl-co-top"><a href="/"><img src="/restaurant/logo_thien_long-removebg-preview-1.png" alt=""/>{restaurant.name}</a><Badge variant="outline" className="tl-co-pickup"><Store size={14}/>{t('pickupAt')}</Badge></header>
+     {receipt ? <div className="tl-co-wrap tl-co-wrap-success"><OrderSuccess receipt={receipt} address={restaurant.address} onClose={()=>location.assign('/menu')}/></div> :
+       <div className="tl-co-wrap">
+         <div className="tl-co-head"><Button variant="ghost" size="icon" disabled={sending} aria-label={t('categories')} onClick={back}><ArrowLeft/></Button><div><span className="tl-co-kicker">{t('payment')} · {step+1}/{steps.length}</span><h1>{steps[step]}</h1></div></div>
+         <ol className="tl-co-steps" aria-label={t('checkoutTitle')}>{steps.map((label,index)=><li key={index} aria-current={index===step?'step':undefined} data-state={index<step?'done':index===step?'current':'todo'}><button type="button" disabled={index>=step || sending} aria-label={label} onClick={()=>goToStep(index)}><span className="tl-co-dot">{index<step?<Check size={14}/>:index+1}</span><span className="tl-co-steplabel">{label}</span></button></li>)}</ol>
+         {menuError || !ready || !lines.length ? <div className="tl-co-empty"><p role="status">{t(menuError || (!ready?'menuLoading':'emptyCart'))}</p><Button asChild variant="outline"><a href="/menu">{t('categories')}</a></Button></div> :
+           <div className="tl-co-grid">
+             <section className="tl-co-main">
+               {(step===0 || step===3) && <div className="tl-co-card"><div className="tl-co-card-head"><h2><ClipboardCheck size={17}/>{t('orderLines',{count})}</h2>{step===3 && <Button variant="link" disabled={sending} onClick={()=>goToStep(0)}>{t('change')}</Button>}</div>
+                 <div className="tl-co-dishes">{lines.map(item=><div key={item.id} className="tl-co-dish">{item.image && <img src={item.image} alt=""/>}<div className="tl-co-dish-body"><h3>{menuText(item.name)}</h3>{step===0 ? <QuantityControl name={menuText(item.name)} quantity={cart[item.id]} onChange={delta=>qty(item.id,delta)}/> : <small>× {cart[item.id]}</small>}</div><div className="tl-co-dish-amt"><strong>{money(price(item)*cart[item.id])}</strong>{step===0 && <Button variant="ghost" size="icon-sm" aria-label={t('remove')+' '+item.name} onClick={()=>qty(item.id,-cart[item.id])}><Trash2 size={15}/></Button>}</div></div>)}</div></div>}
+               {step===1 && <div className="tl-co-card"><div className="tl-co-card-head"><h2><UserRound size={17}/>{t('recipient')}</h2><span className="tl-co-hint">{t('optional')}</span></div><div className="tl-co-fields">{fields.map(({key,label,autoComplete})=><Label key={key}>{label}{key!=='note' && ' *'}{key==='note' ? <Textarea value={customer.note} onChange={e=>setCustomer({...customer,note:e.target.value})}/> : <Input type={key==='phone'?'tel':'text'} autoComplete={autoComplete} required value={customer[key]} onChange={e=>setCustomer({...customer,[key]:e.target.value})}/>}</Label>)}</div></div>}
+               {step===2 && <div className="tl-co-card"><div className="tl-co-card-head"><h2><ReceiptText size={17}/>{t('paymentTotal')}</h2><span className="tl-co-hint">{t('pickupAt')}</span></div><dl className="tl-co-ledger"><div><dt>{t('subtotal')}</dt><dd>{money(subtotal)}</dd></div>{subtotal>total && <div className="tl-co-ledger-off"><dt>{t('discount')}</dt><dd>−{money(subtotal-total)}</dd></div>}{promoDiscount>0 && <div className="tl-co-ledger-off"><dt>{promoPick?.promo.name}</dt><dd>−{money(promoDiscount)}</dd></div>}<div className="tl-co-ledger-total"><dt>{t('total')}</dt><dd>{money(payable)}</dd></div></dl></div>}
+               {step===3 && <div className="tl-co-card"><div className="tl-co-card-head"><h2><UserRound size={17}/>{t('recipient')}</h2><Button variant="link" disabled={sending} onClick={()=>goToStep(1)}>{t('change')}</Button></div><div className="tl-co-contact"><strong>{customer.name}</strong><p>{customer.phone}</p><p>{customer.address}</p>{customer.note && <p>{customer.note}</p>}</div></div>}
+             </section>
+             <aside className="tl-co-summary"><div className="tl-co-sum-card"><div className="tl-co-sum-head"><h2>{t('cart')}</h2><span>{t('orderLines',{count})}</span></div>
+               <div className="tl-co-sum-lines">{lines.map(item=><div className="tl-co-sum-line" key={item.id}>{item.image && <img src={item.image} alt=""/>}<div><strong>{menuText(item.name)}</strong><span>{cart[item.id]} × {money(price(item))}</span></div><b>{money(price(item)*cart[item.id])}</b></div>)}</div>
+               <dl className="tl-co-sum-total"><div><dt>{t('subtotal')}</dt><dd>{money(subtotal)}</dd></div>{promoDiscount>0 && <div><dt>{t('discount')}</dt><dd>−{money(promoDiscount)}</dd></div>}<div className="tl-co-sum-grand"><dt>{t('total')}</dt><dd>{money(payable)}</dd></div></dl>
+               <div className="tl-co-pay">{message && <p role="alert">{t(message)}</p>}<Button disabled={sending || !canContinue || (step>0 && !validContact)} onClick={()=>step===3 ? void submit() : goToStep(step+1)}>{sending?t('sending'):step===3?t('confirm'):step===0?t('checkout'):nextLabel}<ArrowRight size={16}/></Button></div>
+             </div></aside>
+           </div>}
        </div>}
    </main>;}
- return <div className="storefront"><header className="topbar"><div className="identity"><a className="site-home-link" href="/"><img className="market-logo" src="/restaurant/logo_thien_long-removebg-preview-1.png" alt=""/><b>{restaurant.name}</b></a></div><div className="header-search"><Search size={18} aria-hidden="true"/><Input type="search" aria-label={t('search')} value={query} onChange={e=>setQuery(e.target.value)} placeholder={t('search')}/></div><LanguagePicker/></header>
- {featuredPromo&&<div className="promo-banner"><Tag size={16} aria-hidden="true"/><span><b>{featuredPromo.name}</b>{featuredPromo.type==='cart_percent'?` · −${featuredPromo.percent}%`:featuredPromo.type==='cart_amount'?` · −${money(featuredPromo.amount_cents/100)}`:''}{featuredPromo.min_order_cents?` · đơn từ ${money(featuredPromo.min_order_cents/100)}`:''}{featuredPromo.display==='limited'?` · ${featuredPromo.fromTime}–${featuredPromo.toTime}`:''}</span></div>}
-
- {menuError&&<p role="alert" className="menu-load-status">{t(menuError)}</p>}{!menuError&&!ready&&<p role="status" className="menu-load-status">{t('menuLoading')}</p>}{ready&&!liveItems.length&&<p role="status" className="menu-load-status">{t('menuUnavailable')}</p>}<div className="ordering-layout"><main className="catalog">
- <header className="menu-cover"><img src="/restaurant/Sushi-thien-long-paradies.jpg" alt=""/><div><h1>{menuTitle}</h1><p>{restaurant.name} · {liveItems.length} {t('items')}</p></div></header>
- <div className="menu-filter"><Label htmlFor="menu-category">{t('categories')}</Label>
- <Select value={searching ? '' : activeCategory} onValueChange={name=>{setCat(name);setQuery('')}}>
- <SelectTrigger id="menu-category"><span>{searching ? t('categories') : activeCategory && categoryLabel(activeCategory)}</span></SelectTrigger>
- <SelectContent position="popper">{availableCategories.map(name=><SelectItem key={name} value={name}>{categoryLabel(name)}</SelectItem>)}</SelectContent>
- </Select></div>
- {!ready&&!menuError&&<div className="menu-skeleton" aria-hidden="true">{Array.from({length:6}).map((_,i)=><div className="sk-row" key={i}><div><span/><span/></div></div>)}</div>}
- {ready&&sections.every(s=>s.foods.length===0)&&<p className="empty">{t('empty')}</p>}
- {visibleSections.map(section=><section className="menu-section" id={'category-'+section.index} data-category={section.name} key={section.name}><div className="section-head"><h2>{defaultCategories.includes(section.name)?t('category'+defaultCategories.indexOf(section.name)):section.name}</h2><span>{section.foods.length}</span></div><div className="grid">{section.foods.map(item=><motion.article layout initial={false} animate={{opacity:1}} whileTap={reduced?undefined:{scale:.99}} transition={{duration:reduced?0:.2}} className={'item '+(item.image ? '' : 'text-dish ')+(section.index===0?'offer-item':'')} key={item.id}>{item.image && <div className="photo"><img src={item.image} alt="" loading="lazy"/>{section.index===0&&<span className="discount">−{Math.round((1-price(item)/item.price)*100)}%</span>}{cart[item.id]>0&&<span className="badge">{cart[item.id]}</span>}</div>}<div className="item-body"><h3>{menuText(item.name)}</h3>{item.description && <p>{menuText(item.description)}</p>}<div className="row"><strong>{money(price(item))} {offers[item.id]&&<del>{money(item.price)}</del>}</strong><QuantityControl quantity={cart[item.id]??0} name={menuText(item.name)} onChange={delta=>qty(item.id,delta)}/></div></div></motion.article>)}</div></section>)}
- </main><aside className="cart-sidebar"><h2><ShoppingBag size={20}/>{t('cart')}</h2>{!count&&<p className="cart-empty">{t('emptyCart')}</p>}{summary}{promoDiscount>0&&<div className="cart-promo-line"><span>{promoPick?.promo.name}</span><b>−{money(promoDiscount)}</b></div>}<div className="total"><b>{t('total')}</b><strong>{money(payable)}</strong></div><Button className="checkout" disabled={!count} onClick={()=>location.assign('/checkout')}>{t('checkout')}</Button></aside></div><MobileCartBar count={count} total={payable} onCheckout={()=>location.assign('/checkout')}/>
-
+ return <div className="tl-store">
+   <header className="tl-topbar">
+     <a className="tl-brand" href="/"><img src="/restaurant/logo_thien_long-removebg-preview-1.png" alt=""/><span><b>{restaurant.name}</b><small>{restaurant.address}</small></span></a>
+     <div className="tl-search"><Search size={18} aria-hidden="true"/><Input type="search" aria-label={t('search')} value={query} onChange={e=>setQuery(e.target.value)} placeholder={t('search')}/></div>
+     <LanguagePicker/>
+   </header>
+   <div className="tl-hero">
+     <img src="/restaurant/Sushi-thien-long-paradies.jpg" alt="" loading="lazy"/>
+     <div className="tl-hero-body"><Badge className="tl-hero-badge"><Store size={13}/>{t('pickupAt')}</Badge><h1>{menuTitle}</h1><p>{restaurant.name} · {liveItems.length} {t('items')}</p></div>
+   </div>
+   {featuredPromo&&<div className="tl-promo"><Tag size={16} aria-hidden="true"/><span><b>{featuredPromo.name}</b>{featuredPromo.type==='cart_percent'?` · −${featuredPromo.percent}%`:featuredPromo.type==='cart_amount'?` · −${money(featuredPromo.amount_cents/100)}`:''}{featuredPromo.min_order_cents?` · đơn từ ${money(featuredPromo.min_order_cents/100)}`:''}{featuredPromo.display==='limited'?` · ${featuredPromo.fromTime}–${featuredPromo.toTime}`:''}</span></div>}
+   <nav className="tl-cats" aria-label={t('categories')}>{availableCategories.map(name=><button key={name} type="button" className={!searching&&name===activeCategory?'tl-cat tl-cat-active':'tl-cat'} aria-current={!searching&&name===activeCategory?'true':undefined} onClick={()=>{setCat(name);setQuery('')}}>{categoryLabel(name)}</button>)}</nav>
+   <div className="tl-layout">
+     <main className="tl-catalog">
+       {menuError&&<p role="alert" className="tl-status">{t(menuError)}</p>}
+       {ready&&!liveItems.length&&<p role="status" className="tl-status">{t('menuUnavailable')}</p>}
+       {!ready&&!menuError&&<div className="tl-skeleton" aria-hidden="true">{Array.from({length:6}).map((_,i)=><div className="tl-sk" key={i}><span/><span/></div>)}</div>}
+       {ready&&!!liveItems.length&&sections.every(s=>s.foods.length===0)&&<p className="tl-status">{t('empty')}</p>}
+       {visibleSections.map(section=><section className="tl-section" id={'category-'+section.index} key={section.name}>
+         <div className="tl-section-head"><h2>{categoryLabel(section.name)}</h2><span>{section.foods.length} {t('items')}</span></div>
+         <div className="tl-items">{section.foods.map(item=><motion.article layout initial={false} animate={{opacity:1}} whileTap={reduced?undefined:{scale:.99}} transition={{duration:reduced?0:.18}} className={item.image?'tl-item':'tl-item tl-item-text'} key={item.id}>
+           {item.image&&<div className="tl-thumb"><img src={item.image} alt="" loading="lazy"/>{section.index===0&&<span className="tl-off">−{Math.round((1-price(item)/item.price)*100)}%</span>}{cart[item.id]>0&&<span className="tl-thumb-qty">{cart[item.id]}</span>}</div>}
+           <div className="tl-item-body"><h3>{menuText(item.name)}</h3>{item.description&&<p>{menuText(item.description)}</p>}
+             <div className="tl-item-foot"><span className="tl-price">{money(price(item))}{offers[item.id]&&<del>{money(item.price)}</del>}</span><QuantityControl quantity={cart[item.id]??0} name={menuText(item.name)} onChange={delta=>qty(item.id,delta)}/></div>
+           </div>
+         </motion.article>)}</div>
+       </section>)}
+     </main>
+     <aside className="tl-cart">
+       <div className="tl-cart-head"><ShoppingBag size={18}/><h2>{t('cart')}</h2>{count>0&&<Badge className="tl-cart-count">{count}</Badge>}</div>
+       {!count&&<p className="tl-cart-empty">{t('emptyCart')}</p>}
+       {count>0&&<><div className="tl-cart-lines">{lines.map(x=><div className="tl-cart-line" key={x.id}><div className="tl-cart-line-top"><b>{menuText(x.name)}</b><span>{money(price(x)*cart[x.id])}</span></div><div className="tl-cart-line-foot"><QuantityControl quantity={cart[x.id]} name={menuText(x.name)} onChange={delta=>qty(x.id,delta)}/><Button variant="ghost" size="icon-sm" className="tl-cart-remove" aria-label={t('remove')+' '+menuText(x.name)} onClick={()=>setCart(c=>({...c,[x.id]:0}))}><X size={15}/></Button></div></div>)}</div>
+         {promoDiscount>0&&<div className="tl-cart-promo"><span>{promoPick?.promo.name}</span><b>−{money(promoDiscount)}</b></div>}
+         <div className="tl-cart-total"><span>{t('total')}</span><strong>{money(payable)}</strong></div>
+         <Button className="tl-cart-cta" disabled={!count} onClick={()=>location.assign('/checkout')}>{t('checkout')}<ArrowRight size={16}/></Button></>}
+     </aside>
+   </div>
+   <MobileCartBar count={count} total={payable} onCheckout={()=>location.assign('/checkout')}/>
  </div>
 }
 createRoot(document.getElementById('root')!).render(location.pathname.startsWith('/admin')?<Suspense fallback={<p role="status">Đang tải quản trị…</p>}><AdminPortal/></Suspense>:['/checkout','/checkout/','/menu','/speisekarte','/speisekarte/'].includes(location.pathname)?<Storefront/>:<RestaurantHome/>);
