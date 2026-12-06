@@ -28,13 +28,12 @@
 .tl-co-wrap{width:min(var(--wrap),calc(100% - 2*var(--gut)));margin-inline:auto;padding:22px 0 128px}
 .tl-co-wrap-success{padding-bottom:40px}
 
-/* ---- Header ---------------------------------------------------------- */
-.tl-co-head{display:flex;align-items:center;gap:14px;margin:4px 0 22px}
+/* ---- Header (back button inline with title) -------------------------- */
+.tl-co-head{display:flex;align-items:center;gap:12px;margin:6px 0 24px}
 .tl-co-head>[data-slot=button]{flex:none;width:40px;height:40px;border-radius:50%;
   border:1px solid var(--line-strong);background:#fff;color:var(--ink)}
 .tl-co-head>[data-slot=button]:hover{background:var(--gold-soft);border-color:var(--gold)}
-.tl-co-kicker{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
-.tl-co-head h1{margin-top:3px;font-size:clamp(24px,5vw,32px);font-weight:600;line-height:1.05}
+.tl-co-head h1{margin:0;font-size:clamp(23px,5vw,30px);font-weight:700;line-height:1.05}
 
 /* ---- Empty / loading ------------------------------------------------- */
 .tl-co-empty{display:grid;gap:16px;justify-items:start;background:var(--surface);border:1px solid var(--line);

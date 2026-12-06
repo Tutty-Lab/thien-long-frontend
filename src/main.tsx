@@ -99,10 +99,9 @@ function Storefront(){
      {key:'note', label:t('note'), autoComplete:'off'},
    ] as const;
    return <main className="tl-checkout">
-     <header className="tl-co-top"><a href="/">{restaurant.name}</a></header>
      {receipt ? <div className="tl-co-wrap tl-co-wrap-success"><OrderSuccess receipt={receipt} address={restaurant.address} onClose={()=>location.assign('/menu')}/></div> :
        <div className="tl-co-wrap">
-         <div className="tl-co-head"><Button variant="ghost" size="icon" disabled={sending} aria-label={t('categories')} onClick={()=>location.assign('/menu')}><ArrowLeft/></Button><div><span className="tl-co-kicker">{restaurant.name}</span><h1>{t('payment')}</h1></div></div>
+         <div className="tl-co-head"><Button variant="ghost" size="icon" disabled={sending} aria-label={t('categories')} onClick={()=>location.assign('/menu')}><ArrowLeft/></Button><h1>{t('payment')}</h1></div>
          {menuError || !ready || !lines.length ? <div className="tl-co-empty"><p role="status">{t(menuError || (!ready?'menuLoading':'emptyCart'))}</p><Button asChild variant="outline"><a href="/menu">{t('categories')}</a></Button></div> :
            <div className="tl-co-grid">
              <section className="tl-co-main">
