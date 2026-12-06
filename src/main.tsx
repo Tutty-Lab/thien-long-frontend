@@ -99,7 +99,7 @@ function Storefront(){
      {key:'note', label:t('note'), autoComplete:'off'},
    ] as const;
    return <main className="tl-checkout">
-     <header className="tl-co-top"><a href="/"><img src="/restaurant/logo_thien_long-removebg-preview-1.png" alt=""/>{restaurant.name}</a></header>
+     <header className="tl-co-top"><a href="/">{restaurant.name}</a></header>
      {receipt ? <div className="tl-co-wrap tl-co-wrap-success"><OrderSuccess receipt={receipt} address={restaurant.address} onClose={()=>location.assign('/menu')}/></div> :
        <div className="tl-co-wrap">
          <div className="tl-co-head"><Button variant="ghost" size="icon" disabled={sending} aria-label={t('categories')} onClick={()=>location.assign('/menu')}><ArrowLeft/></Button><div><span className="tl-co-kicker">{restaurant.name}</span><h1>{t('payment')}</h1></div></div>
@@ -119,7 +119,7 @@ function Storefront(){
    </main>;}
  return <div className="tl-store">
    <header className="tl-topbar">
-     <a className="tl-brand" href="/"><img src="/restaurant/logo_thien_long-removebg-preview-1.png" alt=""/><span><b>{restaurant.name}</b><small>{restaurant.address}</small></span></a>
+     <a className="tl-brand" href="/"><span><b>{restaurant.name}</b><small>{restaurant.address}</small></span></a>
      <div className="tl-search"><Search size={18} aria-hidden="true"/><Input type="search" aria-label={t('search')} value={query} onChange={e=>setQuery(e.target.value)} placeholder={t('search')}/></div>
      <LanguagePicker/>
    </header>

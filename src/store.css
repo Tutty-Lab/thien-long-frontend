@@ -3,18 +3,19 @@
    Direction: warm appetizing food-ordering (red + gold + cream),
    Playfair Display headings over Be Vietnam Pro, mobile-first.
    ===================================================================== */
-@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap');
 
 .tl-store{
   --red:#cf2e2e; --red-deep:#a81d1d; --gold:#a9781f; --gold-soft:#fbeccb;
   --cream:#fbf6ee; --surface:#ffffff; --ink:#2a211c; --muted:#897c70;
   --line:#efe7db; --line-strong:#e4d8c6; --charcoal:#231a15;
+  --head:'Space Grotesk',system-ui,sans-serif; --body:'Plus Jakarta Sans',system-ui,sans-serif;
   --gut:clamp(14px,4vw,28px); --wrap:1180px;
-  font-family:'Be Vietnam Pro',system-ui,sans-serif;
+  font-family:var(--body);
   color:var(--ink); background:var(--cream); min-height:100dvh;
 }
 .tl-store *{box-sizing:border-box}
-.tl-store h1,.tl-store h2,.tl-store h3{font-family:'Playfair Display',Georgia,serif;letter-spacing:-.01em;margin:0}
+.tl-store h1,.tl-store h2,.tl-store h3{font-family:var(--head);letter-spacing:-.02em;margin:0}
 .tl-store :is(button,a,input,[data-slot=select-trigger]):focus-visible{outline:2px solid var(--red);outline-offset:2px}
 
 /* Centered content blocks + full-bleed bars */
@@ -26,7 +27,7 @@
   background:var(--surface);border-bottom:1px solid var(--line)}
 .tl-brand{display:flex;align-items:center;gap:11px;margin-right:auto;text-decoration:none;color:var(--ink);min-width:0}
 .tl-brand img{width:40px;height:40px;object-fit:contain;flex:none}
-.tl-brand b{font-family:'Playfair Display',serif;font-size:19px;font-weight:700;line-height:1.05;display:block}
+.tl-brand b{font-family:var(--head);font-size:19px;font-weight:700;line-height:1.05;display:block}
 .tl-brand small{display:block;font-size:11px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tl-search{display:flex;align-items:center;gap:10px;height:42px;width:clamp(180px,28vw,340px);flex:none;
   padding:0 15px;background:#f3ede2;border:1px solid transparent;border-radius:999px;color:#9a8d80;transition:background .2s,border-color .2s,box-shadow .2s}
@@ -77,19 +78,18 @@
 .tl-section-head h2{font-size:clamp(22px,3vw,27px);font-weight:600;color:var(--ink)}
 .tl-section-head span{flex:none;font-size:12px;font-weight:600;color:var(--muted)}
 
-/* ---- Item cards ------------------------------------------------------ */
-.tl-items{display:grid;grid-template-columns:1fr;gap:12px}
-.tl-item{display:flex;gap:14px;background:var(--surface);border:1px solid var(--line);border-radius:16px;
-  padding:14px;box-shadow:0 1px 2px rgb(35 26 21/4%);transition:box-shadow .2s,transform .2s,border-color .2s}
-.tl-item:hover{box-shadow:0 8px 22px rgb(35 26 21/9%);border-color:var(--line-strong);transform:translateY(-1px)}
-.tl-thumb{position:relative;flex:0 0 94px;width:94px;height:94px;border-radius:12px;overflow:hidden;align-self:flex-start}
+/* ---- Item rows (flat, divider-separated) ----------------------------- */
+.tl-items{display:grid;grid-template-columns:1fr;gap:0}
+.tl-item{display:flex;gap:14px;padding:16px 0;border-bottom:1px solid var(--line)}
+.tl-item:last-child{border-bottom:0}
+.tl-thumb{position:relative;flex:0 0 88px;width:88px;height:88px;border-radius:12px;overflow:hidden;align-self:flex-start}
 .tl-thumb img{width:100%;height:100%;object-fit:cover;display:block}
 .tl-off{position:absolute;left:6px;top:6px;background:var(--red);color:#fff;font-size:10px;font-weight:700;
   border-radius:6px;padding:3px 6px;box-shadow:0 2px 6px rgb(0 0 0/18%)}
 .tl-thumb-qty{position:absolute;right:6px;top:6px;min-width:22px;height:22px;display:grid;place-items:center;
   background:var(--charcoal);color:#fff;font-size:11px;font-weight:700;border-radius:999px;padding:0 6px}
 .tl-item-body{display:flex;flex-direction:column;min-width:0;flex:1}
-.tl-item h3{font-family:'Be Vietnam Pro',sans-serif;font-size:15.5px;font-weight:650;line-height:1.35;color:var(--ink)}
+.tl-item h3{font-family:var(--body);font-size:15.5px;font-weight:650;line-height:1.35;color:var(--ink)}
 .tl-item-body>p{margin:4px 0 0;font-size:12.5px;line-height:1.5;color:var(--muted);
   display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 .tl-item-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:auto;padding-top:11px}
@@ -115,7 +115,7 @@
 /* ---- Desktop cart sidebar -------------------------------------------- */
 .tl-cart{display:none}
 .tl-cart-head{display:flex;align-items:center;gap:9px}
-.tl-cart-head h2{font-family:'Be Vietnam Pro',sans-serif;font-size:16px;font-weight:700}
+.tl-cart-head h2{font-family:var(--body);font-size:16px;font-weight:700}
 .tl-cart-head svg{color:var(--red)}
 .tl-cart-count[data-slot=badge]{margin-left:auto;background:var(--red);color:#fff;border:0;font-weight:700}
 .tl-cart-empty{padding:26px 4px;text-align:center;font-size:13px;color:var(--muted);line-height:1.6}
@@ -176,14 +176,10 @@
   .tl-topbar{height:72px}
   .tl-cats{top:72px}
   .tl-hero{min-height:220px;padding:30px 34px;margin-top:22px}
-  .tl-layout{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:26px;align-items:start;padding-bottom:40px}
-  .tl-items{gap:14px}
-  .tl-item{padding:0;gap:0;overflow:hidden}
-  .tl-item .tl-thumb{flex:0 0 120px;width:120px;height:120px;border-radius:0;align-self:stretch}
-  .tl-item .tl-item-body{padding:15px 18px}
-  .tl-item-text .tl-item-body{padding:15px 18px}
-  .tl-cart{display:block;position:sticky;top:96px;background:var(--surface);border:1px solid var(--line);
-    border-radius:18px;padding:20px;box-shadow:0 6px 22px rgb(35 26 21/6%)}
+  .tl-layout{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:40px;align-items:start;padding-bottom:40px}
+  .tl-item{padding:18px 0;gap:18px}
+  .tl-item .tl-thumb{flex:0 0 104px;width:104px;height:104px}
+  .tl-cart{display:block;position:sticky;top:96px;padding:0;border-left:1px solid var(--line);padding-left:32px}
   .tl-mobilebar{display:none}
 }
 
