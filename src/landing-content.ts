@@ -66,7 +66,7 @@ export const cravings = [
   { src: photo('lust-inside-out'), category: 'inside-out' },
   { src: photo('lust-reis'), category: 'reis' },
   { src: photo('lust-ente'), category: 'ente' },
-  { src: photo('lust-vorspeisen'), category: 'vorspeisen' },
+  { src: photo('lust-nudeln'), category: 'nudeln' },
   { src: photo('lust-sashimi'), category: 'sashimi' },
 ];
 
@@ -159,7 +159,7 @@ export const copy: Record<Language, Copy> = {
         'In der Küche unseres Restaurants geht es um frisches Rohmaterial und authentische Zutaten. Alle Gerichte werden mit perfekten Rezepten zubereitet. Bitte wählen Sie passend zu Ihrem Geschmack die beliebten Gerichte und genießen Sie den „Taste of Paradies“.',
         'Pho Bo und Bo Xao Sa kommen aus Vietnam, Tom Yam und Curry aus Thailand. Dazu gibt es knusprige Ente, zum Beispiel mit Erdnuss-, Mango- oder Süß-Sauer-Soße.',
       ],
-      action: 'Speisekarte ansehen', alt: 'Gebratene Nudeln im Wok über der offenen Gasflamme',
+      action: 'Speisekarte ansehen', alt: 'Zwei Schalen Suppe mit Kräutern werden serviert',
     },
     sushi: {
       title: 'Sushi, von Hand gerollt',
@@ -250,7 +250,7 @@ export const copy: Record<Language, Copy> = {
         'Phở bò, bò xào sả của Việt Nam, Tom Yam và cà ri của Thái Lan. Bên cạnh đó là vịt giòn với sốt đậu phộng, sốt xoài hoặc sốt chua ngọt.',
         'Nhiều món có phiên bản chay, và các bé có thực đơn riêng.',
       ],
-      action: 'Xem thực đơn', alt: 'Mì xào trong chảo trên bếp lửa',
+      action: 'Xem thực đơn', alt: 'Hai bát súp rắc rau thơm được bưng ra',
     },
     sushi: {
       title: 'Sushi cuộn bằng tay',
@@ -341,7 +341,7 @@ export const copy: Record<Language, Copy> = {
         'Pho Bo and Bo Xao Sa come from Vietnam, Tom Yam and curry from Thailand. There is crispy duck too, for example with peanut, mango or sweet and sour sauce.',
         'Many dishes are available vegetarian, and children have their own menu.',
       ],
-      action: 'See the menu', alt: 'Noodles frying in a wok over an open gas flame',
+      action: 'See the menu', alt: 'Two bowls of soup with herbs being served',
     },
     sushi: {
       title: 'Sushi, rolled by hand',
