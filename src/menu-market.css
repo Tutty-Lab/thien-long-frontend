@@ -1,6 +1,6 @@
 .market-intro { display:none }
 .storefront .site-home-link { display:flex; align-items:center; gap:9px }
-.market-logo { width:32px; height:32px; object-fit:contain }
+.market-logo { width:auto; height:56px; max-width:none }
 .storefront { --menu-accent:#bd410a; --menu-blush:#fff0e4; --rust:#bf400c; background:#fcf6ef }
 .storefront .hero { background-image:linear-gradient(90deg,#361806e8,transparent),url('/restaurant/Sushi-thien-long-paradies.jpg') }
 @media(max-width:700px){

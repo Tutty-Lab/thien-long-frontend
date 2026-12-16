@@ -9,7 +9,7 @@ npm ci
 npm run dev
 ```
 
-Website: http://127.0.0.1:5174/ ; đặt món: `/menu`; admin: `/admin`.
+Website: http://127.0.0.1:5174/ ; đặt món: `/online-bestellen/` (địa chỉ cũ `/menu` vẫn chạy); admin: `/admin`.
 
 API phải chạy riêng trên http://127.0.0.1:3001. Dev Vite chỉ proxy `/api` qua HTTP; không import hoặc chạy backend. Có thể đặt `API_PROXY_TARGET` trong môi trường hoặc `.env.development.local`. Không đưa DATABASE_URL, admin password hoặc session secret vào frontend.
 
@@ -21,9 +21,39 @@ npm run preview
 
 Build ra `dist/`, deploy độc lập lên static web server. Vite preview chỉ phục vụ kiểm tra static, không phải production server và không tự proxy API.
 
+## Các trang
+
+| Địa chỉ | Nội dung | File |
+| --- | --- | --- |
+| `/` | Trang chủ | `src/site-pages.tsx` |
+| `/speisekarte/` | Toàn bộ thực đơn, cả sushi, giá lấy từ `src/data/speisekarte.json` | `src/site-pages.tsx` |
+| `/sushi/` | Trang ảnh sushi cho SEO, không có giá | `src/site-pages.tsx` |
+| `/online-bestellen/` | Đặt món, món và giá lấy từ API | `src/main.tsx` |
+| `/tisch-reservieren/`, `/kontakt/` | Đặt bàn (soạn sẵn email), liên hệ | `src/site-pages.tsx` |
+| `/impressum/`, `/datenschutz/` | Pháp lý | `src/legal-pages.tsx` |
+
+- Chữ, ảnh, giờ mở cửa, ngày nghỉ: `src/landing-content.ts`. Tiêu đề và mô tả cho Google: `src/site-routes.ts`.
+- `/`, `/speisekarte/`, `/kontakt/`, `/impressum/` giữ nguyên địa chỉ và tiêu đề của website cũ vì Google đã xếp hạng. Đừng đổi.
+- Giá trong `speisekarte.json` tách khỏi giá trong hệ thống đặt món. Khi đổi giá phải sửa cả hai nơi.
+- `npm run build` ghi sẵn HTML tiếng Đức cho từng trang (`scripts/prerender.mjs`), kèm `sitemap.xml`, `robots.txt`, `404.html` và `app.html`.
+
+Biến đặt lúc build (xem `.env.example`): `VITE_SITE_URL`, `VITE_GOOGLE_ADS_ID`, `VITE_GOOGLE_ANALYTICS_ID`. Không có mã Google thì không tải gì từ Google. Có mã thì chỉ tải sau khi khách đồng ý trong bảng cookie (`src/consent.ts`).
+
 ## Production
 
 Khuyến nghị frontend và API chung public origin qua reverse proxy: `/` phục vụ frontend `dist`, `/api/` chuyển đến process backend riêng. Frontend gọi relative URL `/api/index?action=...`; không cần CORS wildcard, không expose MySQL.
+
+Server phải trả đúng file HTML của từng trang. Ví dụ nginx:
+
+```nginx
+location /api/ { proxy_pass http://127.0.0.1:3001; }
+location = /checkout { try_files /app.html =404; }
+location /admin { try_files /app.html =404; }
+location / { try_files $uri $uri/index.html =404; }
+error_page 404 /404.html;
+# Địa chỉ không có gạch chéo cuối chuyển về địa chỉ chính thức
+location ~ ^/(speisekarte|sushi|online-bestellen|tisch-reservieren|kontakt|impressum|datenschutz)$ { return 301 $uri/; }
+```
 
 Repo tự có package.json, package-lock.json và `.git`. Không phụ thuộc workspace cha hoặc source repo backend. Chưa cấu hình Git remote mới.
 

@@ -15,15 +15,23 @@ import {OrderSuccess} from './OrderSuccess';
 import {parsePublicMenu} from './lib/menu';
 import {pickAutoPromotion,isWithinWindow,berlinParts,type Promotion} from './domain/promotions';
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
-import { createRoot } from 'react-dom/client';
+import { createRoot, hydrateRoot } from 'react-dom/client';
 import { Search, ShoppingBag, UtensilsCrossed, X, Soup, Flame, Coffee, CakeSlice, Tag, Salad } from 'lucide-react';
 import { motion, useReducedMotion } from 'motion/react';
 import { useTranslation } from 'react-i18next';
-import './i18n';
+import i18n from './i18n';
+import '@fontsource/be-vietnam-pro/400.css';
+import '@fontsource/be-vietnam-pro/500.css';
+import '@fontsource/be-vietnam-pro/600.css';
+import '@fontsource/be-vietnam-pro/700.css';
+import '@fontsource/be-vietnam-pro/800.css';
 import './styles.css';
 import './menu-market.css';
 import './pickup-checkout.css';
-import {RestaurantHome} from './RestaurantHome';
+import {RestaurantSite} from './RestaurantSite';
+import {paths} from './landing-content';
+import {CookieConsent} from './CookieConsent';
+import {pageAt} from './site-routes';
 const AdminPortal=lazy(()=>import('./AdminPortal').then(module=>({default:module.AdminPortal})));
 type Item={id:string;name:string;category:string;price:number;image:string;description:string};
 const defaultCategories=['Ưu đãi','Khai vị','Món chính','Mì & cơm','Đồ uống','Tráng miệng'];
@@ -58,6 +66,7 @@ function Storefront(){
  const submit=async()=>{if(sending||receipt)return;setSending(true);setMessage('');try{const response=await fetch('/api/index?action=orders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...customer,key:requestKey.current,items:Object.entries(cart).filter(([,q])=>q>0).map(([id,quantity])=>({id,quantity}))})});const data=await response.json();if(!response.ok)throw Error(data.error);setReceipt({...parseOrderReceipt(data),items:liveItems.filter(x=>cart[x.id]>0).map(x=>({id:x.id,name:x.name,quantity:cart[x.id]})),customer:{...customer}});setCart({});requestKey.current=crypto.randomUUID()}catch{setMessage('sendError')}finally{setSending(false)}};
 
  const {t,i18n}=useTranslation();
+ useEffect(()=>{document.title=t('pageTitle')},[t]);
  const menuText=(value:string)=>translateMenuText(value,i18n.resolvedLanguage||'vi');
  const reduced=useReducedMotion();
  const [cat,setCat]=useState('Ưu đãi'),[query,setQuery]=useState(''),[cart,setCart]=useState<Record<string,number>>(() => {
@@ -91,7 +100,7 @@ function Storefront(){
    window.scrollTo(0, 0);
  };
  if (location.pathname.replace(/\/$/, '') === '/checkout') {
-   const back = () => step ? goToStep(step - 1) : location.assign('/menu');
+   const back = () => step ? goToStep(step - 1) : location.assign(paths.order);
    const subtotal = lines.reduce((sum, item) => sum + item.price * cart[item.id], 0);
    const fields = [
      {key:'name', label:t('name'), autoComplete:'name'},
@@ -100,12 +109,12 @@ function Storefront(){
      {key:'note', label:t('note'), autoComplete:'off'},
    ] as const;
    return <main className="pickup-checkout">
-     <header className="pc-brand"><a href="/"><img src="/restaurant/logo_thien_long-removebg-preview-1.png" alt=""/>{restaurant.name}</a><Badge variant="outline"><Store size={14}/>{t('pickupAt')}</Badge></header>
-     {receipt ? <OrderSuccess receipt={receipt} address={restaurant.address} onClose={()=>location.assign('/menu')}/> :
+     <header className="pc-brand"><a href="/"><img src="/restaurant/logo-thien-long-tile.svg" alt=""/>{restaurant.name}</a><Badge variant="outline"><Store size={14}/>{t('pickupAt')}</Badge></header>
+     {receipt ? <OrderSuccess receipt={receipt} address={restaurant.address} onClose={()=>location.assign(paths.order)}/> :
        <div className="pc-shell">
          <div className="checkout-heading"><Button variant="ghost" size="icon" disabled={sending} aria-label={t('categories')} onClick={back}><ArrowLeft/></Button><div><span className="checkout-kicker">{t('payment')}</span><h1>{steps[step]}</h1></div><Badge variant="secondary">{step+1}/{steps.length}</Badge></div>
          <nav className="flow-nav" aria-label={t('checkoutTitle')}><ol>{steps.map((label,index)=><li key={index} aria-current={index===step?'step':undefined}><Button variant="ghost" disabled={index>=step || sending} aria-label={label} onClick={()=>goToStep(index)}>{index<step?<Check size={14}/>:index+1}</Button><span>{label}</span></li>)}</ol></nav>
-         {menuError || !ready || !lines.length ? <Card><CardContent><p role="status">{t(menuError || (!ready?'menuLoading':'emptyCart'))}</p><Button asChild variant="outline"><a href="/menu">{t('categories')}</a></Button></CardContent></Card> :
+         {menuError || !ready || !lines.length ? <Card><CardContent><p role="status">{t(menuError || (!ready?'menuLoading':'emptyCart'))}</p><Button asChild variant="outline"><a href={paths.order}>{t('categories')}</a></Button></CardContent></Card> :
            <div className="checkout-grid"><Card className="pc-paper"><CardHeader><CardTitle className="flow-card-title">{step===0 || step===3 ? <><ClipboardCheck/>{t('orderLines',{count})}</> : step===1 ? <><UserRound/>{t('recipient')}</> : <><ReceiptText/>{t('paymentTotal')}</>}</CardTitle><CardDescription>{step===0 ? t('emptyCart') : step===1 ? t('optional') : t('pickupAt')}</CardDescription></CardHeader><Separator/><CardContent className="pc-content">
              {(step===0 || step===3) && <section>
                <header className="pc-line">{step===3 && <Button variant="link" disabled={sending} onClick={()=>goToStep(0)}>{t('change')}</Button>}</header>
@@ -130,7 +139,7 @@ function Storefront(){
            </CardContent></Card><aside className="checkout-side"><Card className="order-summary"><CardHeader><CardTitle>{t('cart')}</CardTitle><CardDescription>{t('orderLines',{count})}</CardDescription></CardHeader><CardContent><div className="summary-lines">{lines.map(item=><div className="summary-line" key={item.id}><img src={item.image} alt=""/><div><strong>{menuText(item.name)}</strong><span>{cart[item.id]} × {money(price(item))}</span></div><b>{money(price(item)*cart[item.id])}</b></div>)}</div><Separator/><dl className="summary-total"><div><dt>{t('subtotal')}</dt><dd>{money(subtotal)}</dd></div>{promoDiscount>0 && <div><dt>{t('discount')}</dt><dd>−{money(promoDiscount)}</dd></div>}<div><dt>{t('total')}</dt><dd>{money(payable)}</dd></div></dl></CardContent><CardFooter className="flow-pay">{message && <p role="alert">{t(message)}</p>}<Button disabled={sending || !canContinue || (step>0 && !validContact)} onClick={()=>step===3 ? void submit() : goToStep(step+1)}>{sending?t('sending'):step===3?t('confirm'):step===0?t('checkout'):nextLabel}<ArrowRight size={16}/></Button></CardFooter></Card></aside></div>}
        </div>}
    </main>;}
- return <div className="storefront"><header className="topbar"><div className="identity"><a className="site-home-link" href="/"><img className="market-logo" src="/restaurant/logo_thien_long-removebg-preview-1.png" alt=""/><b>{restaurant.name}</b></a></div><div className="market-intro"><h1>{t('hero')}</h1><p>{t('heroSubtitle')}</p></div><div className="header-search"><Search size={18} aria-hidden="true"/><Input type="search" aria-label={t('search')} value={query} onChange={e=>setQuery(e.target.value)} placeholder={t('search')}/></div><LanguagePicker/></header>
+ return <div className="storefront"><header className="topbar"><div className="identity"><a className="site-home-link" href="/"><img className="market-logo" src="/restaurant/logo-thien-long-tile.svg" alt=""/><b>{restaurant.name}</b></a></div><div className="market-intro"><h1>{t('hero')}</h1><p>{t('heroSubtitle')}</p></div><div className="header-search"><Search size={18} aria-hidden="true"/><Input type="search" aria-label={t('search')} value={query} onChange={e=>setQuery(e.target.value)} placeholder={t('search')}/></div><LanguagePicker/></header>
  {featuredPromo&&<div className="promo-banner"><Tag size={16} aria-hidden="true"/><span><b>{featuredPromo.name}</b>{featuredPromo.type==='cart_percent'?` · −${featuredPromo.percent}%`:featuredPromo.type==='cart_amount'?` · −${money(featuredPromo.amount_cents/100)}`:''}{featuredPromo.min_order_cents?` · đơn từ ${money(featuredPromo.min_order_cents/100)}`:''}{featuredPromo.display==='limited'?` · ${featuredPromo.fromTime}–${featuredPromo.toTime}`:''}</span></div>}
 
  {menuError&&<p role="alert" className="menu-load-status">{t(menuError)}</p>}{!menuError&&!ready&&<p role="status" className="menu-load-status">{t('menuLoading')}</p>}{ready&&!liveItems.length&&<p role="status" className="menu-load-status">{t('menuUnavailable')}</p>}<div className="ordering-layout"><aside className="category-sidebar"><h2>{t('categories')}</h2>{navigation()}</aside><main className="catalog"><section className="hero"><div><h1>{t('hero')}</h1><p>{t('heroSubtitle')}</p></div></section><div id="menu-categories" className="mobile-navigation">{navigation(true)}</div>
@@ -140,4 +149,9 @@ function Storefront(){
 
  </div>
 }
-createRoot(document.getElementById('root')!).render(location.pathname.startsWith('/admin')?<Suspense fallback={<p role="status">Đang tải quản trị…</p>}><AdminPortal/></Suspense>:['/checkout','/checkout/','/menu','/speisekarte','/speisekarte/'].includes(location.pathname)?<Storefront/>:<RestaurantHome/>);
+const root=document.getElementById('root')!;
+const path=location.pathname.replace(/\/+$/,'')||'/';
+const isApp=/^\/admin/.test(path)||['/checkout','/menu','/online-bestellen'].includes(path);
+// `data-page` marks a page that the build has already rendered in German (scripts/prerender.mjs).
+if(!isApp&&root.dataset.page===pageAt(path)&&i18n.resolvedLanguage==='de')hydrateRoot(root,<><RestaurantSite path={path}/><CookieConsent/></>);
+else{root.replaceChildren();createRoot(root).render(path.startsWith('/admin')?<Suspense fallback={<p role="status">Đang tải quản trị…</p>}><AdminPortal/></Suspense>:<>{isApp?<Storefront/>:<RestaurantSite path={path}/>}<CookieConsent/></>)}

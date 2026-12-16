@@ -1,6 +1,347 @@
-.restaurant-home{--gold:#d9a84e;--muted:#666;background:#fff;color:#171717;min-height:100dvh}.restaurant-home a{text-decoration:none;color:inherit}.rh-skip{position:absolute;left:-9999px}.rh-skip:focus{left:16px;top:12px;background:#fff;padding:8px;z-index:10}.rh-header{min-height:108px;background:#171717;display:flex;align-items:center;padding:16px clamp(20px,6vw,84px);gap:34px;color:#fff}.rh-brand{margin-right:auto}.rh-brand img{width:92px;height:76px;object-fit:contain}.rh-header nav{display:flex;gap:38px;font-weight:700;font-size:14px}.rh-header nav a:hover{color:var(--gold)}.rh-language{width:72px;background:transparent;border-color:#777;color:#fff}.restaurant-home .rh-order{background:var(--gold);color:#171717;border:1px solid var(--gold);border-radius:2px;font-weight:700;padding-inline:28px}.restaurant-home .rh-order:hover{background:#edc477}.rh-hero{min-height:610px;background:linear-gradient(#0002,#0003),url('/restaurant/food-2203697_1920.jpg') center/cover;display:grid;place-items:center;text-align:center}.rh-hero h1{color:#dfb974;font-size:clamp(52px,7vw,90px);line-height:1.04;text-transform:uppercase;margin:0 0 34px;font-weight:800;letter-spacing:-.04em}.rh-container{max-width:1180px;margin:auto}.rh-intro,.rh-story,.rh-contact{padding:88px 32px}.rh-intro,.rh-story{display:grid;grid-template-columns:1fr 1.2fr;gap:72px}.rh-section-title span,.rh-fresh span{color:#936619;font-size:17px;font-style:italic}.restaurant-home h2{font-size:clamp(28px,3.5vw,44px);line-height:1.15;text-transform:uppercase;margin:12px 0 24px;letter-spacing:-.035em}.rh-intro h3{font-size:24px;line-height:1.4;margin:0 0 16px}.rh-intro p,.rh-story p,.rh-fresh p,.rh-contact p{line-height:1.85;color:var(--muted)}.restaurant-home .rh-text-link{padding:0;color:#936619;font-weight:600}.rh-story{background:#f5f4f0;max-width:none;padding-inline:max(32px,calc((100% - 1116px)/2));align-items:center}.rh-story img{width:100%;aspect-ratio:4/3;object-fit:cover}.rh-story p{margin-bottom:18px}.rh-gallery{padding:88px 32px}.rh-gallery>.rh-section-title{text-align:center}.rh-gallery-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:36px}.restaurant-home .rh-gallery-trigger{height:auto;padding:0;border-radius:2px;overflow:hidden}.rh-gallery-trigger img{display:block;width:100%;aspect-ratio:1;object-fit:cover;transition:transform .25s}.rh-gallery-trigger:hover img{transform:scale(1.035)}.rh-lightbox img{width:100%;max-height:80dvh;object-fit:contain}.rh-fresh{background:#171717;color:#fff;padding:80px 0}.rh-fresh-inner{display:grid;grid-template-columns:1fr 1.15fr;gap:70px;align-items:center;padding-inline:32px}.rh-fresh h2,.rh-fresh span{color:var(--gold)}.rh-fresh p{color:#ccc;margin-bottom:24px}.rh-fresh-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.rh-fresh-grid img{width:100%;aspect-ratio:1;object-fit:cover}.rh-printed{padding:74px 32px;text-align:center}.rh-printed>div{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}.rh-contact{display:grid;grid-template-columns:1fr 1fr 1fr;gap:40px;border-top:1px solid #ddd}.rh-contact h2{font-size:30px;margin-top:0}.rh-contact h3{font-size:18px;margin-bottom:18px}.rh-contact address,.rh-phone{display:flex;align-items:flex-start;gap:10px;font-style:normal;line-height:1.7}.rh-contact a{color:#936619}.rh-contact dl div{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid #ddd;padding:10px 0;color:var(--muted);font-size:13px}.rh-contact dd{margin:0;text-align:right}.rh-social{display:flex;margin-top:18px}.rh-footer{background:#111;color:#bbb;padding:28px max(32px,calc((100% - 1116px)/2));display:flex;gap:24px;align-items:center}.rh-footer span{margin-right:auto}.rh-footer a{color:var(--gold)}.restaurant-home section[id]{scroll-margin-top:20px}.storefront .site-home-link{font-size:12px;color:var(--rust);text-decoration:none}
-@media(max-width:900px){.rh-contact{grid-template-columns:1fr 1fr}.rh-header nav{gap:22px}.rh-intro,.rh-story,.rh-fresh-inner{gap:32px}}
-@media(max-width:700px){.rh-header{padding:10px 16px;gap:12px;flex-wrap:wrap}.rh-brand img{width:66px;height:58px}.rh-header nav{order:4;width:100%;justify-content:space-between;border-top:1px solid #444;padding-top:11px;font-size:12px;gap:8px}.rh-language{margin-left:auto;width:64px}.rh-hero{min-height:430px}.rh-hero h1{font-size:clamp(42px,11vw,64px)}.rh-intro,.rh-story,.rh-fresh-inner,.rh-contact{grid-template-columns:1fr;gap:28px;padding:52px 20px}.rh-story{padding-inline:20px}.rh-gallery{padding:52px 20px}.rh-gallery-grid{grid-template-columns:repeat(2,1fr);gap:8px;margin-top:24px}.rh-fresh{padding:0}.rh-printed{padding:52px 20px}.rh-contact{gap:30px}.rh-footer{padding:22px 20px;flex-wrap:wrap;font-size:12px}.rh-footer span{margin-right:auto}}
-@media(prefers-reduced-motion:reduce){.rh-gallery-trigger img{transition:none}}
-.rh-legal{padding:80px 32px;min-height:65dvh;max-width:900px}.rh-legal h1{font-size:48px;margin-bottom:32px}.rh-legal h2{font-size:22px}.rh-legal address{font-style:normal;line-height:1.9}.rh-legal p{line-height:1.9;margin:20px 0 30px}.rh-legal a{color:#936619}
-.rh-story img{aspect-ratio:auto;object-fit:contain}
+/* All public pages except the order app. Texts and photos live in landing-content.ts. */
+.restaurant-home {
+  --ink: #23100a;
+  --muted: #6d554b;
+  --line: #23100a2e;
+  --wood: #4d2313;   /* ground of the logo tile */
+  --gold: #f2c46d;   /* logo */
+  --lacquer: #9d1220; /* chairs in the dining room */
+  --header: 96px;
+  background: #fff;
+  color: var(--ink);
+  font-family: 'Be Vietnam Pro', sans-serif;
+  font-size: 16px;
+  line-height: 1.7;
+  min-height: 100dvh;
+}
+.restaurant-home a { color: inherit; text-decoration: none; }
+.restaurant-home :is(a, button):focus-visible { outline: 3px solid var(--lacquer); outline-offset: 3px; }
+.restaurant-home :is(h1, h2, h3) { font-weight: 800; line-height: 1.12; margin: 0; text-transform: uppercase; text-wrap: balance; }
+.restaurant-home:lang(vi) :is(h1, h2, h3) { line-height: 1.32; } /* room for stacked accents */
+.restaurant-home :is(h1, .rh-panel h2) { font-size: clamp(30px, 3vw, 43px); }
+.restaurant-home section[id] { scroll-margin-top: calc(var(--header) + 52px); } /* header + category bar */
+.rh-skip { position: absolute; left: -9999px; }
+.rh-skip:focus { left: 180px; top: 12px; z-index: 40; background: #fff; padding: 8px 12px; }
+
+.rh-button {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 46px; padding: 8px 22px;
+  border: 1px solid var(--ink);
+  background: var(--gold); color: var(--ink);
+  font-size: 15px; font-weight: 700; line-height: 1.2; text-align: center;
+  transition: background .2s, color .2s;
+}
+.restaurant-home a.rh-button { color: var(--ink); }
+.rh-button:hover { background: var(--ink); }
+.restaurant-home a.rh-button:hover { color: var(--gold); }
+.rh-button-plain { background: transparent; }
+
+/* Header: white bar, the logo hangs below it like a sign and folds in on scroll. */
+.rh-header {
+  position: sticky; top: 0; z-index: 30;
+  display: flex; align-items: center; gap: 14px;
+  height: var(--header); padding: 0 clamp(16px, 3.4vw, 56px);
+  background: #fff; border-bottom: 1px solid var(--line);
+}
+.rh-brand { align-self: flex-start; margin-right: auto; }
+.rh-brand img { display: block; width: auto; max-width: none; height: 158px; transition: height .3s ease; }
+.rh-header.is-compact .rh-brand img { height: calc(var(--header) - 1px); }
+.rh-nav { display: flex; gap: clamp(16px, 2vw, 30px); margin-right: 10px; font-size: 15px; font-weight: 700; white-space: nowrap; }
+.rh-nav a { padding: 6px 0; border-bottom: 2px solid transparent; transition: border-color .2s; }
+.rh-nav a:is(:hover, [aria-current]) { border-color: var(--lacquer); }
+.restaurant-home .rh-language { width: 72px; height: 46px; border: 1px solid transparent; border-radius: 0; background: transparent; box-shadow: none; font-weight: 700; }
+.rh-header .rh-button { white-space: nowrap; }
+.rh-burger { display: none; position: relative; width: 44px; height: 44px; padding: 0; border: 0; background: transparent; }
+.rh-burger span { position: absolute; left: 6px; right: 6px; top: 17px; height: 2px; background: var(--ink); transition: transform .2s, top .2s; }
+.rh-burger span + span { top: 26px; }
+.rh-burger[aria-expanded=true] span { top: 21px; transform: rotate(45deg); }
+.rh-burger[aria-expanded=true] span + span { transform: rotate(-45deg); }
+.rh-mobile-menu {
+  position: fixed; inset: var(--header) 0 0; z-index: 25;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+  padding: 60px 24px 32px; background: #fff; overflow-y: auto;
+}
+.rh-mobile-menu > a:not(.rh-button) { padding: 8px 12px; font-size: 24px; font-weight: 800; text-transform: uppercase; }
+.rh-mobile-menu .rh-button { width: min(100%, 300px); }
+
+.rh-hero { position: relative; height: clamp(440px, 45.5vw, 800px); background: var(--wood); } /* 45.5vw = the photo's own ratio, so nothing gets cut off */
+.rh-hero img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 70%; }
+.rh-hero-order { position: absolute; right: clamp(16px, 5vw, 72px); bottom: clamp(20px, 4vw, 64px); min-height: 64px; padding-inline: 30px; font-size: 18px; }
+
+/* Text and photo alternate in halves, meeting at the centre line. */
+.rh-mosaic {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-areas: 'welcome welcome-photo' 'kitchen-photo kitchen' 'sushi sushi-photo' 'feast-photo feast';
+}
+.rh-welcome { grid-area: welcome; }
+.rh-kitchen { grid-area: kitchen; }
+.rh-sushi { grid-area: sushi; }
+.rh-feast { grid-area: feast; }
+.rh-panel {
+  display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 18px;
+  width: 100%; max-width: 660px; min-height: clamp(520px, 40vw, 680px);
+  padding: clamp(56px, 5vw, 80px) clamp(32px, 5.5vw, 88px);
+}
+.rh-welcome, .rh-sushi { justify-self: end; }
+.rh-panel p { margin: 0; max-width: 46ch; }
+.rh-panel :is(h1, h2) { margin-bottom: 8px; }
+.rh-panel .rh-slogan { line-height: 1.55; }
+.rh-panel > .rh-button { margin-top: 8px; min-width: 220px; }
+.rh-photo { position: relative; overflow: hidden; background: var(--wood); }
+.rh-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+
+.rh-hours strong { display: block; margin-bottom: 4px; }
+.rh-hours dl { display: grid; gap: 2px; margin: 0; }
+.rh-hours dl div { display: flex; flex-wrap: wrap; column-gap: 14px; }
+.rh-hours dt { min-width: 188px; }
+.rh-hours dd { margin: 0; font-variant-numeric: tabular-nums; }
+.rh-contact-links { display: grid; gap: 6px; justify-items: start; }
+.rh-contact-links > a { display: inline-flex; align-items: baseline; gap: 10px; }
+.rh-contact-links > a svg { flex: none; align-self: center; color: var(--lacquer); }
+.restaurant-home :is(.rh-contact-links > a, .rh-footer address a, .rh-footer-contact > a, .rh-legal-line a, .rh-legal p a):hover { text-decoration: underline; text-underline-offset: 4px; }
+.rh-social { display: flex; gap: 4px; margin-left: -11px; }
+.rh-social a { display: grid; place-items: center; width: 44px; height: 44px; }
+.rh-social a:hover { color: var(--lacquer); }
+
+.rh-cards { width: min(1080px, 100% - 64px); margin: 0 auto; padding: 64px 0 0; }
+.rh-cards header { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 44px; margin-bottom: 20px; }
+.rh-cards header p { margin: 6px 0 0; color: var(--muted); }
+.rh-arrows { flex: none; }
+.rh-cards h2 { font-size: 25px; }
+.rh-cards header button { width: 44px; height: 44px; border: 0; background: transparent; color: var(--ink); display: inline-grid; place-items: center; }
+.rh-cards header button:disabled { opacity: .25; }
+.rh-cards ul { display: grid; grid-auto-flow: column; grid-auto-columns: calc((100% - 40px) / 3); gap: 20px; margin: 0; padding: 0; list-style: none; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; scrollbar-width: none; }
+.rh-cards ul::-webkit-scrollbar { display: none; }
+.rh-card { scroll-snap-align: start; }
+.rh-card a { display: block; }
+.rh-card a:focus-visible { outline-offset: -3px; }
+.rh-card img { width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; background: var(--wood); }
+.rh-card h3 { margin: 18px 0 8px; font-size: 20px; }
+.rh-card p { margin: 0; color: var(--muted); font-size: 15px; line-height: 1.6; }
+.rh-card a:hover h3 { color: var(--lacquer); }
+.rh-poster { display: block; width: 100%; padding: 0; border: 0; background: transparent; cursor: zoom-in; }
+.rh-poster img { aspect-ratio: 9 / 16; transition: opacity .2s; }
+.rh-poster:hover img { opacity: .9; }
+.restaurant-home .rh-poster:focus-visible { outline-offset: -3px; }
+.rh-lightbox { width: min(100vw - 24px, (100dvh - 24px) * 9 / 16); max-width: none; padding: 0; border: 0; border-radius: 0; background: transparent; }
+.rh-lightbox img { display: block; width: 100%; height: auto; }
+.rh-lightbox > button { display: grid; place-items: center; width: 44px; height: 44px; top: 8px; right: 8px; border-radius: 0; background: #fff; color: #23100a; opacity: 1; }
+
+/* Team: full-width photo. The text sits on the lower part, below the faces; the sides are shaded to hide the neighbours' shop signs. */
+.rh-team { position: relative; margin-top: 80px; background: #1c0b05; color: #fff; }
+.rh-team img { display: block; width: 100%; height: auto; max-height: 1040px; aspect-ratio: 5 / 3; object-fit: cover; object-position: 50% 0; }
+.rh-team picture { position: relative; display: block; }
+.rh-team picture::after {
+  content: ''; position: absolute; inset: 0 0 -1px;
+  background: linear-gradient(to top, #1c0b05 0, #1c0b05d9 16%, transparent 42%), linear-gradient(90deg, #1c0b05f2 3%, transparent 20%, transparent 82%, #1c0b05e6);
+}
+.rh-team-text {
+  position: absolute; inset: auto 0 0; z-index: 1;
+  display: flex; align-items: flex-end; justify-content: space-between; gap: 24px 56px;
+  padding: 0 clamp(24px, 5.5vw, 88px) clamp(28px, 3.4vw, 56px);
+}
+.restaurant-home .rh-team h2 { color: var(--gold); font-size: clamp(32px, 4.2vw, 68px); }
+.rh-team-text > div { flex: 0 1 400px; }
+.rh-team p { margin: 0 0 18px; }
+
+/* "Worauf haben Sie Lust?": large category names on the right, the photo on the left follows the pointer. */
+.rh-cravings { position: relative; display: flex; flex-direction: column; justify-content: center; min-height: min(50vw, 780px); padding: 56px clamp(32px, 5.5vw, 88px) 56px calc(50% + clamp(32px, 5.5vw, 88px)); }
+.rh-cravings h2 { margin-bottom: 18px; font-size: 20px; text-transform: none; }
+.rh-cravings ul { margin: 0; padding: 0; list-style: none; }
+.rh-cravings li { border-top: 1px solid var(--line); }
+.rh-cravings li:last-child { border-bottom: 1px solid var(--line); }
+.rh-cravings a { display: block; padding: 18px 0; font-size: clamp(25px, 2.9vw, 44px); font-weight: 800; line-height: 1.15; text-transform: uppercase; transition: color .2s; }
+.rh-cravings a:is(:hover, :focus-visible) { color: var(--lacquer); }
+.rh-cravings img { position: absolute; inset: 0 auto 0 0; width: 50%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .35s; pointer-events: none; }
+.rh-cravings li:first-child img { opacity: 1; }
+.rh-cravings a:is(:hover, :focus-visible) img { opacity: 1; z-index: 1; }
+
+/* Subpages: text on dark ground, the photo fades into it. */
+.rh-head { position: relative; display: flex; align-items: center; min-height: clamp(400px, 38vw, 620px); background: #17110e; color: #fff; overflow: hidden; }
+.rh-head img { position: absolute; inset: 0 0 0 auto; width: 66%; height: 100%; object-fit: cover; -webkit-mask-image: linear-gradient(90deg, transparent, #000 34%); mask-image: linear-gradient(90deg, transparent, #000 34%); }
+.rh-head > div { position: relative; width: min(46%, 620px); padding: 48px 0 48px clamp(32px, 5.5vw, 88px); }
+.restaurant-home .rh-head h1 { color: var(--gold); font-size: clamp(36px, 4.6vw, 70px); }
+.rh-head p { margin: 18px 0 26px; max-width: 42ch; }
+.restaurant-home :is(.rh-head, .rh-team) a.rh-button:hover { background: #fff; color: var(--ink); }
+
+.rh-tabs { position: sticky; top: var(--header); z-index: 20; display: flex; gap: 4px; padding: 0 clamp(16px, 5vw, 80px); background: #fff; border-bottom: 1px solid var(--line); overflow-x: auto; scrollbar-width: none; scroll-behavior: smooth; }
+.rh-tabs::-webkit-scrollbar { display: none; }
+.rh-tabs a { flex: none; padding: 14px 12px 12px; border-bottom: 3px solid transparent; font-size: 15px; font-weight: 600; line-height: 24px; white-space: nowrap; }
+.rh-tabs a:hover { color: var(--lacquer); }
+.rh-tabs a[aria-current] { border-color: var(--lacquer); color: var(--lacquer); }
+.restaurant-home .rh-tabs a:focus-visible { outline-offset: -3px; }
+
+.rh-dishes { width: min(1180px, 100% - 64px); margin: 0 auto; padding: 72px 0 80px; }
+.rh-dishes-hint { margin: 0 0 32px; color: var(--muted); }
+.rh-category { display: grid; grid-template-columns: 290px minmax(0, 1fr); gap: 24px 60px; padding: 44px 0; border-top: 1px solid var(--line); }
+.rh-category:first-of-type { border-top: 0; padding-top: 0; }
+.rh-category h2 { font-size: 24px; }
+.rh-category header p { margin: 10px 0 0; color: var(--muted); font-size: 15px; line-height: 1.55; }
+.rh-category header img { display: block; width: 100%; height: auto; aspect-ratio: 1; margin-top: 20px; object-fit: cover; background: var(--wood); }
+.rh-category ul { margin: 0; padding: 0; list-style: none; }
+.rh-category li { display: grid; grid-template-columns: 46px minmax(0, 1fr) auto; gap: 0 12px; padding: 13px 0; border-bottom: 1px solid #23100a14; }
+.rh-category li:first-child { padding-top: 4px; }
+.rh-dish-no { color: var(--muted); font-size: 14px; line-height: 26px; font-variant-numeric: tabular-nums; }
+.restaurant-home .rh-category h3 { font-size: 17px; font-weight: 700; line-height: 26px; text-transform: none; text-wrap: wrap; }
+.rh-category li p { margin: 2px 0 0; color: var(--muted); font-size: 15px; line-height: 1.5; max-width: 62ch; }
+.rh-dish-price { font-weight: 700; line-height: 26px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.rh-dish-codes { margin-left: 6px; color: var(--muted); font-size: 11px; font-weight: 500; line-height: 0; vertical-align: 5px; }
+.rh-codes { margin: 0; padding: 28px 0; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; }
+.rh-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.restaurant-home .rh-head a.rh-button-plain { border-color: #fff; color: #fff; }
+.restaurant-home .rh-head a.rh-button-plain:hover { color: var(--ink); }
+.rh-dishes-sushi { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 32px; margin: 40px 0 56px; padding-top: 48px; border-top: 3px solid var(--ink); }
+.rh-dishes-sushi h2 { font-size: clamp(36px, 4.6vw, 64px); }
+.rh-dishes-sushi + .rh-category { border-top: 0; padding-top: 0; }
+
+/* /sushi/: photos first, one line of text below each. */
+.rh-gallery { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 64px 20px; padding: 72px clamp(20px, 4vw, 64px) 80px; background: #17110e; color: #fff; }
+.rh-gallery figure { grid-column: span 2; margin: 0; }
+.rh-gallery .is-half { grid-column: span 3; }
+.rh-gallery .is-full { grid-column: 1 / -1; }
+.rh-gallery img { display: block; width: 100%; height: auto; }
+.rh-gallery h2 { margin-top: 20px; color: var(--gold); font-size: clamp(21px, 1.9vw, 28px); }
+.rh-gallery p { margin: 6px 0 0; max-width: 52ch; }
+
+.rh-reserve { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.rh-reserve .rh-panel { justify-self: end; }
+.rh-reserve .rh-photo { min-height: 100%; }
+.rh-call { font-size: 19px; min-height: 60px; gap: 8px; }
+.rh-reserve form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; width: 100%; margin-top: 14px; padding-top: 28px; border-top: 1px solid var(--line); }
+.rh-reserve label { display: grid; gap: 6px; font-size: 14px; font-weight: 600; }
+.rh-reserve :is(input, select, textarea) { width: 100%; min-width: 0; min-height: 48px; padding: 10px 12px; border: 1px solid #23100a80; border-radius: 0; background: #fff; color: var(--ink); font: 500 16px/1.4 'Be Vietnam Pro', sans-serif; }
+.rh-reserve select:disabled { color: var(--muted); background: #23100a0a; }
+.rh-reserve :is(input, select, textarea):focus-visible { outline: 3px solid var(--lacquer); outline-offset: 1px; }
+.rh-reserve .is-wide { grid-column: 1 / -1; }
+.rh-reserve form p { color: var(--muted); font-size: 14px; line-height: 1.55; }
+.rh-reserve form p a { color: var(--ink); font-weight: 700; text-decoration: underline; white-space: nowrap; }
+
+.rh-mosaic-visit { grid-template-areas: none; }
+.rh-mosaic-visit .rh-panel:first-child { justify-self: end; }
+.rh-mosaic-visit h2 { margin-top: 20px; }
+
+.rh-notice { background: var(--lacquer); color: #fff; }
+.rh-notice p { max-width: 1080px; margin: 0 auto; padding: 16px 32px; font-weight: 600; line-height: 1.55; text-align: center; text-wrap: balance; }
+
+.rh-link { padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.rh-legal-line .rh-link { text-decoration: none; }
+.rh-legal-line .rh-link:hover { text-decoration: underline; }
+
+.rh-footer { padding: 56px clamp(24px, 5.5vw, 88px) 28px; font-size: 15px; }
+.rh-footer-grid { display: grid; grid-template-columns: auto repeat(3, auto); justify-content: space-between; gap: 32px 48px; max-width: 1180px; margin: 0 auto; }
+.rh-footer-logo img { height: 150px; width: auto; max-width: none; }
+.rh-footer address { font-style: normal; }
+.rh-footer address a { font-weight: 700; }
+.rh-footer-contact { display: grid; justify-items: start; align-content: start; }
+.rh-legal-line { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 22px; margin: 44px 0 0; padding-top: 20px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; }
+
+.rh-legal { max-width: 900px; min-height: 60dvh; margin: 0 auto; padding: 80px 32px; }
+.rh-legal h2 { margin: 28px 0 14px; font-size: 20px; }
+.rh-legal address { font-style: normal; }
+.rh-legal :is(h1, h2) { overflow-wrap: anywhere; hyphens: auto; }
+.rh-legal p { margin: 14px 0; max-width: 78ch; overflow-wrap: anywhere; }
+.restaurant-home .rh-legal :is(p, address) a:not(.rh-button) { text-decoration: underline; text-underline-offset: 3px; }
+.restaurant-home .rh-legal h1 { font-size: clamp(26px, 3.6vw, 43px); }
+
+.storefront .site-home-link { font-size: 12px; color: var(--rust); text-decoration: none; }
+
+@media (max-width: 1000px) {
+  .rh-nav, .rh-header-reserve { display: none; }
+  .rh-burger { display: block; flex: none; }
+  .rh-footer-grid { grid-template-columns: auto 1fr; justify-content: start; }
+}
+@media (max-width: 860px) {
+  .restaurant-home { --header: 76px; }
+  .rh-header { gap: 8px; }
+  .rh-brand img { height: 122px; }
+  .rh-header .rh-header-order { padding-inline: 14px; font-size: 14px; }
+  .restaurant-home .rh-language { width: 64px; padding-inline: 8px; }
+  .rh-hero { height: clamp(360px, 106vw, 560px); }
+  .rh-mosaic { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'welcome' 'welcome-photo' 'kitchen' 'kitchen-photo' 'sushi' 'sushi-photo' 'feast' 'feast-photo'; }
+  .rh-panel { justify-self: stretch; max-width: none; min-height: 0; padding: 56px 24px; }
+  .rh-photo { aspect-ratio: 1; }
+  .rh-team { margin-top: 56px; }
+  .rh-team img { aspect-ratio: auto; }
+  .rh-team picture::after { background: linear-gradient(to top, #1c0b05 0, transparent 22%); }
+  .rh-team-text { position: relative; flex-direction: column; align-items: flex-start; margin-top: -12px; padding: 0 24px 48px; }
+  .rh-team-text > div { flex: none; }
+  .rh-cards { width: auto; margin-inline: 24px; padding-top: 56px; }
+  .rh-cards h2 { font-size: 22px; }
+  .rh-cards ul { grid-auto-columns: min(78%, 320px); gap: 16px; margin-right: -24px; padding-right: 24px; }
+  .rh-cravings { display: block; min-height: 0; padding: 56px 24px; }
+  .rh-cravings h2 { font-size: 26px; text-transform: uppercase; }
+  .rh-cravings a { display: flex; flex-direction: row-reverse; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 0; font-size: 19px; }
+  .rh-cravings img, .rh-cravings li:first-child img { position: static; flex: none; width: 116px; height: 88px; opacity: 1; }
+  .rh-gallery { gap: 40px 0; padding: 40px 0 56px; }
+  .rh-gallery :is(figure, .is-half) { grid-column: 1 / -1; }
+  .rh-gallery figcaption { padding: 0 24px; }
+  .rh-head { flex-direction: column; align-items: stretch; min-height: 0; }
+  .rh-head img { position: static; width: 100%; height: auto; aspect-ratio: 4 / 3; object-position: 60% 50%; -webkit-mask-image: linear-gradient(#000 74%, transparent); mask-image: linear-gradient(#000 74%, transparent); }
+  .rh-head > div { width: auto; margin-top: -30px; padding: 0 24px 40px; }
+  .rh-tabs { padding: 0 12px; }
+  .rh-dishes { width: auto; margin-inline: 24px; padding: 48px 0 56px; }
+  .rh-category { grid-template-columns: minmax(0, 1fr); padding: 36px 0; }
+  .rh-category header img { aspect-ratio: 2; }
+  .rh-category li { grid-template-columns: 40px minmax(0, 1fr) auto; }
+  .rh-reserve { grid-template-columns: minmax(0, 1fr); }
+  .rh-notice p { padding-inline: 24px; text-align: left; }
+}
+@media (max-width: 560px) {
+  .rh-arrows { display: none; }
+  .rh-hours dt { min-width: 100%; }
+  .rh-hours dl { gap: 8px; }
+  .rh-hours dd { line-height: 1.4; }
+  .rh-footer-grid { grid-template-columns: 1fr; }
+  .rh-legal-line { justify-content: flex-start; }
+  .rh-legal { padding: 48px 24px; }
+}
+/* Phones: ordering and the way to the restaurant stay in reach of the thumb, so the other order buttons at the top go. */
+.rh-quick { display: none; }
+@media (max-width: 700px) {
+  .rh-header .rh-header-order, .rh-hero .rh-hero-order { display: none; }
+  .rh-quick {
+    position: fixed; inset: auto 0 0; z-index: 22; display: grid; grid-template-columns: 1fr 1fr;
+    padding-bottom: env(safe-area-inset-bottom); background: #fff; border-top: 1px solid var(--ink);
+  }
+  .rh-quick a { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 60px; padding: 8px 6px; font-size: 16px; font-weight: 700; }
+  .rh-quick a:first-child { background: var(--gold); border-right: 1px solid var(--ink); }
+  .rh-quick a:active { background: var(--ink); color: var(--gold); }
+  .restaurant-home .rh-quick a:focus-visible { outline-offset: -4px; }
+  .rh-footer { padding-bottom: calc(88px + env(safe-area-inset-bottom)); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .rh-photo img { height: 112%; animation: rh-drift linear both; animation-timeline: view(); }
+    @keyframes rh-drift { to { transform: translateY(-10.7%); } }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rh-cards ul, .rh-tabs { scroll-behavior: auto; }
+  .rh-brand img { transition: none; }
+}
+
+/* Cookie choice. Also shown on the order pages, so it does not depend on .restaurant-home. */
+.rh-consent {
+  position: fixed; inset: auto 0 0; z-index: 60; max-height: 80dvh; overflow-y: auto;
+  display: flex; align-items: center; justify-content: center; gap: 20px 48px; flex-wrap: wrap;
+  padding: 22px clamp(20px, 4vw, 56px); background: #fff; color: #23100a; border-top: 3px solid #9d1220;
+  font: 400 15px/1.55 'Be Vietnam Pro', sans-serif;
+}
+.rh-consent > div:first-child { flex: 1 1 420px; max-width: 760px; }
+.rh-consent h2 { margin: 0 0 4px; font-size: 17px; font-weight: 800; }
+.rh-consent p { margin: 0; }
+.rh-consent a { margin-right: 8px; color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.rh-consent fieldset { display: grid; gap: 8px; margin: 14px 0 0; padding: 0; border: 0; }
+.rh-consent label { display: flex; align-items: flex-start; gap: 10px; }
+.rh-consent input { flex: none; width: 20px; height: 20px; margin: 2px 0 0; accent-color: #9d1220; }
+.rh-consent-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.rh-consent button { flex: 1 0 auto; min-height: 46px; padding: 8px 20px; border: 1px solid #23100a; border-radius: 0; background: #f2c46d; color: #23100a; font: 700 15px/1.2 'Be Vietnam Pro', sans-serif; cursor: pointer; }
+.rh-consent button:hover { background: #23100a; color: #f2c46d; }
+.rh-consent button.is-quiet { background: none; border-color: transparent; text-decoration: underline; text-underline-offset: 4px; }
+.rh-consent button.is-quiet:hover { color: #9d1220; }
+@media (max-width: 800px) {
+  .rh-consent-actions { width: 100%; }
+  .rh-consent button { flex: 1 1 40%; padding-inline: 10px; } /* accepting and declining stay equally easy */
+  .rh-consent button.is-quiet { flex-basis: 100%; }
+}
+.rh-consent :is(button, a, input):focus-visible { outline: 3px solid #9d1220; outline-offset: 2px; }
