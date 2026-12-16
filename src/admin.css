@@ -286,3 +286,10 @@
 .ad-promo-table td>div>span:last-child small{max-width:none}
 .ad-delete-promo{margin-right:auto;color:#a12712}
 @media(max-width:640px){.ad-promo-icon{width:34px;height:34px}.ad-day{width:36px;height:36px}.ad-delete-promo{font-size:0;padding:10px}.ad-delete-promo svg{margin:0}}
+
+/* F02/F03 category manager */
+.ad-cat-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--border)}
+.ad-cat-row:last-child{border-bottom:0}
+.ad-cat-row-info{display:flex;flex-direction:column;gap:4px;min-width:0}
+.ad-cat-row-info small{display:inline-flex;align-items:center;gap:4px}
+.ad-cat-row-actions{display:flex;align-items:center;gap:10px;flex-shrink:0}
