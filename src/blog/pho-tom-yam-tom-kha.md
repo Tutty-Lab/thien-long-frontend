@@ -1,7 +1,7 @@
 ---
 title: Pho, Tom Yam, Tom Kha: Suppen aus Vietnam und Thailand
-seoTitle: Pho und Tom Yam in Heidenheim: asiatische Suppen erklärt
-description: Pho Bo, Tom Yam oder Tom Kha? Was in den Suppen aus Vietnam und Thailand steckt und welche Sie in Heidenheim bei Thien Long Paradies bekommen.
+seoTitle: Pho, Tom Yam & Tom Kha in Heidenheim
+description: Was ist in der Suppe, und wie scharf ist sie? Pho aus Vietnam, Tom Yam und Tom Kha aus Thailand.
 date: 2026-12-16
 image: /restaurant/blog/suppen.webp
 alt: Eine Schale Suppe mit Kräutern wird serviert

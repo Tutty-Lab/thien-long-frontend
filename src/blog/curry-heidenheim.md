@@ -1,7 +1,7 @@
 ---
 title: Thai-Curry, Mangosoße oder süß-sauer: Was passt zum Reis?
 seoTitle: Thai-Curry in Heidenheim: mit Kokosmilch und Reis
-description: Thai-Curry mit Kokosmilch, fruchtige Mangosoße oder süß-sauer: Die drei Soßen im Vergleich, mit Reis serviert im Thien Long Paradies in Heidenheim.
+description: Thai-Curry, Mangosoße oder süß-sauer? So schmecken die drei Soßen. Mit Huhn, Rind, Ente, Garnelen oder Tofu.
 date: 2026-12-16
 image: /restaurant/blog/curry.webp
 alt: Paniertes Fleisch in rötlicher Soße mit einem Kegel Reis in einer weißen Schale

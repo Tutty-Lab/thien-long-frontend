@@ -1,7 +1,7 @@
 ---
 title: Tiêu đề bài, hiện to ở đầu trang
-seoTitle: Tiêu đề trên Google, tối đa khoảng 60 ký tự, có chữ Heidenheim
-description: Một hai câu hiện dưới tiêu đề trên Google, tối đa 160 ký tự.
+seoTitle: Tiêu đề trên Google, tối đa 60 ký tự, nêu luôn món, có chữ Heidenheim
+description: Một hai câu hiện dưới tiêu đề trên Google, tối đa 120 ký tự.
 date: 2026-12-31
 image: /restaurant/blog/ten-anh.webp
 alt: Mô tả ảnh bằng tiếng Đức

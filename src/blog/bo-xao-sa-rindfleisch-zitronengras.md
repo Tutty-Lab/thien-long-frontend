@@ -1,7 +1,7 @@
 ---
 title: Bo Xao Sa: Rindfleisch mit Zitronengras, vietnamesisch gebraten
-seoTitle: Bo Xao Sa in Heidenheim: Rindfleisch mit Zitronengras
-description: Was heißt Bo Xao Sa, und wie scharf ist es? Vietnamesisches Rindfleisch aus dem Wok im Thien Long Paradies in Heidenheim, einfach erklärt.
+seoTitle: Bo Xao Sa in Heidenheim: Rind mit Zitronengras
+description: Vietnamesisches Rindfleisch aus dem Wok, extra scharf. Plus drei mildere Gerichte mit Rind.
 date: 2026-12-16
 image: /restaurant/blog/rindfleisch.webp
 alt: Gebratenes Rindfleisch mit Brokkoli, Sprossen und Karotten, dahinter dampfender Reis

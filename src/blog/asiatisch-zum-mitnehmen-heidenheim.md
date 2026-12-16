@@ -1,7 +1,7 @@
 ---
 title: Asiatisch zum Mitnehmen in Heidenheim: So bleibt das Essen gut
-seoTitle: Asiatisch zum Mitnehmen in Heidenheim: online bestellen
-description: Asiatisches Essen und Sushi in Heidenheim online bestellen und in der Olgastraße 5 abholen. Mit Tipps, welche Gerichte den Heimweg gut überstehen.
+seoTitle: Asiatisch zum Mitnehmen in Heidenheim
+description: Sushi, Nudeln und Reisgerichte online bestellen, Olgastraße 5 abholen. Und was den Heimweg gut übersteht.
 date: 2026-12-16
 image: /restaurant/landing/karte-mitnehmen.webp
 alt: Gebratenes Gemüse mit Reis in Schalen zum Mitnehmen

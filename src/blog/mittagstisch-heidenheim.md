@@ -1,7 +1,7 @@
 ---
 title: Mittagstisch in Heidenheim: So funktionieren unsere Mittagsmenüs
-seoTitle: Mittagstisch in Heidenheim: asiatische Mittagsmenüs
-description: Asiatisch Mittag essen in Heidenheim: Mittagsmenüs bis 15:00 Uhr, mit Vorspeise nach Wahl. So läuft der Mittagstisch in der Olgastraße 5.
+seoTitle: Mittagstisch in Heidenheim: Menüs ab 8,90 €
+description: Asiatische Mittagsmenüs bis 15 Uhr, mit Vorspeise nach Wahl. Auch Sushi. Olgastraße 5.
 date: 2026-12-16
 image: /restaurant/blog/mittagstisch.webp
 alt: Zwei dampfende Schalen mit Gemüse, Rindfleisch und Reis

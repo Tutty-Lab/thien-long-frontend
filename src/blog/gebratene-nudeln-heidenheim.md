@@ -1,7 +1,7 @@
 ---
 title: Gebratene Nudeln: Welche Sorte kommt in den Wok?
-seoTitle: Gebratene Nudeln in Heidenheim: Wok, Udon, Bami Goreng
-description: Eiernudeln, Reisbandnudeln, Glasnudeln oder Udon? Der Unterschied kurz erklärt und welche gebratenen Nudeln Sie in Heidenheim bei uns bekommen.
+seoTitle: Gebratene Nudeln in Heidenheim: Udon, Bami Goreng
+description: Eiernudeln, Reisbandnudeln, Glasnudeln oder Udon? Der Unterschied in einer Minute.
 date: 2026-12-16
 image: /restaurant/blog/gebratene-nudeln.webp
 alt: Dampfende gebratene Nudeln mit Gemüse und Röstzwiebeln in einer Schale

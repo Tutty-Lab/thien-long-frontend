@@ -1,7 +1,7 @@
 ---
 title: Feiern in Heidenheim: Platz für Geburtstag, Familienfest und Weihnachtsfeier
 seoTitle: Restaurant zum Feiern in Heidenheim: bis 70 Gäste
-description: Geburtstag, Familienfest oder Weihnachtsfeier in Heidenheim: rund 70 Plätze drinnen, 50 draußen. So planen Sie Ihre Feier im Thien Long Paradies.
+description: Geburtstag, Familienfest, Weihnachtsfeier: rund 70 Plätze drinnen, 50 draußen. So planen Sie Ihre Feier.
 date: 2026-12-16
 image: /restaurant/landing/feiern.webp
 alt: Rote Sessel vor der Felsbar mit Flaschenregal und Orchidee

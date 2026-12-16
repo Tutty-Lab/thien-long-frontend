@@ -34,7 +34,8 @@ Build ra `dist/`, deploy độc lập lên static web server. Vite preview chỉ
 | `/impressum/`, `/datenschutz/` | Pháp lý | `src/legal-pages.tsx` |
 
 - Chữ, ảnh, giờ mở cửa, ngày nghỉ: `src/landing-content.ts`. Tiêu đề và mô tả cho Google: `src/site-routes.ts`.
-- `/`, `/speisekarte/`, `/kontakt/`, `/impressum/` giữ nguyên địa chỉ và tiêu đề của website cũ vì Google đã xếp hạng. Đừng đổi.
+- `/`, `/speisekarte/`, `/kontakt/`, `/impressum/` giữ nguyên địa chỉ của website cũ vì Google đã xếp hạng. Đừng đổi.
+- Tiêu đề Google tối đa 60 ký tự, mô tả tối đa 120, nêu luôn có món gì.
 - Giá trong `speisekarte.json` tách khỏi giá trong hệ thống đặt món. Khi đổi giá phải sửa cả hai nơi.
 - `npm run build` ghi sẵn HTML tiếng Đức cho từng trang (`scripts/prerender.mjs`), kèm `sitemap.xml`, `robots.txt`, `404.html` và `app.html`.
 

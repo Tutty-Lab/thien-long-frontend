@@ -1,7 +1,7 @@
 ---
 title: Nigiri, Maki oder Inside-Out: Welches Sushi passt zu Ihnen?
-seoTitle: Sushi in Heidenheim: Nigiri, Maki und Inside-Out erklärt
-description: Was unterscheidet Nigiri, Maki, Temaki und Inside-Out? Ein kurzer Überblick über die Sushi-Karte von Thien Long Paradies in Heidenheim.
+seoTitle: Nigiri, Maki oder Inside-Out? Sushi kurz erklärt
+description: Welches Sushi passt zu Ihnen? Nigiri, Maki, Temaki und Inside-Out im Vergleich, zu essen in Heidenheim.
 date: 2026-12-16
 image: /restaurant/landing/galerie-inside-out.webp
 alt: Inside-Out-Rollen mit Avocado und Sesam auf einer schwarzen Platte

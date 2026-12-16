@@ -1,6 +1,6 @@
 // One entry per public page: address, Google title and description, structured data. Blog posts bring theirs along (src/blog/*.md).
-// `/`, `/speisekarte/`, `/kontakt/` and `/impressum/` keep the address and title they had on the previous website,
-// because Google ranks them under these. Descriptions are new, the old pages had none.
+// `/`, `/speisekarte/`, `/kontakt/` and `/impressum/` keep the address they had on the previous website, because Google ranks them there.
+// Titles say at once what there is to eat and end before Google cuts them off (60 characters, descriptions 120).
 // scripts/prerender.mjs writes a finished HTML file for each of them after `vite build`.
 import {postAt, postPath, posts, type Post} from './blog';
 import menuData from './data/speisekarte.json';
@@ -12,38 +12,41 @@ export const siteUrl = (import.meta.env.VITE_SITE_URL ?? 'https://thienlongparad
 export type PageId = keyof typeof paths | 'post' | 'notFound';
 type Meta = {title: string; description: string; crumb: string; image?: string};
 
+/** "Mo–Do 11–15 und 16:30–22, Fr 11–22, Sa–So 12–22 Uhr" */
+const openingLine = `${restaurant.openings.map(({times}, index) => `${['Mo–Do', 'Fr', 'Sa–So'][index]} ${times.map(range => range.map(time => time.replace(':00', '')).join('–')).join(' und ')}`).join(', ')} Uhr`;
+
 const meta: Record<Exclude<PageId, 'post'>, Meta> = {
   home: {
-    title: 'Thien Long Restaurant – Asiatisches Restaurant in Heidenheim an der Brenz', crumb: 'Home', image: photos.hero,
-    description: 'Vietnamesische und thailändische Küche, Sushi und Mittagstisch in Heidenheim an der Brenz. Olgastraße 5. Online bestellen oder Tisch reservieren.',
+    title: 'Thien Long: Asiatisches Restaurant & Sushi in Heidenheim', crumb: 'Home', image: photos.hero,
+    description: 'Pho, Thai-Curry, knusprige Ente und Sushi. Olgastraße 5, Heidenheim. Tisch reservieren oder online bestellen.',
   },
   menu: {
-    title: 'SPEISEKARTE – Thien Long Restaurant', crumb: 'Speisekarte', image: photos.menuHead,
-    description: 'Pho, Tom Yam, Thai-Curry, knusprige Ente und Sushi: die ganze Speisekarte von Thien Long Paradies in Heidenheim mit Preisen und Mittagsmenüs.',
+    title: 'Speisekarte: Sushi, Pho, Curry & Ente in Heidenheim', crumb: 'Speisekarte', image: photos.menuHead,
+    description: 'Alle Gerichte mit Preisen: Suppen, gebratene Nudeln, Rind, Ente, Thai-Curry und Sushi. Mittagsmenüs ab 8,90 €.',
   },
   sushi: {
-    title: 'Sushi in Heidenheim: Nigiri, Maki & Rolls – Thien Long Restaurant', crumb: 'Sushi', image: photos.sushiHead,
-    description: 'Sushi in Heidenheim, von Hand gerollt: Fotos von Maki, Inside-Out, Tempura Rolls und Sashimi. Im Restaurant in der Olgastraße 5 oder zum Mitnehmen.',
+    title: 'Sushi in Heidenheim: Nigiri, Maki & Inside-Out', crumb: 'Sushi', image: photos.sushiHead,
+    description: 'Nigiri, Maki, Sashimi, Inside-Out und Tempura Rolls in der Olgastraße 5. Im Restaurant oder zum Mitnehmen.',
   },
   blog: {
-    title: 'Blog: Asiatisch essen in Heidenheim – Thien Long Restaurant', crumb: 'Blog',
-    description: 'Sushi, Mittagstisch, vietnamesische und thailändische Küche in Heidenheim: Beiträge aus dem Thien Long Paradies in der Olgastraße 5.',
+    title: 'Blog: Sushi, Pho & Thai-Curry in Heidenheim', crumb: 'Blog',
+    description: 'Kurz erklärt: Sushi-Sorten, Pho und Tom Yam, Thai-Curry, gebratene Nudeln und Mittagstisch in Heidenheim.',
   },
   order: {
-    title: 'Online bestellen in Heidenheim – Thien Long Restaurant', crumb: 'Online bestellen',
-    description: 'Vietnamesische und thailändische Gerichte und Sushi online bestellen und in der Olgastraße 5 in Heidenheim abholen.',
+    title: 'Sushi & asiatisches Essen online bestellen in Heidenheim', crumb: 'Online bestellen',
+    description: 'Online bestellen, in der Olgastraße 5 in Heidenheim abholen: Sushi, vietnamesische und thailändische Gerichte.',
   },
   reserve: {
-    title: 'Tisch reservieren in Heidenheim – Thien Long Restaurant', crumb: 'Tisch reservieren', image: photos.reserve,
-    description: 'Tisch reservieren bei Thien Long Paradies, Olgastraße 5 in Heidenheim: telefonisch unter 07321 925 1054 oder per Anfrage. Mit Öffnungszeiten und Anfahrt.',
+    title: 'Tisch reservieren in Heidenheim | Thien Long', crumb: 'Tisch reservieren', image: photos.reserve,
+    description: 'Anrufen unter 07321 925 1054 oder online anfragen. Rund 70 Plätze drinnen, 50 draußen. Olgastraße 5.',
   },
   contact: {
-    title: 'KONTAKT – Thien Long Restaurant', crumb: 'Kontakt', image: photos.feast,
-    description: 'Thien Long Paradies, Olgastraße 5, 89518 Heidenheim an der Brenz. Öffnungszeiten, Telefon und Anfahrt aus Aalen, Giengen, Herbrechtingen und Nattheim.',
+    title: 'Thien Long Heidenheim: Öffnungszeiten & Anfahrt', crumb: 'Kontakt', image: photos.feast,
+    description: `Olgastraße 5, 89518 Heidenheim, Tel. 07321 925 1054. ${openingLine}.`,
   },
-  privacy: {title: 'Datenschutzerklärung – Thien Long Restaurant', crumb: 'Datenschutz', description: 'Datenschutzerklärung von Thien Long Paradies, Olgastraße 5, 89518 Heidenheim.'},
-  imprint: {title: 'IMPRESSUM – Thien Long Restaurant', crumb: 'Impressum', description: 'Impressum und Anbieterkennung von Thien Long Paradies, Olgastraße 5, 89518 Heidenheim.'},
-  notFound: {title: 'Seite nicht gefunden – Thien Long Restaurant', crumb: '', description: ''},
+  privacy: {title: 'Datenschutz | Thien Long Heidenheim', crumb: 'Datenschutz', description: 'Datenschutzerklärung von Thien Long Paradies, Olgastraße 5, 89518 Heidenheim.'},
+  imprint: {title: 'Impressum | Thien Long Heidenheim', crumb: 'Impressum', description: 'Impressum und Anbieterkennung von Thien Long Paradies, Olgastraße 5, 89518 Heidenheim.'},
+  notFound: {title: 'Seite nicht gefunden | Thien Long Heidenheim', crumb: '', description: ''},
 };
 
 const normalize = (path: string) => `${path.replace(/\/+$/, '')}/`;

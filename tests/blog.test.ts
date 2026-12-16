@@ -10,8 +10,8 @@ const posts = readdirSync(folder).filter(file => file.endsWith('.md') && !file.s
 
 test('blog posts fit into a Google result', () => {
   for (const post of posts) {
-    assert.ok(post.seoTitle.length <= 65, `${post.slug}: seoTitle dài ${post.seoTitle.length} ký tự, tối đa 65`);
-    assert.ok(post.description.length <= 160, `${post.slug}: description dài ${post.description.length} ký tự, tối đa 160`);
+    assert.ok(post.seoTitle.length <= 60, `${post.slug}: seoTitle dài ${post.seoTitle.length} ký tự, tối đa 60`);
+    assert.ok(post.description.length <= 120, `${post.slug}: description dài ${post.description.length} ký tự, tối đa 120`);
   }
 });
 
