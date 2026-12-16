@@ -37,13 +37,13 @@ function LanguagePicker(){
  const language=i18n.resolvedLanguage??'vi';
  return <div className="language-picker"><Select value={language} onValueChange={code=>{void i18n.changeLanguage(code);document.documentElement.lang=code}}><SelectTrigger className="language-trigger" aria-label={t('language')}><span>{language.toUpperCase()}</span></SelectTrigger><SelectContent position="popper" align="end" className="language-menu">{[['vi','Tiếng Việt'],['de','Deutsch'],['en','English']].map(([code,label])=><SelectItem key={code} value={code}>{label}</SelectItem>)}</SelectContent></Select></div>
 }
-function MobileCartBar({count,total,onCheckout}:{count:number;total:number;onCheckout:()=>void}){
+function MobileCartBar({count,total,onCheckout,accepting=true}:{count:number;total:number;onCheckout:()=>void;accepting?:boolean}){
  const {t}=useTranslation();
  if (!count) return null;
- return <div className="tl-mobilebar"><div className="tl-mobilebar-info"><span>{count} {t('items')}</span><strong>{money(total)}</strong></div><Button className="tl-mobilebar-btn" disabled={!count} onClick={onCheckout}><ShoppingBag size={17}/>{t('checkout')}</Button></div>
+ return <div className="tl-mobilebar"><div className="tl-mobilebar-info"><span>{count} {t('items')}</span><strong>{money(total)}</strong></div><Button className="tl-mobilebar-btn" disabled={!count||!accepting} onClick={onCheckout}><ShoppingBag size={17}/>{t('checkout')}</Button></div>
 }
 function Storefront(){
- const [restaurant,setRestaurant]=useState({name:'Thiên Long',address:'Olgastraße 5, 89518 Heidenheim'});
+ const [restaurant,setRestaurant]=useState<{name:string;address:string;acceptingNow:boolean}>({name:'Thiên Long',address:'Olgastraße 5, 89518 Heidenheim',acceptingNow:true});
  useEffect(()=>{fetch('/api/index?action=restaurant').then(r=>{if(!r.ok)throw Error();return r.json()}).then(setRestaurant).catch(()=>{})},[]);
  const [liveItems,setLiveItems]=useState<Item[]>([]),[menuError,setMenuError]=useState(''),[ready,setReady]=useState(false),[sending,setSending]=useState(false),[message,setMessage]=useState('');
  const [promos,setPromos]=useState<Promotion[]>([]);
@@ -126,6 +126,7 @@ function Storefront(){
      <img src="/restaurant/Sushi-thien-long-paradies.jpg" alt="" loading="lazy"/>
      <div className="tl-hero-body"><Badge className="tl-hero-badge"><Store size={13}/>{t('pickupAt')}</Badge><h1>{menuTitle}</h1><p>{restaurant.name} · {liveItems.length} {t('items')}</p></div>
    </div>
+   {!restaurant.acceptingNow&&<div className="tl-closed" role="status">{({vi:'Hiện đang tạm ngừng nhận đơn. Vui lòng quay lại trong giờ phục vụ.',de:'Zurzeit nehmen wir keine Bestellungen an. Bitte versuchen Sie es während der Servicezeiten.',en:'Online ordering is paused right now. Please come back during service hours.'} as Record<string,string>)[i18n.resolvedLanguage??'vi']}</div>}
    {featuredPromo&&<div className="tl-promo"><Tag size={16} aria-hidden="true"/><span><b>{featuredPromo.name}</b>{featuredPromo.type==='cart_percent'?` · −${featuredPromo.percent}%`:featuredPromo.type==='cart_amount'?` · −${money(featuredPromo.amount_cents/100)}`:''}{featuredPromo.min_order_cents?` · đơn từ ${money(featuredPromo.min_order_cents/100)}`:''}{featuredPromo.display==='limited'?` · ${featuredPromo.fromTime}–${featuredPromo.toTime}`:''}</span></div>}
    <nav className="tl-cats" aria-label={t('categories')}>{availableCategories.map(name=><button key={name} type="button" className={!searching&&name===activeCategory?'tl-cat tl-cat-active':'tl-cat'} aria-current={!searching&&name===activeCategory?'true':undefined} onClick={()=>{setCat(name);setQuery('')}}>{categoryLabel(name)}</button>)}</nav>
    <div className="tl-layout">
@@ -150,10 +151,10 @@ function Storefront(){
        {count>0&&<><div className="tl-cart-lines">{lines.map(x=><div className="tl-cart-line" key={x.id}><div className="tl-cart-line-top"><b>{menuText(x.name)}</b><span>{money(price(x)*cart[x.id])}</span></div><div className="tl-cart-line-foot"><QuantityControl quantity={cart[x.id]} name={menuText(x.name)} onChange={delta=>qty(x.id,delta)}/><Button variant="ghost" size="icon-sm" className="tl-cart-remove" aria-label={t('remove')+' '+menuText(x.name)} onClick={()=>setCart(c=>({...c,[x.id]:0}))}><X size={15}/></Button></div></div>)}</div>
          {promoDiscount>0&&<div className="tl-cart-promo"><span>{promoPick?.promo.name}</span><b>−{money(promoDiscount)}</b></div>}
          <div className="tl-cart-total"><span>{t('total')}</span><strong>{money(payable)}</strong></div>
-         <Button className="tl-cart-cta" disabled={!count} onClick={()=>location.assign('/checkout')}>{t('checkout')}<ArrowRight size={16}/></Button></>}
+         <Button className="tl-cart-cta" disabled={!count||!restaurant.acceptingNow} onClick={()=>location.assign('/checkout')}>{t('checkout')}<ArrowRight size={16}/></Button></>}
      </aside>
    </div>
-   <MobileCartBar count={count} total={payable} onCheckout={()=>location.assign('/checkout')}/>
+   <MobileCartBar count={count} total={payable} accepting={restaurant.acceptingNow} onCheckout={()=>location.assign('/checkout')}/>
  </div>
 }
 createRoot(document.getElementById('root')!).render(location.pathname.startsWith('/admin')?<Suspense fallback={<p role="status">Đang tải quản trị…</p>}><AdminPortal/></Suspense>:['/checkout','/checkout/','/menu','/speisekarte','/speisekarte/'].includes(location.pathname)?<Storefront/>:<RestaurantHome/>);
