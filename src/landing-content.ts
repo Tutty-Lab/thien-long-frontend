@@ -25,6 +25,8 @@ export const restaurant = {
   fax: '07321 – 925 1053',
   email: 'info@thienlongparadies.de',
   route: 'https://www.google.com/maps/search/?api=1&query=Thien+Long+Paradies+Olgastra%C3%9Fe+5+Heidenheim',
+  geo: { latitude: 48.6795, longitude: 10.152 },
+  serviceRadiusKm: 30,
   instagram: 'https://www.instagram.com/thienlong.paradies/',
   facebook: 'https://www.facebook.com/Thienlongparadies/',
   // 0 = Sunday. Shown on the pages, offered in the reservation form and sent to Google: change it only here.
@@ -36,6 +38,17 @@ export const restaurant = {
   // Days the restaurant stays closed. The notice (`closedNotice`) disappears after the last one.
   closedDates: ['2026-12-24', '2026-12-25', '2026-12-31', '2027-01-01'],
 };
+
+/** Towns within 30 km, shown on /kontakt/ with a link to the route. `km` is the distance as the crow flies. */
+export const nearby = [
+  { name: 'Herbrechtingen', km: 6 }, { name: 'Steinheim am Albuch', km: 7 }, { name: 'Königsbronn', km: 8 }, { name: 'Nattheim', km: 9 },
+  { name: 'Giengen an der Brenz', km: 9 }, { name: 'Gerstetten', km: 12 }, { name: 'Oberkochen', km: 12 }, { name: 'Neresheim', km: 16 },
+  { name: 'Niederstotzingen', km: 16 }, { name: 'Böhmenkirch', km: 16 }, { name: 'Essingen', km: 17 }, { name: 'Sontheim an der Brenz', km: 18 },
+  { name: 'Aalen', km: 18 }, { name: 'Dischingen', km: 19 }, { name: 'Langenau', km: 20 }, { name: 'Heubach', km: 20 },
+  { name: 'Gundelfingen an der Donau', km: 21 }, { name: 'Lauingen', km: 24 }, { name: 'Geislingen an der Steige', km: 24 }, { name: 'Bopfingen', km: 25 },
+  { name: 'Günzburg', km: 25 }, { name: 'Dillingen an der Donau', km: 28 }, { name: 'Schwäbisch Gmünd', km: 29 },
+];
+export const routeFrom = (town: string) => `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(town)}&destination=${encodeURIComponent(`${restaurant.name}, ${restaurant.street}, ${restaurant.city}`)}`;
 
 export const photos = {
   hero: photo('hero'),
@@ -74,13 +87,13 @@ export const cravings = [
 
 // Photo page /sushi/. Order matches `gallery` in every language below; `size` is the width on desktop.
 export const sushiGallery = [
-  { src: photo('galerie-lachs'), width: 1200, height: 1500, size: 'third' },
-  { src: photo('galerie-maki'), width: 1200, height: 1500, size: 'third' },
-  { src: photo('galerie-tempura'), width: 1200, height: 1500, size: 'third' },
-  { src: photo('galerie-inside-out'), width: 2000, height: 1000, size: 'full' },
-  { src: photo('galerie-staebchen'), width: 1400, height: 1680, size: 'half' },
-  { src: photo('galerie-platten'), width: 1400, height: 1680, size: 'half' },
-];
+  { src: photo('galerie-lachs'), size: 'third' },
+  { src: photo('galerie-maki'), size: 'third' },
+  { src: photo('galerie-tempura'), size: 'third' },
+  { src: photo('galerie-inside-out'), size: 'full' },
+  { src: photo('galerie-staebchen'), size: 'half' },
+  { src: photo('galerie-platten'), size: 'half' },
+] as const;
 
 // Photo beside a category on /speisekarte/.
 export const categoryPhotos: Record<string, string> = {
@@ -133,6 +146,7 @@ export type Copy = {
   dishesTitle: string; dishes: Card[];
   lunchTitle: string; lunchNote: string; enlarge: string;
   cravingsTitle: string; cravings: string[]; from: string;
+  arrival: { title: string; text: string[]; towns: string; note: string };
   blogPage: { title: string; intro: string; german: string; read: string; more: string; visit: string };
   menuPage: PageCopy; sushiPage: PageCopy & { gallery: Shot[]; served: Shot }; reservePage: PageCopy;
   categories: string; germanNames: string; codes: string; toSushi: string; toPhotos: string;
@@ -211,6 +225,14 @@ export const copy: Record<Language, Copy> = {
     menuPage: {
       title: 'Speisekarte', alt: 'Drei Schalen mit Ente, Rindfleisch, Reis und Salat auf dunklem Grund',
       intro: 'Vietnamesische und thailändische Gerichte aus Wok und Topf, von der Suppe bis zur knusprigen Ente, dazu die ganze Sushi-Karte. Mittags gibt es wechselnde Menüs mit Vorspeise.',
+    },
+    arrival: {
+      title: 'So kommen Sie zu uns',
+      text: [
+        'Mit dem Auto führen die B 19 aus Richtung Aalen und Ulm und die B 466 aus Richtung Göppingen und Nördlingen nach Heidenheim. Von der A 7 nehmen Sie die Ausfahrt Heidenheim.',
+        'Mit dem Zug fahren Sie auf der Brenzbahn zwischen Aalen und Ulm bis zum Bahnhof Heidenheim.',
+      ],
+      towns: 'Aus der Umgebung', note: 'Entfernung in Luftlinie. Ein Tipp auf den Ort öffnet die Route in Google Maps.',
     },
     blogPage: {
       title: 'Asiatisch essen in Heidenheim', german: '', read: 'Weiterlesen', more: 'Weitere Beiträge', visit: 'Besuchen Sie uns',
@@ -314,6 +336,14 @@ export const copy: Record<Language, Copy> = {
       title: 'Thực đơn', alt: 'Ba đĩa vịt, bò, cơm và salad trên nền tối',
       intro: 'Món Việt và món Thái từ chảo và nồi, từ súp đến vịt giòn, kèm toàn bộ thực đơn sushi. Buổi trưa có thực đơn thay đổi kèm món khai vị.',
     },
+    arrival: {
+      title: 'Đường tới quán',
+      text: [
+        'Đi ô tô: B 19 từ hướng Aalen và Ulm, B 466 từ hướng Göppingen và Nördlingen đều dẫn vào Heidenheim. Từ A 7, quý khách ra ở lối Heidenheim.',
+        'Đi tàu: tuyến Brenzbahn giữa Aalen và Ulm dừng ở ga Heidenheim.',
+      ],
+      towns: 'Từ các nơi quanh đây', note: 'Khoảng cách theo đường chim bay. Bấm vào tên để mở đường đi trên Google Maps.',
+    },
     blogPage: {
       title: 'Ăn món Á ở Heidenheim', german: 'Các bài viết bằng tiếng Đức.', read: 'Đọc tiếp', more: 'Bài khác', visit: 'Ghé quán',
       intro: 'Loại sushi nào hợp với ai, bữa trưa phục vụ đến mấy giờ, trong bát phở có gì? Chúng tôi viết về bếp và quán ở Olgastraße.',
@@ -415,6 +445,14 @@ export const copy: Record<Language, Copy> = {
     menuPage: {
       title: 'Menu', alt: 'Three bowls with duck, beef, rice and salad on a dark surface',
       intro: 'Vietnamese and Thai dishes from wok and pot, from soup to crispy duck, plus the full sushi menu. At lunchtime there are changing set menus with a starter.',
+    },
+    arrival: {
+      title: 'How to find us',
+      text: [
+        'By car, the B 19 from Aalen and Ulm and the B 466 from Göppingen and Nördlingen lead to Heidenheim. On the A 7, take the Heidenheim exit.',
+        'By train, take the Brenzbahn line between Aalen and Ulm to Heidenheim station.',
+      ],
+      towns: 'From nearby towns', note: 'Distances as the crow flies. Tap a town to open the route in Google Maps.',
     },
     blogPage: {
       title: 'Asian food in Heidenheim', german: 'The articles are in German.', read: 'Read more', more: 'More articles', visit: 'Visit us',

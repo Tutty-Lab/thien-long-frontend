@@ -15,7 +15,7 @@ Bei großen Runden sind die Wünsche verschieden. Auf unserer Karte stehen desha
 
 Zum Teilen eignen sich diese Dinge besonders gut:
 
-- **[Menüs ab 2 Personen](/speisekarte/#platten)** mit Vorspeise und mehreren Hauptgerichten
+- **[Menüs ab 2 Personen](/speisekarte/#platten)** mit Vorspeise, Hauptgericht und Dessert
 - **[Sushi-Menüs](/speisekarte/#sushi-menue)** mit verschiedenen Rollen
 - **[Vorspeisen](/speisekarte/#vorspeisen)** wie Sommerrollen, Wantan und Sate-Spieße für die Mitte des Tisches
 

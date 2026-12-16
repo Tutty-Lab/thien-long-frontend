@@ -59,7 +59,7 @@ const privacy: [string, ReactNode[]][] = [
     <>Sie können die Erfassung jederzeit über die Cookie-Einstellungen beenden oder das Browser-Plugin von Google installieren: {external('https://tools.google.com/dlpage/gaoptout?hl=de')}. Einzelheiten zum Umgang mit Nutzerdaten: {external('https://support.google.com/analytics/answer/6004245?hl=de')}.</>,
   ]],
   ['Google Ads', [
-    'Mit Ihrer Einwilligung nutzen wir Google Ads, ebenfalls ein Dienst der Google Ireland Limited. Kommen Sie über eine unserer Anzeigen auf diese Website, setzt Google ein Cookie, mit dem wir messen können, ob die Anzeige zum Beispiel zu einer Bestellung geführt hat. Wir erhalten nur zusammengefasste Zahlen und können Sie damit nicht persönlich identifizieren.',
+    'Mit Ihrer Einwilligung nutzen wir Google Ads, ebenfalls ein Dienst der Google Ireland Limited. Kommen Sie über eine unserer Anzeigen auf diese Website, setzt Google ein Cookie, mit dem wir messen können, ob die Anzeige zu einem Anruf, einer Routenabfrage, einer Reservierungsanfrage oder einer Bestellung geführt hat. Bei einer Bestellung übermitteln wir dafür Bestellnummer und Gesamtbetrag, aber keine Namen, Telefonnummern oder Gerichte. Wir erhalten nur zusammengefasste Zahlen und können Sie damit nicht persönlich identifizieren.',
     'Mit Remarketing kann Google Ihnen unsere Anzeigen später auch auf anderen Websites zeigen. Daten können dabei in die USA übermittelt werden.',
     <>Datenschutzerklärung von Google: {external('https://policies.google.com/privacy?hl=de')}. Personalisierte Werbung können Sie in Ihrem Google-Konto abschalten: {external('https://adssettings.google.com/authenticated')}.</>,
   ]],

@@ -9,6 +9,7 @@ import {ImprintPage, PrivacyPage} from './legal-pages';
 import {BlogPage, PostPage} from './blog-pages';
 import {ContactPage, HomePage, MenuPage, NotFoundPage, ReservePage, SushiPage} from './site-pages';
 import {Hours, Social} from './site-parts';
+import {useReveal} from './reveal';
 import {pageInfo, type PageId} from './site-routes';
 import './restaurant-home.css';
 
@@ -26,6 +27,7 @@ export function RestaurantSite({path}: {path: string}) {
   const [notice, setNotice] = useState(() => noticeActive() || (typeof document !== 'undefined' && document.querySelector('.rh-notice') !== null));
 
   useEffect(() => setNotice(noticeActive()), []);
+  useReveal();
 
   useEffect(() => {
     document.title = language === 'de' || post ? title : `${localTitle(page as Exclude<PageId, 'post'>, language)} | ${restaurant.name}`;

@@ -4,11 +4,13 @@ import {ChevronLeft, ChevronRight, Facebook, Instagram, Mail, MapPin, Phone} fro
 import {Dialog, DialogContent, DialogTitle, DialogTrigger} from '@/components/ui/dialog';
 import menuData from './data/speisekarte.json';
 import {cravings, lunchMenus, paths, restaurant, type Copy, type Language} from './landing-content';
+import {photoProps} from './photo-sizes';
 
 export type PageProps = {c: Copy; language: Language};
 
-export function Photo({src, alt, area}: {src: string; alt: string; area?: string}) {
-  return <div className="rh-photo" style={{gridArea: area}}><img src={src} width="1400" height="1400" alt={alt} loading="lazy"/></div>;
+/** `phone`: how wide the photo is on phones. */
+export function Photo({src, alt, area, phone = '100vw'}: {src: string; alt: string; area?: string; phone?: string}) {
+  return <div className="rh-photo" style={{gridArea: area}}><img loading="lazy" {...photoProps(src, `(max-width: 860px) ${phone}, 50vw`)} alt={alt}/></div>;
 }
 
 export function Hours({title, days}: {title: string; days: string[]}) {
@@ -64,8 +66,8 @@ export function CardRow({id, title, note, c, className = '', children}: {id?: st
 export function LunchRow({c}: {c: Copy}) {
   return <CardRow id="mittagstisch" title={c.lunchTitle} note={c.lunchNote} c={c}>
     {lunchMenus.map(menu => <li key={menu.title} className="rh-card" lang="de"><Dialog>
-      <DialogTrigger asChild><button type="button" className="rh-poster" aria-label={`${menu.title}, ${c.enlarge}`}><img src={menu.src} width="1080" height="1920" alt={`${menu.title}: ${menu.text}`} loading="lazy"/></button></DialogTrigger>
-      <DialogContent className="rh-lightbox" aria-describedby={undefined}><DialogTitle className="sr-only">{menu.title}</DialogTitle><img src={menu.src} width="1080" height="1920" alt={menu.text}/></DialogContent>
+      <DialogTrigger asChild><button type="button" className="rh-poster" aria-label={`${menu.title}, ${c.enlarge}`}><img loading="lazy" {...photoProps(menu.src, '(max-width: 860px) min(74vw, 320px), 347px')} alt={`${menu.title}: ${menu.text}`}/></button></DialogTrigger>
+      <DialogContent className="rh-lightbox" aria-describedby={undefined}><DialogTitle className="sr-only">{menu.title}</DialogTitle><img {...photoProps(menu.src, '(max-width: 860px) 100vw, 600px')} alt={menu.text}/></DialogContent>
     </Dialog></li>)}
   </CardRow>;
 }
@@ -76,7 +78,7 @@ export function Cravings({c, language}: PageProps) {
     {cravings.map(({src, category}, index) => {
       const entry = menuData.categories.find(({id}) => id === category)!;
       return <li key={category} className="rh-slide"><a href={`${paths.menu}#${category}`}>
-        <img src={src} width="1400" height="1400" alt="" loading="lazy"/>
+        <img loading="lazy" {...photoProps(src, '(max-width: 860px) 95vw, 60vw')} alt=""/>
         <div>
           <h3>{entry.title[language]}</h3>
           <p>{c.cravings[index]}</p>

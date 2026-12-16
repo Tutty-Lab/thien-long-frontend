@@ -4,7 +4,8 @@
 // scripts/prerender.mjs writes a finished HTML file for each of them after `vite build`.
 import {postAt, postPath, posts, type Post} from './blog';
 import menuData from './data/speisekarte.json';
-import {copy, paths, photos, restaurant, sushiGallery} from './landing-content';
+import {copy, nearby, paths, photos, restaurant, sushiGallery} from './landing-content';
+import {photoProps} from './photo-sizes';
 
 export const siteUrl = (import.meta.env.VITE_SITE_URL ?? 'https://thienlongparadies.de').replace(/\/$/, '');
 
@@ -38,7 +39,7 @@ const meta: Record<Exclude<PageId, 'post'>, Meta> = {
   },
   contact: {
     title: 'KONTAKT – Thien Long Restaurant', crumb: 'Kontakt', image: photos.feast,
-    description: 'Thien Long Paradies, Olgastraße 5, 89518 Heidenheim an der Brenz. Telefon 07321 925 1054. Öffnungszeiten, Anfahrt und Kontakt.',
+    description: 'Thien Long Paradies, Olgastraße 5, 89518 Heidenheim an der Brenz. Öffnungszeiten, Telefon und Anfahrt aus Aalen, Giengen, Herbrechtingen und Nattheim.',
   },
   privacy: {title: 'Datenschutzerklärung – Thien Long Restaurant', crumb: 'Datenschutz', description: 'Datenschutzerklärung von Thien Long Paradies, Olgastraße 5, 89518 Heidenheim.'},
   imprint: {title: 'IMPRESSUM – Thien Long Restaurant', crumb: 'Impressum', description: 'Impressum und Anbieterkennung von Thien Long Paradies, Olgastraße 5, 89518 Heidenheim.'},
@@ -56,7 +57,7 @@ export function pageAt(path: string): PageId {
 export function pageInfo(path: string) {
   const page = pageAt(path);
   const post = postAt(path);
-  if (post) return {page, post, title: `${post.seoTitle} – Thien Long Restaurant`, description: post.description, path: postPath(post), data: structuredData(page, post)};
+  if (post) return {page, post, title: post.seoTitle, description: post.description, path: postPath(post), data: structuredData(page, post)};
   return {page, title: meta[page as keyof typeof meta].title, description: meta[page as keyof typeof meta].description, path: page === 'notFound' ? '' : paths[page as keyof typeof paths], data: structuredData(page)};
 }
 
@@ -73,6 +74,11 @@ const restaurantData = {
   telephone: restaurant.phoneHref.replace('tel:', ''), email: restaurant.email,
   address: {'@type': 'PostalAddress', streetAddress: restaurant.street, postalCode: '89518', addressLocality: 'Heidenheim an der Brenz', addressRegion: 'Baden-Württemberg', addressCountry: 'DE'},
   servesCuisine: ['Vietnamesisch', 'Thailändisch', 'Sushi', 'Asiatisch'],
+  geo: {'@type': 'GeoCoordinates', ...restaurant.geo}, hasMap: restaurant.route, priceRange: '€€',
+  areaServed: [
+    {'@type': 'GeoCircle', geoMidpoint: {'@type': 'GeoCoordinates', ...restaurant.geo}, geoRadius: restaurant.serviceRadiusKm * 1000},
+    ...['Heidenheim an der Brenz', ...nearby.map(({name}) => name)].map(name => ({'@type': 'City', name})),
+  ],
   openingHoursSpecification: restaurant.openings.flatMap(({days, times}) => times.map(([opens, closes]) => ({'@type': 'OpeningHoursSpecification', dayOfWeek: days.map(day => weekdays[day]), opens, closes}))),
   specialOpeningHoursSpecification: restaurant.closedDates.map(date => ({'@type': 'OpeningHoursSpecification', validFrom: date, validThrough: date, opens: '00:00', closes: '00:00'})),
   menu: siteUrl + paths.menu, acceptsReservations: siteUrl + paths.reserve,
@@ -104,7 +110,7 @@ function structuredData(page: PageId, post?: Post) {
   if (page === 'sushi') graph.push({
     '@type': 'ImageGallery', '@id': `${siteUrl}${paths.sushi}#fotos`, name: copy.de.sushiPage.title, url: siteUrl + paths.sushi, inLanguage: 'de',
     about: {'@type': 'Restaurant', '@id': restaurantId, name: restaurant.name, url: `${siteUrl}/`},
-    image: sushiGallery.map(({src, width, height}, index) => ({'@type': 'ImageObject', contentUrl: siteUrl + src, width, height, name: copy.de.sushiPage.gallery[index].title, caption: copy.de.sushiPage.gallery[index].alt})),
+    image: sushiGallery.map(({src}, index) => ({'@type': 'ImageObject', contentUrl: siteUrl + src, width: photoProps(src, '').width, height: photoProps(src, '').height, name: copy.de.sushiPage.gallery[index].title, caption: copy.de.sushiPage.gallery[index].alt})),
   });
   if (page === 'blog') graph.push({'@type': 'Blog', '@id': `${siteUrl}${paths.blog}#blog`, name: copy.de.blogPage.title, url: siteUrl + paths.blog, inLanguage: 'de', publisher, blogPost: posts.map(postData)});
   if (post) graph.push(postData(post));

@@ -1,6 +1,7 @@
 // /blog/ and the single posts. The posts are Markdown files in src/blog/, read by blog.ts.
 import {postPath, posts, type Post} from './blog';
 import {paths, type Copy, type Language} from './landing-content';
+import {photoProps, withCopies} from './photo-sizes';
 import {ContactLinks, Hours, type PageProps} from './site-parts';
 
 const day = (date: string, language: Language) => new Date(`${date}T12:00Z`).toLocaleDateString({de: 'de-DE', vi: 'vi-VN', en: 'en-GB'}[language], {day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC'});
@@ -15,8 +16,9 @@ export function BlogPage({c, language}: PageProps) {
 
 /** The first post is shown large on /blog/. */
 function PostList({c, language, list, heading: Heading}: PageProps & {list: Post[]; heading: 'h2' | 'h3'}) {
+  const large = (index: number) => Heading === 'h2' && index === 0;
   return <ul className="rh-posts">{list.map((post, index) => <li key={post.slug}><a href={postPath(post)}>
-    <img src={post.image} alt="" loading={Heading === 'h2' && index === 0 ? undefined : 'lazy'}/>
+    <span className="rh-zoom"><img loading={large(index) ? undefined : 'lazy'} {...photoProps(post.image, large(index) ? '(max-width: 860px) 100vw, 700px' : '(max-width: 860px) 150px, 380px')} alt=""/></span>
     <div>
       <time dateTime={post.date}>{day(post.date, language)}</time>
       <Heading lang="de">{post.title}</Heading>
@@ -31,11 +33,11 @@ export function PostPage({c, language, post}: PageProps & {post: Post}) {
   return <>
     <article lang="de">
       <header className="rh-head rh-post-head">
-        <img src={post.image} alt={post.alt} fetchPriority="high"/>
+        <img {...photoProps(post.image, '(max-width: 860px) 100vw, 66vw')} alt={post.alt} fetchPriority="high"/>
         <div><a href={paths.blog}>{c.nav.blog}</a><h1>{post.title}</h1><time dateTime={post.updated}>{day(post.updated, 'de')}</time></div>
       </header>
       <div className="rh-post">
-        <div className="rh-post-text" dangerouslySetInnerHTML={{__html: post.html}}/>
+        <div className="rh-post-text" dangerouslySetInnerHTML={{__html: withCopies(post.html)}}/>
         <Visit c={c} language={language}/>
       </div>
     </article>
