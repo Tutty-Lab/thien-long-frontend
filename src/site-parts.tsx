@@ -12,7 +12,7 @@ export function Photo({src, alt, area}: {src: string; alt: string; area?: string
 }
 
 export function Hours({title, days}: {title: string; days: string[]}) {
-  return <div className="rh-hours"><strong>{title}</strong><dl>{restaurant.openings.map(({times}, index) => <div key={index}><dt>{days[index]}</dt><dd>{times.map(range => range.join('–')).join(', ')}</dd></div>)}</dl></div>;
+  return <div className="rh-hours"><strong>{title}</strong><dl>{restaurant.openings.map(({times}, index) => <div key={index}><dt>{days[index]}</dt><dd>{times.map((range, slot) => <span key={slot}>{range.join('–')}{slot < times.length - 1 && <i>, </i>}</span>)}</dd></div>)}</dl></div>;
 }
 
 export function ContactLinks() {
@@ -32,7 +32,7 @@ export function Social() {
 }
 
 /** Three cards per view on desktop; the rest is reached by swiping or with the arrows. */
-export function CardRow({id, title, note, c, children}: {id?: string; title: string; note?: string; c: Copy; children: ReactNode}) {
+export function CardRow({id, title, note, c, className = '', children}: {id?: string; title: string; note?: string; c: Copy; className?: string; children: ReactNode}) {
   const track = useRef<HTMLUListElement>(null);
   const [edge, setEdge] = useState({start: true, end: true});
 
@@ -52,7 +52,7 @@ export function CardRow({id, title, note, c, children}: {id?: string; title: str
 
   const move = (direction: number) => track.current?.scrollBy({left: direction * track.current.clientWidth});
 
-  return <section id={id} className="rh-cards">
+  return <section id={id} className={`rh-cards ${className}`}>
     <header><div><h2>{title}</h2>{note && <p>{note}</p>}</div>{!(edge.start && edge.end) && <div className="rh-arrows">
       <button type="button" aria-label={c.previous} disabled={edge.start} onClick={() => move(-1)}><ChevronLeft/></button>
       <button type="button" aria-label={c.next} disabled={edge.end} onClick={() => move(1)}><ChevronRight/></button>
@@ -70,13 +70,26 @@ export function LunchRow({c}: {c: Copy}) {
   </CardRow>;
 }
 
-/** Large category names; the photo beside them follows the pointer. On small screens each row has its own photo. */
+/** Wide slides to swipe through: the photo fades to the right, where title, text and lowest price stand on it. */
 export function Cravings({c, language}: PageProps) {
-  return <section className="rh-cravings">
-    <h2>{c.cravingsTitle}</h2>
-    <ul>{cravings.map(({src, category}) => <li key={category}><a href={`${paths.menu}#${category}`}>
-      <img src={src} width="1200" height="1200" alt="" loading="lazy"/>
-      {menuData.categories.find(entry => entry.id === category)?.title[language]}
-    </a></li>)}</ul>
-  </section>;
+  return <CardRow title={c.cravingsTitle} c={c} className="rh-slides">
+    {cravings.map(({src, category}, index) => {
+      const entry = menuData.categories.find(({id}) => id === category)!;
+      return <li key={category} className="rh-slide"><a href={`${paths.menu}#${category}`}>
+        <img src={src} width="1400" height="1400" alt="" loading="lazy"/>
+        <div>
+          <h3>{entry.title[language]}</h3>
+          <p>{c.cravings[index]}</p>
+          <p className="rh-slide-price">{c.from} {lowestPrice(entry)} €</p>
+          <span className="rh-button">{c.kitchen.action}</span>
+        </div>
+      </a></li>;
+    })}
+  </CardRow>;
+}
+
+/** "9,50" for a category from data/speisekarte.json. */
+export function lowestPrice({items}: {items: {price: string}[]}) {
+  const value = (price: string) => Number(price.replace(',', '.'));
+  return items.reduce((lowest, {price}) => value(price) < value(lowest) ? price : lowest, items[0].price);
 }

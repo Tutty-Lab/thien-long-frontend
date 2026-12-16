@@ -1,16 +1,17 @@
-// One entry per public page: address, Google title and description, structured data.
+// One entry per public page: address, Google title and description, structured data. Blog posts bring theirs along (src/blog/*.md).
 // `/`, `/speisekarte/`, `/kontakt/` and `/impressum/` keep the address and title they had on the previous website,
 // because Google ranks them under these. Descriptions are new, the old pages had none.
 // scripts/prerender.mjs writes a finished HTML file for each of them after `vite build`.
+import {postAt, postPath, posts, type Post} from './blog';
 import menuData from './data/speisekarte.json';
 import {copy, paths, photos, restaurant, sushiGallery} from './landing-content';
 
 export const siteUrl = (import.meta.env.VITE_SITE_URL ?? 'https://thienlongparadies.de').replace(/\/$/, '');
 
-export type PageId = keyof typeof paths | 'notFound';
+export type PageId = keyof typeof paths | 'post' | 'notFound';
 type Meta = {title: string; description: string; crumb: string; image?: string};
 
-export const meta: Record<PageId, Meta> = {
+const meta: Record<Exclude<PageId, 'post'>, Meta> = {
   home: {
     title: 'Thien Long Restaurant – Asiatisches Restaurant in Heidenheim an der Brenz', crumb: 'Home', image: photos.hero,
     description: 'Vietnamesische und thailändische Küche, Sushi und Mittagstisch in Heidenheim an der Brenz. Olgastraße 5. Online bestellen oder Tisch reservieren.',
@@ -22,6 +23,10 @@ export const meta: Record<PageId, Meta> = {
   sushi: {
     title: 'Sushi in Heidenheim: Nigiri, Maki & Rolls – Thien Long Restaurant', crumb: 'Sushi', image: photos.sushiHead,
     description: 'Sushi in Heidenheim, von Hand gerollt: Fotos von Maki, Inside-Out, Tempura Rolls und Sashimi. Im Restaurant in der Olgastraße 5 oder zum Mitnehmen.',
+  },
+  blog: {
+    title: 'Blog: Asiatisch essen in Heidenheim – Thien Long Restaurant', crumb: 'Blog',
+    description: 'Sushi, Mittagstisch, vietnamesische und thailändische Küche in Heidenheim: Beiträge aus dem Thien Long Paradies in der Olgastraße 5.',
   },
   order: {
     title: 'Online bestellen in Heidenheim – Thien Long Restaurant', crumb: 'Online bestellen',
@@ -44,8 +49,19 @@ const normalize = (path: string) => `${path.replace(/\/+$/, '')}/`;
 
 export function pageAt(path: string): PageId {
   const wanted = normalize(path);
-  return (Object.keys(paths) as (keyof typeof paths)[]).find(id => paths[id] === wanted) ?? 'notFound';
+  return (Object.keys(paths) as (keyof typeof paths)[]).find(id => paths[id] === wanted) ?? (postAt(path) ? 'post' : 'notFound');
 }
+
+/** Everything the <head> of a page needs. */
+export function pageInfo(path: string) {
+  const page = pageAt(path);
+  const post = postAt(path);
+  if (post) return {page, post, title: `${post.seoTitle} – Thien Long Restaurant`, description: post.description, path: postPath(post), data: structuredData(page, post)};
+  return {page, title: meta[page as keyof typeof meta].title, description: meta[page as keyof typeof meta].description, path: page === 'notFound' ? '' : paths[page as keyof typeof paths], data: structuredData(page)};
+}
+
+/** All addresses with a finished HTML file, in the order of the sitemap. */
+export const routes = [...Object.values(paths), ...posts.map(postPath)];
 
 const restaurantId = `${siteUrl}/#restaurant`;
 const weekdays = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
@@ -63,7 +79,14 @@ const restaurantData = {
   sameAs: [restaurant.instagram, restaurant.facebook],
 };
 
-export function structuredData(page: PageId) {
+const publisher = {'@type': 'Restaurant', '@id': restaurantId, name: restaurant.name, url: `${siteUrl}/`, logo: `${siteUrl}/restaurant/logo-thien-long-tile.svg`};
+const postData = (post: Post) => ({
+  '@type': 'BlogPosting', '@id': `${siteUrl}${postPath(post)}#beitrag`, headline: post.title, description: post.description, inLanguage: 'de',
+  url: siteUrl + postPath(post), mainEntityOfPage: siteUrl + postPath(post), image: siteUrl + post.image,
+  datePublished: post.date, dateModified: post.updated, author: publisher, publisher,
+});
+
+function structuredData(page: PageId, post?: Post) {
   const graph: object[] = [];
   if (page === 'home' || page === 'reserve' || page === 'contact') graph.push(restaurantData);
   if (page === 'home') graph.push({'@type': 'WebSite', '@id': `${siteUrl}/#website`, url: `${siteUrl}/`, name: restaurant.name, inLanguage: 'de'});
@@ -83,9 +106,15 @@ export function structuredData(page: PageId) {
     about: {'@type': 'Restaurant', '@id': restaurantId, name: restaurant.name, url: `${siteUrl}/`},
     image: sushiGallery.map(({src, width, height}, index) => ({'@type': 'ImageObject', contentUrl: siteUrl + src, width, height, name: copy.de.sushiPage.gallery[index].title, caption: copy.de.sushiPage.gallery[index].alt})),
   });
+  if (page === 'blog') graph.push({'@type': 'Blog', '@id': `${siteUrl}${paths.blog}#blog`, name: copy.de.blogPage.title, url: siteUrl + paths.blog, inLanguage: 'de', publisher, blogPost: posts.map(postData)});
+  if (post) graph.push(postData(post));
   if (page !== 'home' && page !== 'notFound') graph.push({
     '@type': 'BreadcrumbList',
-    itemListElement: [{name: restaurant.name, item: `${siteUrl}/`}, {name: meta[page].crumb, item: siteUrl + paths[page]}].map((entry, index) => ({'@type': 'ListItem', position: index + 1, ...entry})),
+    itemListElement: [
+      {name: restaurant.name, item: `${siteUrl}/`},
+      ...(page === 'post' ? [{name: meta.blog.crumb, item: siteUrl + paths.blog}] : []),
+      post ? {name: post.title, item: siteUrl + postPath(post)} : {name: meta[page as keyof typeof meta].crumb, item: siteUrl + paths[page as keyof typeof paths]},
+    ].map((entry, index) => ({'@type': 'ListItem', position: index + 1, ...entry})),
   });
   return graph.length ? {'@context': 'https://schema.org', '@graph': graph} : null;
 }

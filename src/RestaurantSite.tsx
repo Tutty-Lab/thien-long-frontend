@@ -1,14 +1,15 @@
 // Frame of the public website: header, holiday notice, footer. The pages themselves are in site-pages.tsx.
 import {useEffect, useState} from 'react';
 import {useTranslation} from 'react-i18next';
-import {MapPin, ShoppingBag} from 'lucide-react';
+import {MapPin, Phone} from 'lucide-react';
 import {Select, SelectTrigger, SelectValue, SelectContent, SelectItem} from '@/components/ui/select';
 import {copy, paths, restaurant, type Language} from './landing-content';
 import {openConsent} from './consent';
 import {ImprintPage, PrivacyPage} from './legal-pages';
+import {BlogPage, PostPage} from './blog-pages';
 import {ContactPage, HomePage, MenuPage, NotFoundPage, ReservePage, SushiPage} from './site-pages';
 import {Hours, Social} from './site-parts';
-import {meta, pageAt, type PageId} from './site-routes';
+import {pageInfo, type PageId} from './site-routes';
 import './restaurant-home.css';
 
 const languages: Language[] = ['de', 'vi', 'en'];
@@ -18,7 +19,7 @@ export function RestaurantSite({path}: {path: string}) {
   const {i18n} = useTranslation();
   const language = languages.find(value => value === i18n.resolvedLanguage) ?? 'de';
   const c = copy[language];
-  const page = pageAt(path);
+  const {page, post, title} = pageInfo(path);
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   // Starts as the finished HTML shows it, then the effect drops a notice that has expired since the build.
@@ -27,9 +28,9 @@ export function RestaurantSite({path}: {path: string}) {
   useEffect(() => setNotice(noticeActive()), []);
 
   useEffect(() => {
-    document.title = language === 'de' ? meta[page].title : `${localTitle(page, language)} | ${restaurant.name}`;
+    document.title = language === 'de' || post ? title : `${localTitle(page as Exclude<PageId, 'post'>, language)} | ${restaurant.name}`;
     document.documentElement.lang = page === 'imprint' || page === 'privacy' ? 'de' : language;
-  }, [language, page]);
+  }, [language, page, post, title]);
 
   useEffect(() => {
     const onScroll = () => setScrolled(scrollY > 40);
@@ -57,7 +58,8 @@ export function RestaurantSite({path}: {path: string}) {
     {href: paths.home, label: c.nav.home},
     {href: paths.menu, label: c.nav.menu},
     {href: paths.sushi, label: c.nav.sushi},
-  ].map(link => ({...link, 'aria-current': page !== 'notFound' && paths[page] === link.href ? 'page' as const : undefined}));
+    {href: paths.blog, label: c.nav.blog},
+  ].map(link => ({...link, 'aria-current': link.href === (post ? paths.blog : paths[page as keyof typeof paths]) ? 'page' as const : undefined}));
   const pageProps = {c, language};
 
   return <div className="restaurant-home">
@@ -75,14 +77,20 @@ export function RestaurantSite({path}: {path: string}) {
     </header>
     {menuOpen && <nav id="rh-mobile-menu" className="rh-mobile-menu" aria-label={c.navigation}>
       {links.map(({label, ...link}) => <a key={link.href} {...link}>{label}</a>)}
-      <a className="rh-button" href={paths.order}>{c.order}</a>
-      <a className="rh-button rh-button-plain" href={paths.reserve}>{c.reserve}</a>
+      <a href={paths.contact} aria-current={page === 'contact' ? 'page' : undefined}>{c.contact}</a>
+      <div className="rh-actions">
+        <a className="rh-button" href={paths.order}>{c.order}</a>
+        <a className="rh-button rh-button-plain" href={paths.reserve}>{c.reserve}</a>
+        <a className="rh-button rh-button-plain" href={restaurant.phoneHref}><Phone size={18} aria-hidden="true"/>{restaurant.phone}</a>
+      </div>
     </nav>}
 
     <main id="inhalt" inert={menuOpen}>
       {page === 'home' && <HomePage {...pageProps}/>}
       {page === 'menu' && <MenuPage {...pageProps}/>}
       {page === 'sushi' && <SushiPage {...pageProps}/>}
+      {page === 'blog' && <BlogPage {...pageProps}/>}
+      {post && <PostPage {...pageProps} post={post}/>}
       {page === 'reserve' && <ReservePage {...pageProps}/>}
       {page === 'contact' && <ContactPage {...pageProps}/>}
       {page === 'imprint' && <ImprintPage/>}
@@ -91,28 +99,34 @@ export function RestaurantSite({path}: {path: string}) {
     </main>
     {notice && <aside className="rh-notice" inert={menuOpen}><p>{c.closedNotice}</p></aside>}
 
-    <footer className="rh-footer" inert={menuOpen}>
+    <footer className={`rh-footer is-${page}`} inert={menuOpen}>
       <div className="rh-footer-grid">
         <a className="rh-footer-logo" href={paths.home} aria-label={restaurant.name}><img src="/restaurant/logo-thien-long-tile.svg" width="130" height="165" alt="" loading="lazy"/></a>
-        <address>{restaurant.street}<br/>{restaurant.city}<br/><a href={restaurant.route} target="_blank" rel="noopener noreferrer">{c.directions}</a></address>
-        <Hours title={c.hours} days={c.days}/>
-        <div className="rh-footer-contact">
+        <address>
+          <p>{restaurant.street}<br/>{restaurant.city}</p>
           <a href={restaurant.phoneHref}>{restaurant.phone}</a>
-          <span>{c.fax}: {restaurant.fax}</span>
           <a href={`mailto:${restaurant.email}`}>{restaurant.email}</a>
+          <span>{c.fax}: {restaurant.fax}</span>
           <Social/>
-        </div>
+        </address>
+        <Hours title={c.hours} days={c.days}/>
+        <ul className="rh-footer-pages">{[...links.slice(1), {href: paths.order, label: c.order}, {href: paths.reserve, label: c.reserve}, {href: paths.contact, label: c.contact}].map(({href, label}) => <li key={href}><a href={href}>{label}</a></li>)}</ul>
       </div>
-      <p className="rh-legal-line"><span>© <span suppressHydrationWarning>{new Date().getFullYear()}</span> {restaurant.name}</span> {links.slice(1).map(({label, href}) => <a key={href} href={href}>{label}</a>)} <a href={paths.order}>{c.order}</a> <a href={paths.reserve}>{c.reserve}</a> <a href={paths.contact}>{c.contact}</a> <a href={paths.imprint}>{c.legal}</a> <a href={paths.privacy}>{c.privacy}</a> <button type="button" className="rh-link" onClick={openConsent}>{c.cookies}</button> <span>Coded by <a href="https://tuttylab.vn/" target="_blank" rel="noopener noreferrer">tuttylab</a></span></p>
+      <div className="rh-legal-line">
+        <span>© <span suppressHydrationWarning>{new Date().getFullYear()}</span> {restaurant.name}</span>
+        <div><a href={paths.imprint}>{c.legal}</a><a href={paths.privacy}>{c.privacy}</a><button type="button" onClick={openConsent}>{c.cookies}</button></div>
+        <span>Made by <a href="https://tuttylab.vn/" target="_blank" rel="noopener noreferrer">tuttylab</a></span>
+      </div>
     </footer>
     <div className="rh-quick" inert={menuOpen}>
-      <a href={paths.order}><ShoppingBag size={20} aria-hidden="true"/>{c.order}</a>
-      <a href={restaurant.route} target="_blank" rel="noopener noreferrer"><MapPin size={20} aria-hidden="true"/>Google Maps</a>
+      <a href={paths.order}>{c.order}</a>
+      <a href={paths.reserve}>{c.reserve}</a>
+      <a href={restaurant.route} target="_blank" rel="noopener noreferrer" aria-label="Google Maps"><MapPin size={22} aria-hidden="true"/></a>
     </div>
   </div>;
 }
 
-function localTitle(page: PageId, language: Language) {
+function localTitle(page: Exclude<PageId, 'post'>, language: Language) {
   const c = copy[language];
-  return {home: c.nav.home, menu: c.menuPage.title, sushi: c.sushiPage.title, order: c.order, reserve: c.reservePage.title, contact: c.contact, imprint: c.legal, privacy: c.privacy, notFound: c.notFound.title}[page];
+  return {home: c.nav.home, menu: c.menuPage.title, sushi: c.sushiPage.title, blog: c.blogPage.title, order: c.order, reserve: c.reservePage.title, contact: c.contact, imprint: c.legal, privacy: c.privacy, notFound: c.notFound.title}[page];
 }

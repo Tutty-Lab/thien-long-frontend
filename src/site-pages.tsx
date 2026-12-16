@@ -1,7 +1,8 @@
 import {useEffect, useRef, useState, type FormEvent} from 'react';
 import menuData from './data/speisekarte.json';
-import {categoryPhotos, dishCards, paths, photos, restaurant, sushiGallery, type Language} from './landing-content';
-import {CardRow, ContactLinks, Cravings, Hours, LunchRow, Photo, type PageProps} from './site-parts';
+import {ChevronDown} from 'lucide-react';
+import {categoryPhotos, dishCards, paths, photos, restaurant, sushiGallery} from './landing-content';
+import {CardRow, ContactLinks, Cravings, Hours, LunchRow, Photo, lowestPrice, type PageProps} from './site-parts';
 
 export function HomePage({c, language}: PageProps) {
   return <>
@@ -15,12 +16,17 @@ export function HomePage({c, language}: PageProps) {
 
     <div className="rh-mosaic">
       <section className="rh-panel rh-welcome">
-        <h1>{restaurant.name}</h1>
-        <p className="rh-slogan"><strong>{c.welcome}</strong><br/>{c.slogan}</p>
-        {c.intro.map(text => <p key={text}>{text}</p>)}
-        <Hours title={c.hours} days={c.days}/>
-        <ContactLinks/>
-        <a className="rh-button rh-button-plain" href={paths.reserve}>{c.reserve}</a>
+        {/* On phones the two food photos stand between these parts. */}
+        <div>
+          <h1>{restaurant.name}</h1>
+          <p className="rh-slogan"><strong>{c.welcome}</strong><br/>{c.slogan}</p>
+        </div>
+        <div>
+          {c.intro.map(text => <p key={text}>{text}</p>)}
+          <Hours title={c.hours} days={c.days}/>
+          <ContactLinks/>
+          <a className="rh-button rh-button-plain" href={paths.reserve}>{c.reserve}</a>
+        </div>
       </section>
       <Photo src={photos.welcome} alt={c.welcomeAlt} area="welcome-photo"/>
 
@@ -73,9 +79,13 @@ export function HomePage({c, language}: PageProps) {
   </>;
 }
 
-/** /speisekarte/: head photo, category bar that stays in view, lunch posters, then every dish with its price. */
+/** /speisekarte/: head photo, category bar that stays in view, lunch posters, then every dish with its price.
+    On phones the categories are folded up (about 250 dishes are too long to scroll) and open with a tap or from a link. */
 export function MenuPage({c, language}: PageProps) {
   const [current, setCurrent] = useState('');
+  const [open, setOpen] = useState<string[]>([]);
+  const show = (id: string) => setOpen(list => list.includes(id) ? list : [...list, id]);
+  const toggle = (id: string) => setOpen(list => list.includes(id) ? list.filter(entry => entry !== id) : [...list, id]);
   const bar = useRef<HTMLElement>(null);
   const kitchen = menuData.categories.filter(({page}) => page === 'menu');
   const sushi = menuData.categories.filter(({page}) => page === 'sushi');
@@ -83,17 +93,25 @@ export function MenuPage({c, language}: PageProps) {
   const tabs = [{id: 'mittagstisch', label: c.lunchTitle}, ...kitchen.map(tab), {id: 'sushi', label: c.nav.sushi}, ...sushi.map(tab)];
 
   useEffect(() => {
+    const fromLink = () => show(location.hash.slice(1));
+    fromLink();
+    document.getElementById(location.hash.slice(1))?.scrollIntoView(); // the browser looked for it before the page was rendered
+    addEventListener('hashchange', fromLink);
+    return () => removeEventListener('hashchange', fromLink);
+  }, []);
+
+  useEffect(() => {
     const observer = new IntersectionObserver(entries => {
       const entry = entries.find(({isIntersecting}) => isIntersecting);
       if (entry) setCurrent(entry.target.id);
     }, {rootMargin: '-30% 0px -65%'});
-    document.querySelectorAll('#mittagstisch, #sushi, .rh-category').forEach(section => observer.observe(section));
+    document.querySelectorAll('.rh-head, #mittagstisch, #sushi, .rh-category').forEach(section => observer.observe(section));
     return () => observer.disconnect();
   }, []);
 
   useEffect(() => {
     const link = bar.current?.querySelector<HTMLElement>('[aria-current]');
-    if (link && bar.current) bar.current.scrollTo({left: link.offsetLeft - (bar.current.clientWidth - link.offsetWidth) / 2});
+    bar.current?.scrollTo({left: link ? link.offsetLeft - (bar.current.clientWidth - link.offsetWidth) / 2 : 0});
   }, [current]);
 
   return <>
@@ -101,13 +119,13 @@ export function MenuPage({c, language}: PageProps) {
       <img src={photos.menuHead} width="2200" height="1400" alt={c.menuPage.alt} fetchPriority="high"/>
       <div><h1>{c.menuPage.title}</h1><p>{c.menuPage.intro}</p><div className="rh-actions"><a className="rh-button" href={paths.order}>{c.order}</a><a className="rh-button rh-button-plain" href="#sushi">{c.toSushi}</a></div></div>
     </section>
-    <nav ref={bar} className="rh-tabs" aria-label={c.categories}>{tabs.map(({id, label}) => <a key={id} href={`#${id}`} aria-current={current === id ? 'true' : undefined}>{label}</a>)}</nav>
+    <nav ref={bar} className="rh-tabs" aria-label={c.categories}>{tabs.map(({id, label}) => <a key={id} href={`#${id}`} onClick={() => show(id)} aria-current={current === id ? 'true' : undefined}>{label}</a>)}</nav>
     <LunchRow c={c}/>
     <div className="rh-dishes">
       {c.germanNames && <p className="rh-dishes-hint">{c.germanNames}</p>}
-      {kitchen.map(category => <Dishes key={category.id} category={category} language={language}/>)}
+      {kitchen.map(category => <Dishes key={category.id} {...{category, c, language}} open={open.includes(category.id)} onToggle={() => toggle(category.id)}/>)}
       <section id="sushi" className="rh-dishes-sushi"><h2>{c.nav.sushi}</h2><a className="rh-button rh-button-plain" href={paths.sushi}>{c.toPhotos}</a></section>
-      {sushi.map(category => <Dishes key={category.id} category={category} language={language}/>)}
+      {sushi.map(category => <Dishes key={category.id} {...{category, c, language}} open={open.includes(category.id)} onToggle={() => toggle(category.id)}/>)}
       <p className="rh-codes" lang="de"><strong>{c.codes}</strong> A = Geschmacksverstärker, 1 = Weizen, 2 = koffeinhaltig, 3 = Eier, 4 = farbstoffhaltig, 5 = mit Konservierungsstoffen und Antioxidationsmittel, 6 = Soja, 7 = Milch/Laktose, 8 = Erdnüsse</p>
       <div className="rh-actions">
         <a className="rh-button" href={paths.order}>{c.order}</a>
@@ -119,10 +137,11 @@ export function MenuPage({c, language}: PageProps) {
 
 type Category = (typeof menuData.categories)[number];
 
-function Dishes({category, language}: {category: Category; language: Language}) {
-  return <section id={category.id} className="rh-category">
+function Dishes({category, c, language, open, onToggle}: PageProps & {category: Category; open: boolean; onToggle: () => void}) {
+  return <section id={category.id} className={`rh-category${open ? ' is-open' : ''}`}>
     <header>
-      <h2>{category.title[language]}</h2>
+      <h2 id={`${category.id}-titel`}>{category.title[language]}</h2>
+      <button type="button" className="rh-category-toggle" aria-expanded={open} aria-labelledby={`${category.id}-titel`} onClick={onToggle}>{c.from} {lowestPrice(category)} €<ChevronDown size={20} aria-hidden="true"/></button>
       {category.note && <p lang="de">{category.note}{category.codes && <Codes value={category.codes}/>}</p>}
       {categoryPhotos[category.id] && <img src={categoryPhotos[category.id]} width="800" height="800" alt="" loading="lazy"/>}
     </header>
@@ -143,7 +162,7 @@ export function SushiPage({c}: PageProps) {
       <div><h1>{title}</h1><p>{intro}</p><div className="rh-actions"><a className="rh-button" href={`${paths.menu}#sushi`}>{c.toSushi}</a></div></div>
     </section>
     <div className="rh-gallery">
-      {sushiGallery.map(({size, ...image}, index) => <figure key={image.src} className={`is-${size}`}>
+      {sushiGallery.map(({size, ...image}, index) => <figure key={image.src} className={`is-${size}${index === 2 || index === 5 ? ' is-right' : ''}`}>
         <img {...image} alt={gallery[index].alt} loading="lazy"/>
         <figcaption><h2>{gallery[index].title}</h2><p>{gallery[index].text}</p></figcaption>
       </figure>)}
@@ -221,12 +240,11 @@ export function ReservePage({c}: PageProps) {
 }
 
 export function ContactPage({c}: PageProps) {
-  return <div className="rh-mosaic rh-mosaic-visit">
+  return <div className="rh-mosaic rh-mosaic-visit rh-contact">
     <section className="rh-panel">
       <h1>{c.contact}</h1>
-      <p>{restaurant.name}<br/>{restaurant.street}<br/>{restaurant.city}</p>
-      <Hours title={c.hours} days={c.days}/>
       <ContactLinks/>
+      <Hours title={c.hours} days={c.days}/>
       <div className="rh-actions">
         <a className="rh-button" href={paths.reserve}>{c.reserve}</a>
         <a className="rh-button rh-button-plain" href={restaurant.route} target="_blank" rel="noopener noreferrer">{c.directions}</a>

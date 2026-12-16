@@ -6,6 +6,7 @@ export const paths = {
   home: '/',
   menu: '/speisekarte/',
   sushi: '/sushi/',
+  blog: '/blog/',
   order: '/online-bestellen/',
   reserve: '/tisch-reservieren/',
   contact: '/kontakt/',
@@ -51,17 +52,18 @@ export const photos = {
   sushiServed: photo('galerie-service'),
 };
 
-// Order matches `dishes` in every language below.
+// "Aus unserer Küche" on the home page: each card opens a blog post (src/blog/). Order matches `dishes` in every language below.
 export const dishCards = [
-  { src: photo('karte-sushi'), href: `${paths.menu}#tempura` },
-  { src: photo('karte-wok'), href: `${paths.menu}#nudeln` },
-  { src: photo('karte-suppen'), href: `${paths.menu}#suppen` },
-  { src: photo('karte-dampf'), href: `${paths.menu}#rind` },
-  { src: photo('karte-curry'), href: `${paths.menu}#thai-curry` },
-  { src: photo('karte-mitnehmen'), href: paths.order },
+  { src: photo('karte-sushi'), href: `${paths.blog}sushi-heidenheim-nigiri-maki-inside-out/` },
+  { src: photo('karte-wok'), href: `${paths.blog}gebratene-nudeln-heidenheim/` },
+  { src: photo('karte-suppen'), href: `${paths.blog}pho-tom-yam-tom-kha/` },
+  { src: photo('karte-dampf'), href: `${paths.blog}bo-xao-sa-rindfleisch-zitronengras/` },
+  { src: photo('karte-curry'), href: `${paths.blog}curry-heidenheim/` },
+  { src: photo('karte-mitnehmen'), href: `${paths.blog}asiatisch-zum-mitnehmen-heidenheim/` },
 ];
 
-// "Worauf haben Sie Lust?" at the end of the home page. `category` is an id in data/speisekarte.json and gives the label.
+// Slides "Worauf haben Sie Lust?" at the end of the home page. `category` is an id in data/speisekarte.json and gives title and
+// lowest price. Order matches `cravings` in every language below.
 export const cravings = [
   { src: photo('lust-inside-out'), category: 'inside-out' },
   { src: photo('lust-reis'), category: 'reis' },
@@ -117,7 +119,7 @@ type Panel = { title: string; text: string[]; action: string; alt: string };
 export type Copy = {
   skip: string; home: string; navigation: string; openMenu: string; closeMenu: string; previous: string; next: string;
   order: string; reserve: string; legal: string; privacy: string; cookies: string; directions: string; contact: string; fax: string;
-  nav: { home: string; menu: string; sushi: string };
+  nav: { home: string; menu: string; sushi: string; blog: string };
   closedNotice: string;
   heroAlt: string;
   welcome: string; slogan: string; intro: string[];
@@ -130,7 +132,8 @@ export type Copy = {
   welcomeAlt: string;
   dishesTitle: string; dishes: Card[];
   lunchTitle: string; lunchNote: string; enlarge: string;
-  cravingsTitle: string;
+  cravingsTitle: string; cravings: string[]; from: string;
+  blogPage: { title: string; intro: string; german: string; read: string; more: string; visit: string };
   menuPage: PageCopy; sushiPage: PageCopy & { gallery: Shot[]; served: Shot }; reservePage: PageCopy;
   categories: string; germanNames: string; codes: string; toSushi: string; toPhotos: string;
   reserveCall: string;
@@ -142,7 +145,7 @@ export const copy: Record<Language, Copy> = {
   de: {
     skip: 'Zum Inhalt', home: 'Zur Startseite', navigation: 'Hauptnavigation', openMenu: 'Menü öffnen', closeMenu: 'Menü schließen', previous: 'Zurück', next: 'Weiter',
     order: 'Online bestellen', reserve: 'Tisch reservieren', legal: 'Impressum', privacy: 'Datenschutz', cookies: 'Cookie-Einstellungen', directions: 'Route planen', contact: 'Kontakt', fax: 'Fax',
-    nav: { home: 'Home', menu: 'Menü', sushi: 'Sushi' },
+    nav: { home: 'Home', menu: 'Menü', sushi: 'Sushi', blog: 'Blog' },
     closedNotice: 'Betriebsferien: Am 24. und 25. Dezember 2026 sowie am 31. Dezember 2026 und 1. Januar 2027 bleibt unser Restaurant geschlossen. An diesen Tagen sind auch keine Online-Bestellungen möglich.',
     heroAlt: 'Gastraum mit geflochtenen Laternen, Bambus und Felswänden',
     // Welcome, "Klassische Tradition" and "Unsere Geschichten" come from the previous website. Google knows them: keep the wording.
@@ -197,10 +200,21 @@ export const copy: Record<Language, Copy> = {
       { title: 'Zum Mitnehmen', text: 'Online bestellen und im Restaurant abholen.' },
     ],
     lunchTitle: 'Mittagstisch', lunchNote: 'Bis 15:00 Uhr. Zu jedem Menü wählen Sie eine Vorspeise.', enlarge: 'vergrößern',
-    cravingsTitle: 'Worauf haben Sie Lust?',
+    cravingsTitle: 'Worauf haben Sie Lust?', from: 'ab',
+    cravings: [
+      'Der Reis liegt außen, darauf Sesam. Jede Rolle hat acht Stücke.',
+      'Aus dem Wok, mit Huhn, Rind, Garnelen oder Ente.',
+      'Mit Erdnuss-, Mango- oder Süß-Sauer-Soße.',
+      'Mit Gemüse und Huhn, Rind, Garnelen oder Ente.',
+      'Den Lachs schneiden wir von Hand.',
+    ],
     menuPage: {
       title: 'Speisekarte', alt: 'Drei Schalen mit Ente, Rindfleisch, Reis und Salat auf dunklem Grund',
       intro: 'Vietnamesische und thailändische Gerichte aus Wok und Topf, von der Suppe bis zur knusprigen Ente, dazu die ganze Sushi-Karte. Mittags gibt es wechselnde Menüs mit Vorspeise.',
+    },
+    blogPage: {
+      title: 'Asiatisch essen in Heidenheim', german: '', read: 'Weiterlesen', more: 'Weitere Beiträge', visit: 'Besuchen Sie uns',
+      intro: 'Welches Sushi passt zu wem, wann gibt es Mittagstisch, und was steckt in einer Pho? Hier schreiben wir über unsere Küche und das Restaurant in der Olgastraße.',
     },
     sushiPage: {
       title: 'Sushi in Heidenheim', alt: 'Sushi-Platten mit Inside-Out-Rollen und Maki auf einem dunklen Holztisch',
@@ -234,7 +248,7 @@ export const copy: Record<Language, Copy> = {
   vi: {
     skip: 'Đến nội dung', home: 'Về trang chủ', navigation: 'Điều hướng chính', openMenu: 'Mở menu', closeMenu: 'Đóng menu', previous: 'Trước', next: 'Sau',
     order: 'Đặt món online', reserve: 'Đặt bàn', legal: 'Thông tin pháp lý', privacy: 'Bảo mật dữ liệu', cookies: 'Cài đặt cookie', directions: 'Chỉ đường', contact: 'Liên hệ', fax: 'Fax',
-    nav: { home: 'Trang chủ', menu: 'Thực đơn', sushi: 'Sushi' },
+    nav: { home: 'Trang chủ', menu: 'Thực đơn', sushi: 'Sushi', blog: 'Blog' },
     closedNotice: 'Nghỉ lễ: quán đóng cửa ngày 24 và 25.12.2026, ngày 31.12.2026 và 01.01.2027. Những ngày này quán cũng không nhận đơn online.',
     heroAlt: 'Phòng ăn với đèn lồng đan, tre và vách đá',
     welcome: 'Chào mừng đến với nhà hàng Thien Long Paradies', slogan: 'Thiên đường ẩm thực châu Á tại Heidenheim',
@@ -288,10 +302,21 @@ export const copy: Record<Language, Copy> = {
       { title: 'Món mang về', text: 'Đặt online rồi đến quán lấy.' },
     ],
     lunchTitle: 'Thực đơn trưa', lunchNote: 'Phục vụ đến 15:00. Mỗi suất được chọn một món khai vị.', enlarge: 'phóng to',
-    cravingsTitle: 'Hôm nay ăn gì?',
+    cravingsTitle: 'Hôm nay ăn gì?', from: 'từ',
+    cravings: [
+      'Cơm cuộn bên ngoài, phủ mè. Mỗi cuộn tám miếng.',
+      'Rang trên chảo lửa, với gà, bò, tôm hoặc vịt.',
+      'Ăn với sốt đậu phộng, sốt xoài hoặc sốt chua ngọt.',
+      'Xào rau củ với gà, bò, tôm hoặc vịt.',
+      'Cá hồi được đầu bếp thái tay.',
+    ],
     menuPage: {
       title: 'Thực đơn', alt: 'Ba đĩa vịt, bò, cơm và salad trên nền tối',
       intro: 'Món Việt và món Thái từ chảo và nồi, từ súp đến vịt giòn, kèm toàn bộ thực đơn sushi. Buổi trưa có thực đơn thay đổi kèm món khai vị.',
+    },
+    blogPage: {
+      title: 'Ăn món Á ở Heidenheim', german: 'Các bài viết bằng tiếng Đức.', read: 'Đọc tiếp', more: 'Bài khác', visit: 'Ghé quán',
+      intro: 'Loại sushi nào hợp với ai, bữa trưa phục vụ đến mấy giờ, trong bát phở có gì? Chúng tôi viết về bếp và quán ở Olgastraße.',
     },
     sushiPage: {
       title: 'Sushi tại Heidenheim', alt: 'Các khay sushi inside-out và maki trên bàn gỗ tối màu',
@@ -325,7 +350,7 @@ export const copy: Record<Language, Copy> = {
   en: {
     skip: 'Skip to content', home: 'Back to home', navigation: 'Main navigation', openMenu: 'Open menu', closeMenu: 'Close menu', previous: 'Previous', next: 'Next',
     order: 'Order online', reserve: 'Book a table', legal: 'Imprint', privacy: 'Privacy', cookies: 'Cookie settings', directions: 'Get directions', contact: 'Contact', fax: 'Fax',
-    nav: { home: 'Home', menu: 'Menu', sushi: 'Sushi' },
+    nav: { home: 'Home', menu: 'Menu', sushi: 'Sushi', blog: 'Blog' },
     closedNotice: 'Holidays: we are closed on 24 and 25 December 2026, on 31 December 2026 and on 1 January 2027. Online orders are not possible on these days either.',
     heroAlt: 'Dining room with woven lanterns, bamboo and rock walls',
     welcome: 'Welcome to Thien Long Paradies', slogan: 'A true paradise for food lovers',
@@ -379,10 +404,21 @@ export const copy: Record<Language, Copy> = {
       { title: 'Takeaway', text: 'Order online and pick up at the restaurant.' },
     ],
     lunchTitle: 'Lunch', lunchNote: 'Until 3:00 pm. Every set comes with a starter of your choice.', enlarge: 'enlarge',
-    cravingsTitle: 'What are you in the mood for?',
+    cravingsTitle: 'What are you in the mood for?', from: 'from',
+    cravings: [
+      'Rice on the outside, topped with sesame. Eight pieces per roll.',
+      'From the wok, with chicken, beef, prawns or duck.',
+      'With peanut, mango or sweet and sour sauce.',
+      'With vegetables and chicken, beef, prawns or duck.',
+      'We slice the salmon by hand.',
+    ],
     menuPage: {
       title: 'Menu', alt: 'Three bowls with duck, beef, rice and salad on a dark surface',
       intro: 'Vietnamese and Thai dishes from wok and pot, from soup to crispy duck, plus the full sushi menu. At lunchtime there are changing set menus with a starter.',
+    },
+    blogPage: {
+      title: 'Asian food in Heidenheim', german: 'The articles are in German.', read: 'Read more', more: 'More articles', visit: 'Visit us',
+      intro: 'Which sushi suits whom, when is lunch served, and what is in a pho? Here we write about our kitchen and the restaurant in Olgastraße.',
     },
     sushiPage: {
       title: 'Sushi in Heidenheim', alt: 'Sushi platters with inside-out rolls and maki on a dark wooden table',
