@@ -26,7 +26,7 @@ import './store.css';
 import './checkout.css';
 import {RestaurantHome} from './RestaurantHome';
 const AdminPortal=lazy(()=>import('./AdminPortal').then(module=>({default:module.AdminPortal})));
-type Item={id:string;name:string;category:string;price:number;image:string;description:string;optionGroups:OptionGroup[]};
+type Item={id:string;name:string;category:string;price:number;image:string;description:string;optionGroups:OptionGroup[];i18n:{name?:Record<string,string>;description?:Record<string,string>}|null};
 type CartLine={id:string;options:string[];qty:number};
 const lineKey=(id:string,options:string[])=>options.length?id+'|'+[...options].sort().join(','):id;
 const defaultCategories=['Ưu đãi','Khai vị','Món chính','Mì & cơm','Đồ uống','Tráng miệng'];
@@ -61,10 +61,13 @@ function Storefront(){
    if (!image || image.split(/[?#]/)[0].endsWith('/logo_thien_long-removebg-preview-1.png')) return {...item, image: ''};
    return image === legacyBunChaPhoto ? {...item, image: '/restaurant/bun-cha.jpg'} : item;
  }));Object.keys(offers).forEach(k=>delete offers[k]);data.forEach((x:Item&{sale:number|null})=>{if(x.sale!==null)offers[x.id]=x.sale});setReady(true)}).catch(()=>{setReady(false);setMenuError('menuError')})},[]);
- const submit=async()=>{if(sending||receipt)return;setSending(true);setMessage('');try{const response=await fetch('/api/index?action=orders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...customer,key:requestKey.current,items:cartLines.map(l=>({id:l.id,quantity:l.qty,options:l.options}))})});const data=await response.json();if(!response.ok)throw Error(data.error);setReceipt({...parseOrderReceipt(data),items:cartLines.map(l=>({id:l.id,name:menuText(itemsById.get(l.id)?.name??'')+(optionNames(l).length?' ('+optionNames(l).map(menuText).join(', ')+')':''),quantity:l.qty})),customer:{...customer}});setCart({});requestKey.current=crypto.randomUUID()}catch{setMessage('sendError')}finally{setSending(false)}};
+ const submit=async()=>{if(sending||receipt)return;setSending(true);setMessage('');try{const response=await fetch('/api/index?action=orders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...customer,key:requestKey.current,items:cartLines.map(l=>({id:l.id,quantity:l.qty,options:l.options}))})});const data=await response.json();if(!response.ok)throw Error(data.error);setReceipt({...parseOrderReceipt(data),items:cartLines.map(l=>{const it=itemsById.get(l.id);return {id:l.id,name:(it?dishName(it):'')+(optionNames(l).length?' ('+optionNames(l).map(menuText).join(', ')+')':''),quantity:l.qty};}),customer:{...customer}});setCart({});requestKey.current=crypto.randomUUID()}catch{setMessage('sendError')}finally{setSending(false)}};
 
  const {t,i18n}=useTranslation();
  const menuText=(value:string)=>translateMenuText(value,i18n.resolvedLanguage||'vi');
+ const uiLang=i18n.resolvedLanguage||'vi';
+ const dishName=(it:Item)=>it.i18n?.name?.[uiLang]||menuText(it.name);
+ const dishDesc=(it:Item)=>it.i18n?.description?.[uiLang]||menuText(it.description);
  const reduced=useReducedMotion();
  const [cat,setCat]=useState('VORSPEISEN'),[query,setQuery]=useState(''),[cart,setCart]=useState<Record<string,CartLine>>(() => {
    try {
@@ -121,7 +124,7 @@ function Storefront(){
            <div className="tl-co-grid">
              <section className="tl-co-main">
                <div className="tl-co-card"><div className="tl-co-card-head"><h2><ClipboardCheck size={17}/>{t('orderLines',{count})}</h2></div>
-                 <div className="tl-co-dishes">{cartLines.map(l=>{const it=itemsById.get(l.id)!;return <div key={l.key} className="tl-co-dish">{it.image && <img src={it.image} alt=""/>}<div className="tl-co-dish-body"><h3>{menuText(it.name)}</h3>{optionNames(l).length>0&&<p className="tl-co-dish-opts">{optionNames(l).map(menuText).join(', ')}</p>}<QuantityControl name={menuText(it.name)} quantity={l.qty} onChange={delta=>qtyLine(l.key,delta)}/></div><div className="tl-co-dish-amt"><strong>{money(lineUnit(l)*l.qty)}</strong><Button variant="ghost" size="icon-sm" aria-label={t('remove')+' '+it.name} onClick={()=>qtyLine(l.key,-l.qty)}><Trash2 size={15}/></Button></div></div>;})}</div></div>
+                 <div className="tl-co-dishes">{cartLines.map(l=>{const it=itemsById.get(l.id)!;return <div key={l.key} className="tl-co-dish">{it.image && <img src={it.image} alt=""/>}<div className="tl-co-dish-body"><h3>{dishName(it)}</h3>{optionNames(l).length>0&&<p className="tl-co-dish-opts">{optionNames(l).map(menuText).join(', ')}</p>}<QuantityControl name={dishName(it)} quantity={l.qty} onChange={delta=>qtyLine(l.key,delta)}/></div><div className="tl-co-dish-amt"><strong>{money(lineUnit(l)*l.qty)}</strong><Button variant="ghost" size="icon-sm" aria-label={t('remove')+' '+it.name} onClick={()=>qtyLine(l.key,-l.qty)}><Trash2 size={15}/></Button></div></div>;})}</div></div>
                <div className="tl-co-card"><div className="tl-co-card-head"><h2><UserRound size={17}/>{t('recipient')}</h2></div><div className="tl-co-fields">{fields.map(({key,label,autoComplete})=><Label key={key}>{label}{key!=='note' && ' *'}{key==='note' ? <Textarea value={customer.note} onChange={e=>setCustomer({...customer,note:e.target.value})}/> : <Input type={key==='phone'?'tel':'text'} autoComplete={autoComplete} required value={customer[key]} onChange={e=>setCustomer({...customer,[key]:e.target.value})}/>}</Label>)}</div></div>
              </section>
              <aside className="tl-co-summary"><div className="tl-co-sum-card"><div className="tl-co-sum-head"><h2>{t('paymentTotal')}</h2><span>{t('orderLines',{count})}</span></div>
@@ -154,8 +157,8 @@ function Storefront(){
          <div className="tl-section-head"><h2>{categoryLabel(section.name)}</h2><span>{section.foods.length} {t('items')}</span></div>
          <div className="tl-items">{section.foods.map(item=><motion.article layout initial={false} animate={{opacity:1}} whileTap={reduced?undefined:{scale:.99}} transition={{duration:reduced?0:.18}} className={item.image?'tl-item':'tl-item tl-item-text'} key={item.id}>
            {item.image&&<div className="tl-thumb"><img src={item.image} alt="" loading="lazy"/>{section.index===0&&<span className="tl-off">−{Math.round((1-price(item)/item.price)*100)}%</span>}{itemQty(item.id)>0&&<span className="tl-thumb-qty">{itemQty(item.id)}</span>}</div>}
-           <div className="tl-item-body"><h3>{menuText(item.name)}</h3>{item.description&&<p>{menuText(item.description)}</p>}
-             <div className="tl-item-foot"><span className="tl-price">{money(price(item))}{offers[item.id]&&<del>{money(item.price)}</del>}</span>{item.optionGroups.length>0?<Button size="sm" className="tl-item-choose" onClick={()=>addItem(item)}><Plus size={15}/>{({vi:'Chọn',de:'Wählen',en:'Choose'} as Record<string,string>)[i18n.resolvedLanguage??'vi']}</Button>:<QuantityControl quantity={simpleQty(item.id)} name={menuText(item.name)} onChange={delta=>simpleAdjust(item.id,delta)}/>}</div>
+           <div className="tl-item-body"><h3>{dishName(item)}</h3>{item.description&&<p>{dishDesc(item)}</p>}
+             <div className="tl-item-foot"><span className="tl-price">{money(price(item))}{offers[item.id]&&<del>{money(item.price)}</del>}</span>{item.optionGroups.length>0?<Button size="sm" className="tl-item-choose" onClick={()=>addItem(item)}><Plus size={15}/>{({vi:'Chọn',de:'Wählen',en:'Choose'} as Record<string,string>)[i18n.resolvedLanguage??'vi']}</Button>:<QuantityControl quantity={simpleQty(item.id)} name={dishName(item)} onChange={delta=>simpleAdjust(item.id,delta)}/>}</div>
            </div>
          </motion.article>)}</div>
        </section>)}
@@ -163,7 +166,7 @@ function Storefront(){
      <aside className="tl-cart">
        <div className="tl-cart-head"><ShoppingBag size={18}/><h2>{t('cart')}</h2>{count>0&&<Badge className="tl-cart-count">{count}</Badge>}</div>
        {!count&&<p className="tl-cart-empty">{t('emptyCart')}</p>}
-       {count>0&&<><div className="tl-cart-lines">{cartLines.map(l=>{const it=itemsById.get(l.id)!;return <div className="tl-cart-line" key={l.key}><div className="tl-cart-line-top"><b>{menuText(it.name)}</b><span>{money(lineUnit(l)*l.qty)}</span></div>{optionNames(l).length>0&&<p className="tl-cart-line-opts">{optionNames(l).map(menuText).join(', ')}</p>}<div className="tl-cart-line-foot"><QuantityControl quantity={l.qty} name={menuText(it.name)} onChange={delta=>qtyLine(l.key,delta)}/><Button variant="ghost" size="icon-sm" className="tl-cart-remove" aria-label={t('remove')+' '+menuText(it.name)} onClick={()=>qtyLine(l.key,-l.qty)}><X size={15}/></Button></div></div>;})}</div>
+       {count>0&&<><div className="tl-cart-lines">{cartLines.map(l=>{const it=itemsById.get(l.id)!;return <div className="tl-cart-line" key={l.key}><div className="tl-cart-line-top"><b>{dishName(it)}</b><span>{money(lineUnit(l)*l.qty)}</span></div>{optionNames(l).length>0&&<p className="tl-cart-line-opts">{optionNames(l).map(menuText).join(', ')}</p>}<div className="tl-cart-line-foot"><QuantityControl quantity={l.qty} name={dishName(it)} onChange={delta=>qtyLine(l.key,delta)}/><Button variant="ghost" size="icon-sm" className="tl-cart-remove" aria-label={t('remove')+' '+dishName(it)} onClick={()=>qtyLine(l.key,-l.qty)}><X size={15}/></Button></div></div>;})}</div>
          {promoDiscount>0&&<div className="tl-cart-promo"><span>{promoPick?.promo.name}</span><b>−{money(promoDiscount)}</b></div>}
          <div className="tl-cart-total"><span>{t('total')}</span><strong>{money(payable)}</strong></div>
          <Button className="tl-cart-cta" disabled={!count||!restaurant.acceptingNow} onClick={()=>location.assign('/checkout')}>{t('checkout')}<ArrowRight size={16}/></Button></>}
@@ -172,7 +175,7 @@ function Storefront(){
    <MobileCartBar count={count} total={payable} accepting={restaurant.acceptingNow} onCheckout={()=>location.assign('/checkout')}/>
    {pickerItem&&<div className="tl-picker-overlay" role="dialog" aria-modal="true" onClick={e=>{if(e.target===e.currentTarget)setPickerItem(null)}}>
      <div className="tl-picker">
-       <div className="tl-picker-head"><h2>{menuText(pickerItem.name)}</h2><Button variant="ghost" size="icon-sm" aria-label={t('remove')} onClick={()=>setPickerItem(null)}><X size={18}/></Button></div>
+       <div className="tl-picker-head"><h2>{dishName(pickerItem)}</h2><Button variant="ghost" size="icon-sm" aria-label={t('remove')} onClick={()=>setPickerItem(null)}><X size={18}/></Button></div>
        <div className="tl-picker-body">{pickerItem.optionGroups.map(g=><div className="tl-picker-group" key={g.id}><div className="tl-picker-group-head"><b>{menuText(g.name)}</b><span>{g.minSelect>=1?(g.maxSelect===1?'Bắt buộc':`Chọn ${g.minSelect}${g.maxSelect===0?'+':'–'+g.maxSelect}`):'Tùy chọn'}</span></div>{g.options.map(o=>{const sel=pickerSel.includes(o.id);return <label key={o.id} className={'tl-picker-opt'+(sel?' on':'')}><input type={g.maxSelect===1?'radio':'checkbox'} name={g.id} checked={sel} onChange={()=>toggleOpt(g,o.id)}/><span>{menuText(o.name)}</span>{o.price_cents>0&&<em>+{money(o.price_cents/100)}</em>}</label>;})}</div>)}</div>
        <div className="tl-picker-foot"><Button className="tl-picker-add" disabled={!optionsComplete(pickerItem.optionGroups,pickerSel)} onClick={()=>{addLine(pickerItem.id,pickerSel);setPickerItem(null);}}>{({vi:'Thêm vào giỏ',de:'In den Warenkorb',en:'Add to cart'} as Record<string,string>)[i18n.resolvedLanguage??'vi']}</Button></div>
      </div>
