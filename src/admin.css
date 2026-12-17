@@ -303,3 +303,12 @@
 .ad-accept-win{display:flex;align-items:center;gap:6px}
 .ad-accept-win input{width:118px}
 .ad-accept-add{height:34px;white-space:nowrap}
+
+/* F05/F06 option groups (admin) */
+.ad-opt-attach{display:flex;flex-wrap:wrap;gap:8px}
+.ad-opt-chip{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border:1px solid var(--border);border-radius:999px;font-size:12px;cursor:pointer}
+.ad-opt-chip.on{border-color:var(--primary);color:var(--primary);background:var(--accent)}
+.ad-opt-chip input{accent-color:var(--primary)}
+.ad-opt-row{display:flex;align-items:center;gap:8px}
+.ad-opt-row input{flex:1;min-width:0}
+.ad-opt-price{flex:0 0 118px!important}

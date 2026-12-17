@@ -167,3 +167,6 @@
   .tl-co-summary{position:sticky;top:20px}
   .tl-co-dish{grid-template-columns:56px minmax(0,1fr) auto}
 }
+
+/* F05/F06 option names in checkout lines */
+.tl-co-dish-opts{margin:2px 0 6px;font-size:13px;color:#8a7f72}
