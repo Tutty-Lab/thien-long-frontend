@@ -1,0 +1,318 @@
+{
+  "source": "Online-Speisekarte des Restaurants (foodbooking.com), Stand 01.12.2026",
+  "categories": [
+    {"page": "menu", "id": "vorspeisen", "title": {"de": "Vorspeisen", "vi": "Khai vị", "en": "Starters"}, "note": "", "codes": "", "items": [
+      {"no": "S1", "name": "Miso Suppe", "text": "Tofu, Seetang, Lauchzwiebeln & Miso-Paste", "price": "4,90", "codes": "6"},
+      {"no": "S2", "name": "Miso Sake Suppe", "text": "Lachs, Seetang, Lauchzwiebeln & Miso-Paste", "price": "5,90", "codes": "6"},
+      {"no": "S3", "name": "Goma Wakame Algensalat", "text": "", "price": "6,90", "codes": ""},
+      {"no": "S5", "name": "Edamame", "text": "Grüne Sojabohnen, blanchiert", "price": "6,90", "codes": ""},
+      {"no": "S6", "name": "Panierte Garnelen (5 Stück)", "text": "mit süß-scharfer Chili-Soße", "price": "7,90", "codes": "1"},
+      {"no": "01", "name": "Peking Suppe", "text": "", "price": "4,90", "codes": "3"},
+      {"no": "02", "name": "Wantan Suppe", "text": "", "price": "5,90", "codes": ""},
+      {"no": "03", "name": "Gemüsesuppe", "text": "", "price": "4,90", "codes": ""},
+      {"no": "04", "name": "Hühnerfleisch-Suppe", "text": "", "price": "5,50", "codes": ""},
+      {"no": "05", "name": "Krabbenchips", "text": "", "price": "4,50", "codes": ""},
+      {"no": "06", "name": "Mini Frühlingsrollen (8 Stück)", "text": "vegetarisch", "price": "5,90", "codes": ""},
+      {"no": "07", "name": "Frühlingsrollen (2 Stück)", "text": "mit Putenfleisch", "price": "6,90", "codes": ""},
+      {"no": "08", "name": "Sate Hühnchen-Spieß", "text": "mit Erdnusssoße", "price": "6,90", "codes": ""},
+      {"no": "09", "name": "Gebackener Wantan (6 Stück)", "text": "", "price": "6,90", "codes": "5"},
+      {"no": "10", "name": "Gemischter Salat", "text": "mit Joghurt-Dressing", "price": "5,50", "codes": "7"},
+      {"no": "11", "name": "Hühnerfleisch-Salat", "text": "mit Joghurt-Dressing", "price": "6,50", "codes": ""},
+      {"no": "12", "name": "Gebackener Hühnerfleisch Salat", "text": "", "price": "6,90", "codes": "7"},
+      {"no": "13", "name": "Garnelensalat", "text": "mit Joghurt-Dressing", "price": "6,90", "codes": "7"},
+      {"no": "14", "name": "Vietnamesischer Salat", "text": "verschiedene Salate mit vielen frischen vietnamesischen & deutschen Kräutern, Limetten-Dressing", "price": "7,90", "codes": ""},
+      {"no": "15A", "name": "Vorspeisen für 2 Personen", "text": "2 x 4 Mini-Frühlingsrollen (vegetarisch), 2 x Krabbenchips, 2 x 4 gebackener Wantan", "price": "11,80", "codes": ""},
+      {"no": "15B", "name": "Vorspeisen für 2 Personen", "text": "2 x 2 Frühlingsrollen (mit Putenfleisch), 2 x 4 gebackene Wantan, 2 x 4 panierte Garnelen", "price": "15,80", "codes": ""},
+      {"no": "16", "name": "Sommerrollen", "text": "frische Sommerrollen aus zartem Reispapier gefüllt mit Reisbandnudeln, Saisonsalat, Erdnüsse, frische Kräuter und Limettendressing", "price": "5,90", "codes": ""}
+    ]},
+    {"page": "menu", "id": "suppen", "title": {"de": "Thailändische Suppen", "vi": "Súp Thái", "en": "Thai soups"}, "note": "", "codes": "", "items": [
+      {"no": "T1", "name": "Tom Yam Gai, scharf", "text": "Thailändische Hühnerfleisch-Suppe", "price": "5,90", "codes": ""},
+      {"no": "T2", "name": "Tom Yam Gung, scharf", "text": "Thailändische Garnelen-Suppe", "price": "6,90", "codes": "7"},
+      {"no": "T3", "name": "Tom Kha Gai, scharf", "text": "Hühnerfleisch-Suppe mit Kokosmilch, Zucchini & Champignons", "price": "5,90", "codes": "7"},
+      {"no": "T4", "name": "Tom Kha Gung, scharf", "text": "Garnelen-Suppe mit Kokosmilch, Zucchini & Champignons", "price": "6,90", "codes": "7"},
+      {"no": "T5", "name": "Tom Kha Tofu, scharf", "text": "Tofu-Suppe mit Kokosmilch, Zucchini & Champignons", "price": "5,90", "codes": "7"},
+      {"no": "T6", "name": "Ca Hoi Suppe, scharf", "text": "mit Lachs, Champignons & Thai-Gewürzen", "price": "5,90", "codes": ""}
+    ]},
+    {"page": "menu", "id": "vietnam", "title": {"de": "Vietnamesische Gerichte", "vi": "Món Việt", "en": "Vietnamese dishes"}, "note": "", "codes": "", "items": [
+      {"no": "V1", "name": "Pho Ga", "text": "Traditionelle Reisbandnudelsuppe mit Hühnerbrustfilet, frischem Koriander & Lauchzwiebeln", "price": "12,90", "codes": ""},
+      {"no": "V2", "name": "Pho Bo", "text": "Traditionelle Reisbandnudelsuppe mit Rindfleisch, frischem Koriander & Lauchzwiebeln", "price": "13,90", "codes": ""},
+      {"no": "V3", "name": "Pho Tofu", "text": "Traditionelle Reisbandnudelsuppe mit Tofu, frischem Koriander & Lauchzwiebeln", "price": "11,90", "codes": ""},
+      {"no": "V5", "name": "Pho Dac Biet", "text": "Traditionelle Reisbandnudelsuppe mit Hühnerbrustfilet, Rindfleisch, frischem Koriander & Lauchzwiebeln", "price": "13,90", "codes": ""},
+      {"no": "V6", "name": "Udon-Nudelsuppe", "text": "mit Gemüse, Rindfleisch, Hühnerfleisch, Garnelen & Koriander & Lauch", "price": "14,90", "codes": ""},
+      {"no": "V7", "name": "Gebratene Reisbandnudeln", "text": "mit verschiedenem Gemüse", "price": "11,90", "codes": ""},
+      {"no": "V8", "name": "Gebratene Glasnudeln", "text": "mit verschiedenem Gemüse", "price": "11,90", "codes": ""},
+      {"no": "V9", "name": "Gebratene japanische Udon-Nudeln", "text": "", "price": "11,90", "codes": ""}
+    ]},
+    {"page": "menu", "id": "nudeln", "title": {"de": "Gebratene Nudeln", "vi": "Mì xào", "en": "Fried noodles"}, "note": "mit verschiedenem Gemüse", "codes": "", "items": [
+      {"no": "21", "name": "Gebratenes Hühnerfleisch", "text": "", "price": "9,90", "codes": "A, 3, 6"},
+      {"no": "23", "name": "Gebratenes Rindfleisch", "text": "", "price": "11,90", "codes": "A, 3, 6"},
+      {"no": "24", "name": "Gebratene Garnelen", "text": "", "price": "12,90", "codes": "A, 3, 6"},
+      {"no": "25", "name": "Bami-Goreng, scharf", "text": "mit Hühnerfleisch, Rindfleisch, Garnelen", "price": "12,90", "codes": "A, 3, 6"},
+      {"no": "26", "name": "Paniertes Hühnerfleisch", "text": "mit Gemüse & pikanter Soße", "price": "12,90", "codes": "A, 1, 3, 6"},
+      {"no": "27", "name": "Knusprige Ente", "text": "mit Gemüse & pikanter Soße", "price": "13,90", "codes": ""}
+    ]},
+    {"page": "menu", "id": "reis", "title": {"de": "Gebratener Reis", "vi": "Cơm chiên", "en": "Fried rice"}, "note": "", "codes": "", "items": [
+      {"no": "31", "name": "Gebratenes Hühnerfleisch", "text": "", "price": "9,90", "codes": "A, 3, 6"},
+      {"no": "33", "name": "Gebratenes Rindfleisch", "text": "", "price": "11,90", "codes": "A, 3, 6"},
+      {"no": "34", "name": "Gebratene Garnelen", "text": "", "price": "12,90", "codes": "A, 3, 6"},
+      {"no": "35", "name": "Nasi-Goreng, scharf", "text": "mit Hühnerfleisch, Rindfleisch, Garnelen", "price": "12,90", "codes": "A, 3, 6"},
+      {"no": "36", "name": "Paniertes Hühnerfleisch", "text": "mit Gemüse & pikanter Soße", "price": "12,90", "codes": "A, 1, 3, 6"},
+      {"no": "37", "name": "Knusprige Ente", "text": "mit pikanter Soße", "price": "13,90", "codes": ""}
+    ]},
+    {"page": "menu", "id": "huhn", "title": {"de": "Hühnerfleisch", "vi": "Món gà", "en": "Chicken"}, "note": "serviert mit Reis", "codes": "", "items": [
+      {"no": "41", "name": "Hühnerfleisch Chop-Suey", "text": "mit verschiedenem Gemüse", "price": "11,90", "codes": "6"},
+      {"no": "43", "name": "Gebratenes Hühnerfleisch", "text": "mit Ananas, Karotten, Paprika, Erbsen in Süß-Sauer-Soße", "price": "11,90", "codes": ""},
+      {"no": "45", "name": "Gebratenes Hühnerfleisch", "text": "mit Bambus, Morcheln, verschiedenes Gemüse, Glasnudeln", "price": "11,90", "codes": ""},
+      {"no": "46", "name": "Paniertes Hühnerfleisch", "text": "mit Ananas, Karotten, Paprika, Erbsen in Süß-Sauer-Soße", "price": "12,90", "codes": "1"},
+      {"no": "47", "name": "Paniertes Hühnerfleisch, scharf", "text": "mit verschiedenem Gemüse in pikanter Soße", "price": "12,90", "codes": "1"},
+      {"no": "48", "name": "Doppelt gebackenes Hühnerfleisch, scharf", "text": "mit verschiedenem Gemüse in Kung-Po-Soße", "price": "12,90", "codes": "1"},
+      {"no": "49", "name": "Sate Hühnerspieß", "text": "mit verschiedenem Gemüse in Erdnusssoße", "price": "12,90", "codes": "7, 8"},
+      {"no": "49A", "name": "Paniertes Hühnerfleisch", "text": "mit verschiedenem Gemüse in Erdnusssoße", "price": "12,90", "codes": "1, 7, 8"},
+      {"no": "49B", "name": "Gebratenes Hühnerfleisch", "text": "mit verschiedenem Gemüse in Erdnusssoße", "price": "12,50", "codes": "1, 7, 8"},
+      {"no": "T13", "name": "Gebratenes Hühnerfleisch, extra scharf", "text": "mit Zitronengras, Peperoni, verschiedenem Gemüse", "price": "11,90", "codes": ""},
+      {"no": "T13A", "name": "Gebackenes Hühnerfleisch", "text": "mit Zitronengras, Peperoni, verschiedenem Gemüse", "price": "12,90", "codes": "1"}
+    ]},
+    {"page": "menu", "id": "rind", "title": {"de": "Rindfleisch", "vi": "Món bò", "en": "Beef"}, "note": "serviert mit Reis & verschiedenem Gemüse", "codes": "", "items": [
+      {"no": "60", "name": "Erdnusssoße", "text": "", "price": "12,90", "codes": "7, 8"},
+      {"no": "61", "name": "Chop-Suey", "text": "", "price": "11,90", "codes": "6"},
+      {"no": "64", "name": "Bambus & Morcheln", "text": "", "price": "11,90", "codes": ""},
+      {"no": "65", "name": "Bo Xao Mang", "text": "mit Bambus, Morcheln & Glasnudeln", "price": "11,90", "codes": ""},
+      {"no": "66", "name": "Bo Xao Sa, extra scharf", "text": "mit Zitronengras, Peperoni", "price": "11,90", "codes": ""},
+      {"no": "68", "name": "Kung-Po-Soße, mittelscharf", "text": "mit doppelt gebackenem Rindfleisch", "price": "12,90", "codes": ""},
+      {"no": "69", "name": "Bo Xao Hanh, mittelscharf", "text": "mit Zwiebeln, Karotten, Paprika", "price": "11,90", "codes": ""}
+    ]},
+    {"page": "menu", "id": "meeresfruechte", "title": {"de": "Meeresfrüchte", "vi": "Hải sản", "en": "Seafood"}, "note": "serviert mit Reis & verschiedenem Gemüse", "codes": "", "items": [
+      {"no": "71", "name": "Gebratene Garnelen", "text": "in Chop-Suey-Soße", "price": "13,90", "codes": "6"},
+      {"no": "72", "name": "Gebackene Garnelen, mittelscharf", "text": "in Kung-Po-Soße", "price": "13,90", "codes": "1"},
+      {"no": "73", "name": "Gebackene Garnelen", "text": "mit Ananas, Karotten, Paprika, Erbsen in Süß-Sauer-Soße", "price": "13,90", "codes": "1"},
+      {"no": "74", "name": "Gebratene Garnelen, extra scharf", "text": "mit Zitronengras & Peperoni", "price": "13,90", "codes": ""},
+      {"no": "77", "name": "Gebackene Garnelen, extra scharf", "text": "in Erdnuss-Soße", "price": "14,90", "codes": "B, 1, 7"},
+      {"no": "78", "name": "Gegrilltes Lachsfilet", "text": "mit verschiedenem Gemüse, Knoblauch, Pfeffer", "price": "16,90", "codes": "6"}
+    ]},
+    {"page": "menu", "id": "ente", "title": {"de": "Knusprige Ente", "vi": "Vịt giòn", "en": "Crispy duck"}, "note": "serviert mit Reis & verschiedenem Gemüse", "codes": "", "items": [
+      {"no": "81", "name": "Chop-Suey-Soße", "text": "", "price": "13,90", "codes": "6"},
+      {"no": "83", "name": "Erdnusssoße", "text": "", "price": "14,90", "codes": "7, 8"},
+      {"no": "84", "name": "Bambus, Morcheln", "text": "", "price": "13,90", "codes": ""},
+      {"no": "86", "name": "Süß-Sauer-Soße", "text": "Ananas, Karotten, Paprika & Erbsen", "price": "13,90", "codes": ""},
+      {"no": "87", "name": "Kung-Po-Soße, extra scharf", "text": "mit acht Kostbarkeiten (Rindfleisch, Hühnerfleisch)", "price": "16,90", "codes": ""},
+      {"no": "88", "name": "Zitronengras, Peperoni, extra scharf", "text": "", "price": "13,90", "codes": ""}
+    ]},
+    {"page": "menu", "id": "vegetarisch", "title": {"de": "Vegetarisch", "vi": "Món chay", "en": "Vegetarian"}, "note": "", "codes": "", "items": [
+      {"no": "91", "name": "Gebratene Eiernudeln", "text": "mit verschiedenem Gemüse", "price": "8,90", "codes": "A, 3"},
+      {"no": "91A", "name": "Gebratene Eiernudeln", "text": "mit Tofu & verschiedenem Gemüse", "price": "10,90", "codes": "A, 3"},
+      {"no": "92", "name": "Gebratener Eierreis", "text": "mit verschiedenem Gemüse", "price": "8,90", "codes": "A, 3"},
+      {"no": "92A", "name": "Gebratener Eierreis", "text": "mit Tofu & verschiedenem Gemüse", "price": "10,90", "codes": "A, 3"},
+      {"no": "93", "name": "Verschiedenes Gemüse", "text": "Chop-Suey & Reis", "price": "9,90", "codes": "A, 3"},
+      {"no": "93A", "name": "Verschiedenes Gemüse, extra scharf", "text": "gebraten mit Zitronengras, Peperoni & Reis", "price": "9,90", "codes": ""},
+      {"no": "94", "name": "Tofu Chop-Suey", "text": "mit verschiedenem Gemüse & Reis", "price": "10,90", "codes": ""},
+      {"no": "94A", "name": "Gebratener Tofu, extra scharf", "text": "mit Zitronengras, Peperoni, verschiedenem Gemüse & Reis", "price": "10,90", "codes": ""},
+      {"no": "95", "name": "Gebratenes verschiedenes Gemüse", "text": "in Erdnusssoße & Reis", "price": "10,90", "codes": "7, 8"},
+      {"no": "96", "name": "Gebratener Tofu", "text": "mit Ananas, Karotten, Paprika, Erbsen in Süß-Sauer-Soße & Reis", "price": "10,90", "codes": ""},
+      {"no": "97", "name": "Gebratener Tofu", "text": "mit verschiedenem Gemüse in Erdnusssoße & Reis", "price": "11,90", "codes": "7, 8"},
+      {"no": "98", "name": "Gebratenes verschiedenes Gemüse, extra scharf", "text": "in Curry-Soße & Reis", "price": "10,90", "codes": "7"}
+    ]},
+    {"page": "menu", "id": "thai-curry", "title": {"de": "Thailändische Gerichte", "vi": "Món Thái", "en": "Thai dishes"}, "note": "serviert mit Reis und verschiedenem Gemüse in Thai-Curry-Soße mit Kokosmilch, extra scharf", "codes": "7", "items": [
+      {"no": "T11", "name": "Gebratenes Hühnerfleisch", "text": "", "price": "11,90", "codes": ""},
+      {"no": "T12", "name": "Paniertes Hühnerfleisch", "text": "", "price": "12,90", "codes": "1"},
+      {"no": "T14", "name": "Rindfleisch", "text": "", "price": "12,90", "codes": ""},
+      {"no": "T15", "name": "Knusprige Ente", "text": "", "price": "14,90", "codes": ""},
+      {"no": "T16", "name": "Tofu", "text": "", "price": "11,90", "codes": ""},
+      {"no": "T17", "name": "Gebackene Garnelen", "text": "", "price": "15,90", "codes": "1"},
+      {"no": "T18", "name": "Gebratene Garnelen", "text": "", "price": "15,90", "codes": ""},
+      {"no": "T20", "name": "Gegrilltes Lachsfilet", "text": "", "price": "16,90", "codes": ""}
+    ]},
+    {"page": "menu", "id": "mango", "title": {"de": "In Mangosoße", "vi": "Món sốt xoài", "en": "In mango sauce"}, "note": "mit verschiedenem Gemüse in Mangosoße und Reis", "codes": "7", "items": [
+      {"no": "T21", "name": "Mit gebratenem Hühnerfleisch", "text": "", "price": "11,90", "codes": ""},
+      {"no": "T22", "name": "Mit paniertem Hühnerfleisch", "text": "", "price": "12,90", "codes": ""},
+      {"no": "T24", "name": "Mit Rindfleisch", "text": "", "price": "12,90", "codes": ""},
+      {"no": "T25", "name": "Mit knuspriger Ente", "text": "", "price": "14,90", "codes": ""},
+      {"no": "T26", "name": "Mit Tofu", "text": "", "price": "11,90", "codes": ""},
+      {"no": "T27", "name": "Mit panierten Garnelen", "text": "", "price": "15,90", "codes": "1"},
+      {"no": "T28", "name": "Mit gebratenen Garnelen", "text": "", "price": "15,90", "codes": ""}
+    ]},
+    {"page": "menu", "id": "platten", "title": {"de": "Menüs ab 2 Personen", "vi": "Set từ 2 người", "en": "Set menus for two"}, "note": "inkl. Reis", "codes": "", "items": [
+      {"no": "M1", "name": "Romantische Platte (für 2 Personen)", "text": "1. Ca Hoi Suppe (T6), Peking Suppe (01) / Mini-Frühlingsrolle (06). 2. Gebratene Meeresfrüchte (Garnelen, Tintenfisch, Krebsfleisch) mit Gemüse in Kung-Po-Soße, leicht scharf. 3. Gebackene Banane mit Honig und Vanille-Eis oder Bananenpudding mit Kokosmilch und Sesam", "price": "39,80", "codes": ""},
+      {"no": "M2", "name": "Glücksplatte (für 2 Personen)", "text": "1. Gemischter Salat mit Joghurt-Dressing (10), Frühlingsrolle (07) oder Peking Suppe (01). 2. Knusprige Ente mit verschiedenem Fleisch und asiatischem Gemüse, gebraten in Barbecue-Soße. 3. Verschiedenes gebackenes Obst mit Honig oder Bananenpudding mit Kokosmilch und Sesam", "price": "39,80", "codes": ""},
+      {"no": "M3", "name": "Thien-Long-Platte (für 2 Personen)", "text": "1. Gemischter Salat mit Joghurt-Dressing (10), Tom Yam Gai Suppe (T1) oder Tom Kha Gai Suppe (T3). 2. Gebratenes Rindfleisch mit verschiedenem Gemüse in Thai-Curry-Soße mit Kokosmilch, dazu paniertes Hühnerfleisch und knusprige Ente. 3. Verschiedenes gebackenes Obst mit Honig und Eis oder Bananenpudding", "price": "41,80", "codes": ""}
+    ]},
+    {"page": "menu", "id": "desserts", "title": {"de": "Desserts", "vi": "Tráng miệng", "en": "Desserts"}, "note": "", "codes": "", "items": [
+      {"no": "N1", "name": "Gebackene Banane", "text": "mit Honig & gerösteten Erdnüssen", "price": "4,90", "codes": "8"},
+      {"no": "N2", "name": "Sesambällchen", "text": "mit süßer Rotbohnenpaste", "price": "5,90", "codes": ""},
+      {"no": "N3", "name": "Gebackene Banane", "text": "mit Vanille-Eis, Honig & gerösteten Erdnüssen", "price": "5,90", "codes": "8"},
+      {"no": "N4", "name": "Bananen-Pudding", "text": "mit Kokosmilch, Sesam & gerösteten Erdnüssen", "price": "4,90", "codes": "8"}
+    ]},
+    {"page": "sushi", "id": "nigiri", "title": {"de": "Nigiri", "vi": "Nigiri", "en": "Nigiri"}, "note": "je 2 Stück", "codes": "", "items": [
+      {"no": "500", "name": "Inari", "text": "Tofutasche", "price": "4,50", "codes": ""},
+      {"no": "501", "name": "Tamago", "text": "Eierstich", "price": "4,50", "codes": ""},
+      {"no": "502", "name": "Avocado", "text": "", "price": "4,50", "codes": ""},
+      {"no": "503", "name": "Kürbis", "text": "", "price": "3,90", "codes": ""},
+      {"no": "505", "name": "Tako", "text": "Oktopus", "price": "4,90", "codes": ""},
+      {"no": "506", "name": "Kani", "text": "Krebsfleisch", "price": "4,50", "codes": ""},
+      {"no": "507", "name": "Maguro", "text": "Thunfisch", "price": "5,90", "codes": ""},
+      {"no": "508", "name": "Maguro Tataki", "text": "gegrillter Thunfisch, mit Frühlingszwiebel", "price": "5,90", "codes": ""},
+      {"no": "509", "name": "Ebi", "text": "Scampi", "price": "5,90", "codes": ""},
+      {"no": "512", "name": "Unagi", "text": "Aal", "price": "5,90", "codes": ""},
+      {"no": "516", "name": "Sake", "text": "Lachs", "price": "5,50", "codes": ""},
+      {"no": "517", "name": "Sake Tataki", "text": "gegrillter Lachs mit Frühlingszwiebel", "price": "5,90", "codes": ""}
+    ]},
+    {"page": "sushi", "id": "maki", "title": {"de": "Maki", "vi": "Maki", "en": "Maki"}, "note": "aufgeschnitten in 6 Stücke", "codes": "", "items": [
+      {"no": "526", "name": "Spicy Sake", "text": "Lachs, Lauchzwiebeln, scharf", "price": "6,50", "codes": ""},
+      {"no": "528", "name": "Mango", "text": "", "price": "5,50", "codes": ""},
+      {"no": "529", "name": "Paprika", "text": "", "price": "4,90", "codes": ""},
+      {"no": "530", "name": "Kappa", "text": "Gurken", "price": "4,90", "codes": ""},
+      {"no": "531", "name": "Avocado", "text": "", "price": "5,50", "codes": ""},
+      {"no": "532", "name": "Kampyo", "text": "eingelegter Kürbis", "price": "4,90", "codes": ""},
+      {"no": "533", "name": "Oshinko", "text": "eingelegter Rettich", "price": "4,90", "codes": ""},
+      {"no": "534", "name": "Tamago", "text": "Eierstich", "price": "5,50", "codes": ""},
+      {"no": "535", "name": "Sake Avocado", "text": "Lachs & Avocado", "price": "6,50", "codes": ""},
+      {"no": "536", "name": "Sake", "text": "Lachs", "price": "6,50", "codes": ""},
+      {"no": "537", "name": "Tekka", "text": "Thunfisch", "price": "6,50", "codes": ""},
+      {"no": "538", "name": "Kani", "text": "Krebsfleisch", "price": "5,90", "codes": ""},
+      {"no": "539", "name": "Unagi", "text": "Flussaal", "price": "6,90", "codes": ""},
+      {"no": "540", "name": "Ebi", "text": "gekochte Garnelen", "price": "6,50", "codes": ""},
+      {"no": "541", "name": "Tonochilli", "text": "Thunfisch & Chili", "price": "6,20", "codes": ""},
+      {"no": "542", "name": "Negitoro", "text": "gehackter Thunfisch mit Frühlingszwiebeln", "price": "6,50", "codes": ""}
+    ]},
+    {"page": "sushi", "id": "temaki", "title": {"de": "Temaki", "vi": "Temaki", "en": "Temaki"}, "note": "Das Nori-Blatt wird zu einer Tüte gerollt und mit Reis und den Zutaten wie bei Maki gefüllt", "codes": "", "items": [
+      {"no": "550", "name": "Negitoro", "text": "gehackter Thunfisch & Frühlingszwiebeln", "price": "6,90", "codes": ""},
+      {"no": "551", "name": "California", "text": "Krebsfleisch & Avocado", "price": "6,50", "codes": ""},
+      {"no": "552", "name": "Unagi", "text": "Flussaal & Gurken", "price": "7,50", "codes": ""},
+      {"no": "553", "name": "Alaska", "text": "Lachs & Avocado", "price": "7,50", "codes": ""},
+      {"no": "554", "name": "Ebi", "text": "panierte Garnelen & Gurke", "price": "7,50", "codes": ""},
+      {"no": "555", "name": "Avocado", "text": "Avocado, Gurke, Paprika", "price": "6,50", "codes": ""},
+      {"no": "556", "name": "Mango", "text": "Mango, Rucola, Paprika", "price": "6,50", "codes": ""}
+    ]},
+    {"page": "sushi", "id": "sandwiches", "title": {"de": "Sushi Sandwiches", "vi": "Sushi sandwich", "en": "Sushi sandwiches"}, "note": "je 4 Stück", "codes": "", "items": [
+      {"no": "520", "name": "Everest", "text": "mit Avocado & Sesam", "price": "6,90", "codes": ""},
+      {"no": "521", "name": "Tekka", "text": "mit Thunfisch, Frühlingszwiebeln & Chili", "price": "7,90", "codes": ""},
+      {"no": "522", "name": "Playcu", "text": "mit gedämpftem Thunfisch, Chili", "price": "7,90", "codes": ""},
+      {"no": "523", "name": "Himalaya", "text": "mit Garnelen, Mayo, Sesam", "price": "7,90", "codes": ""},
+      {"no": "524", "name": "Alpen", "text": "mit Lachs & Avocado", "price": "7,90", "codes": ""}
+    ]},
+    {"page": "sushi", "id": "inside-out", "title": {"de": "Inside-Out", "vi": "Inside-out", "en": "Inside-out"}, "note": "aufgeschnitten in 8 Stücke", "codes": "", "items": [
+      {"no": "560", "name": "Alaska", "text": "Lachs, Avocado, ummantelt mit Sesam", "price": "9,50", "codes": ""},
+      {"no": "561", "name": "Sakekawa", "text": "panierter Lachs, Avocado, Sesam", "price": "9,90", "codes": ""},
+      {"no": "562", "name": "Maguro Salata", "text": "marinierter Thunfisch, Zwiebel, Mayo, Sesam", "price": "9,90", "codes": ""},
+      {"no": "563", "name": "Tori Karaage", "text": "panierte Hühnerbrust, Gurken, Mayo, Sesam", "price": "9,90", "codes": ""},
+      {"no": "564", "name": "California Sesam", "text": "Krebsfleisch, Avocado, Sesam", "price": "9,50", "codes": ""},
+      {"no": "565", "name": "California Tobiko", "text": "Krebsfleisch, Avocado, Fliegender-Fisch-Rogen", "price": "9,90", "codes": ""},
+      {"no": "566", "name": "Boston", "text": "Thunfisch, Avocado, Sesam", "price": "9,90", "codes": ""},
+      {"no": "567", "name": "Kappa Philadelphia", "text": "Gurken, Frischkäse, Sesam", "price": "8,90", "codes": ""},
+      {"no": "568", "name": "Salmon Philadelphia", "text": "Lachs, Gurken, Frischkäse, Sesam", "price": "9,90", "codes": ""},
+      {"no": "569", "name": "Alaska Tobiko", "text": "Lachs, Avocado, Fliegender Fisch-Rogen", "price": "9,90", "codes": ""},
+      {"no": "570", "name": "Unagi", "text": "Flussaal, Gurken, Sesam", "price": "10,90", "codes": ""},
+      {"no": "571", "name": "Tuna Philadelphia", "text": "Thunfisch, Gurken, Frischkäse, Sesam", "price": "9,90", "codes": ""},
+      {"no": "572", "name": "Ebi", "text": "gekochte Garnele, Gurke, Sesam", "price": "9,90", "codes": ""},
+      {"no": "573", "name": "Ebi", "text": "panierte Garnele, Avocado, Sesam", "price": "10,90", "codes": ""},
+      {"no": "574", "name": "Avocado", "text": "Avocado, Frischkäse, Sesam", "price": "8,90", "codes": ""},
+      {"no": "575", "name": "Oshinko", "text": "eingelegter Rettich, Sesam", "price": "8,00", "codes": ""},
+      {"no": "576", "name": "Kampyo", "text": "eingelegter Kürbis, Sesam", "price": "8,90", "codes": ""},
+      {"no": "577", "name": "Tamago", "text": "Ei-Omelette, Avocado, Sesam", "price": "8,90", "codes": ""},
+      {"no": "578", "name": "Ebi Tempura", "text": "Panierte Garnelen, Mango, Philadelphia, Rucola", "price": "10,90", "codes": ""},
+      {"no": "579", "name": "Rucola Lachs Roll", "text": "Rucola, Philadelphia, Lachs, Sesam", "price": "8,90", "codes": ""}
+    ]},
+    {"page": "sushi", "id": "gegrillt", "title": {"de": "Gegrillte Inside-Out", "vi": "Inside-out nướng", "en": "Grilled inside-out"}, "note": "aufgeschnitten in 8 Stücke", "codes": "", "items": [
+      {"no": "580", "name": "Salmon Tataki Sesam", "text": "gegrillter Lachs, Frischkäse, Avocado, Sesam", "price": "10,50", "codes": ""},
+      {"no": "581", "name": "Salmon Tataki Tobiko", "text": "gegrillter Lachs, Frischkäse, Avocado, Fischrogen", "price": "10,90", "codes": ""},
+      {"no": "582", "name": "Tuna Tataki Sesam", "text": "gegrillter Thunfisch, Frischkäse, Avocado, Frühlingszwiebel, Sesam", "price": "11,50", "codes": ""},
+      {"no": "583", "name": "Tuna Tataki Tobiko", "text": "gegrillter Thunfisch, Frischkäse, Avocado, Frühlingszwiebel, Fischrogen", "price": "11,90", "codes": ""},
+      {"no": "584", "name": "Ebi Tataki Sesam", "text": "gegrillte Garnelen, Frischkäse, Avocado, Frühlingszwiebel, Sesam", "price": "11,50", "codes": ""},
+      {"no": "585", "name": "Ebi Tataki Tobiko", "text": "gegrillte Garnelen, Frischkäse, Avocado, Frühlingszwiebel, Fischrogen", "price": "11,90", "codes": ""},
+      {"no": "586", "name": "Tori Tataki Sesam", "text": "gegrilltes Hühnerfleisch, Frischkäse, Gurke, Frühlingszwiebel, Sesam", "price": "10,50", "codes": ""},
+      {"no": "587", "name": "Tori Tataki Tobiko", "text": "gegrilltes Hühnerfleisch, Frischkäse, Gurke, Frühlingszwiebel, Fischrogen", "price": "11,90", "codes": ""}
+    ]},
+    {"page": "sushi", "id": "tempura", "title": {"de": "Tempura Big Rolls", "vi": "Cuộn tempura lớn", "en": "Tempura big rolls"}, "note": "mit Spezial-Unagi-Soße und Cocktailsoße", "codes": "", "items": [
+      {"no": "701", "name": "Alaska Tempura Roll (6 Stück)", "text": "panierte Rolle mit Lachs, Lauch, Frischkäse, Gurke & Avocado", "price": "11,90", "codes": ""},
+      {"no": "702", "name": "Tokyo Roll (6 Stück)", "text": "panierte Rolle mit gekochten Garnelen, Fischrogen, Mayo, Lauch & Gurke", "price": "11,90", "codes": ""},
+      {"no": "703", "name": "Fujosama Roll (6 Stück)", "text": "panierte Rolle mit gekochtem Thunfisch, Lauch, Mayo, Chili & Gurke", "price": "11,90", "codes": ""},
+      {"no": "704", "name": "Xakitori Roll (6 Stück)", "text": "panierte Rolle mit Lachs, Surimi, Gurke, Avocado, Kürbis & Rettich", "price": "11,90", "codes": ""},
+      {"no": "705", "name": "Spicy Tuna Roll (6 Stück)", "text": "panierte Rolle mit rohem Thunfisch, Lauch, Chili & Gurke", "price": "11,90", "codes": ""},
+      {"no": "706", "name": "Buddha Roll (6 Stück)", "text": "panierte Rolle mit Avocado, Gurke, Kürbis & Rettich", "price": "10,90", "codes": ""},
+      {"no": "715", "name": "Tempel Roll", "text": "panierte Rolle mit Mango, Paprika, Gurke", "price": "10,90", "codes": ""},
+      {"no": "716", "name": "Ebi Roll", "text": "panierte Rolle mit Ebi Tempura, Mango, Kürbis, Fischrogen, Philadelphia", "price": "11,90", "codes": ""},
+      {"no": "717", "name": "Unagi Roll", "text": "panierte Rolle mit Aal, Tamago, Fischrogen, Avocado, Philadelphia", "price": "13,90", "codes": ""}
+    ]},
+    {"page": "sushi", "id": "futo", "title": {"de": "Futo Rolls", "vi": "Futo roll", "en": "Futo rolls"}, "note": "", "codes": "", "items": [
+      {"no": "707", "name": "Olanka Roll (5 Stück)", "text": "gekochter Thunfisch, Lauch, Mayonnaise, Chili, mit Avocado umwickelt", "price": "10,50", "codes": ""},
+      {"no": "708", "name": "Crunchy Roll (5 Stück)", "text": "gekochte Garnelen, Flussaal, Gurke, Frischkäse, mit Avocado umwickelt", "price": "11,50", "codes": ""},
+      {"no": "709", "name": "Sakura Roll (5 Stück)", "text": "Lachs, Avocado, Gurke, Fischrogen, außen mit Lachs umwickelt", "price": "12,50", "codes": ""},
+      {"no": "710", "name": "Lachs Tempura Roll (5 Stück)", "text": "panierter Lachs, Gurke, Avocado, Frischkäse, außen mit Sesam", "price": "10,50", "codes": ""},
+      {"no": "711", "name": "Ebi Tempura Roll (5 Stück)", "text": "panierte Garnelen, Gurke, Avocado, Frischkäse, außen mit Fischrogen & Sesam", "price": "10,50", "codes": ""},
+      {"no": "713", "name": "Buddha Futo Roll (6 Stück)", "text": "Reisrolle mit Avocado, Gurke, Rettich, Kürbis", "price": "9,90", "codes": ""},
+      {"no": "714", "name": "Tempel Roll", "text": "Reisrolle mit Mango, Paprika, Rucola, Gurke", "price": "9,90", "codes": ""}
+    ]},
+    {"page": "sushi", "id": "tempura-maki", "title": {"de": "Tempura Maki", "vi": "Tempura maki", "en": "Tempura maki"}, "note": "6 Stück, panierte Rolle mit Spezial-Unagi-Soße", "codes": "", "items": [
+      {"no": "720", "name": "Sake Roll", "text": "Panierte Maki Rolle mit Lachs und Avocado", "price": "8,50", "codes": ""},
+      {"no": "721", "name": "Thunfisch Roll", "text": "panierte Rolle mit Thunfisch & Gurke", "price": "8,50", "codes": ""},
+      {"no": "722", "name": "Tuna Roll", "text": "panierte Rolle mit gekochtem Thunfisch", "price": "8,50", "codes": ""},
+      {"no": "723", "name": "Vegetarisch Roll", "text": "panierte Rolle mit Avocado", "price": "7,90", "codes": ""},
+      {"no": "724", "name": "Temple Roll", "text": "panierte Rolle mit Mango, Gurke", "price": "7,90", "codes": ""}
+    ]},
+    {"page": "sushi", "id": "sashimi", "title": {"de": "Sashimi", "vi": "Sashimi", "en": "Sashimi"}, "note": "", "codes": "", "items": [
+      {"no": "801", "name": "Sake Aburi (4 Stück)", "text": "Kurz gebratener Lachs, Pfeffer-Zitrone, Seetang-Salat, Sesam, Teriyaki-Sauce", "price": "11,90", "codes": ""},
+      {"no": "802", "name": "Tuna Aburi (4 Stück)", "text": "Flambierter Thunfisch, Pfeffer-Zitrone, Seetang-Salat, Teriyaki-Sauce", "price": "12,90", "codes": ""},
+      {"no": "803", "name": "Sake Sashimi (9 Stück)", "text": "", "price": "19,90", "codes": ""},
+      {"no": "804", "name": "Tuna Sashimi (9 Stück)", "text": "", "price": "23,90", "codes": ""},
+      {"no": "805", "name": "Sake-Tuna Sashimi (9 Stück)", "text": "", "price": "21,90", "codes": ""}
+    ]},
+    {"page": "sushi", "id": "thien-long-rolls", "title": {"de": "Thien Long Rolls", "vi": "Thien Long Rolls", "en": "Thien Long Rolls"}, "note": "je 8 Stück, kreative Maki nach Thien-Long-Art", "codes": "", "items": [
+      {"no": "821", "name": "Salmon on Fire Roll", "text": "Lachs, Mango, Gurke, umwickelt mit flambiertem Lachs, Teriyaki-Sauce & hausgemachter Cocktail-Sauce", "price": "14,90", "codes": ""},
+      {"no": "822", "name": "Tuna on Fire Roll", "text": "Thunfisch, Mango, Gurke, umwickelt mit flambiertem Thunfisch, Teriyaki-Sauce & hausgemachter Cocktail-Sauce", "price": "15,90", "codes": ""},
+      {"no": "823", "name": "Rainbow Roll", "text": "Lachs Tempura, Mango, Gurke, umwickelt mit Lachs, Thunfisch, Butterfisch, Avocado, Teriyaki-Sauce & hausgemachter Cocktail-Sauce", "price": "15,90", "codes": ""},
+      {"no": "824", "name": "Tokyo By Night", "text": "Ebi Tempura, Gurke, umwickelt mit Mango, Teriyaki-Sauce & hausgemachter Cocktail-Sauce", "price": "15,90", "codes": ""},
+      {"no": "825", "name": "White Tiger", "text": "Ebi Tempura, Avocado, Mayo umwickelt mit Garnelen", "price": "15,90", "codes": ""},
+      {"no": "826", "name": "Sake-Tuna-Tataki", "text": "Flambierter Lachs, Avocado, Gurke, Frischkäse, umwickelt mit Tuna-Tataki, Teriyaki-Sauce & hausgemachter Cocktail-Sauce", "price": "15,90", "codes": ""},
+      {"no": "827", "name": "Green Dragon", "text": "Ebi Tempura, flambierter Lachs, Mango, Gurke, umwickelt mit Avocado, Teriyaki-Sauce & hausgemachter Cocktail-Sauce", "price": "15,90", "codes": ""},
+      {"no": "828", "name": "Special Lachshaut Roll", "text": "Gegrillte Lachshaut, Avocado, Frischkäse, flambierter Lachs umwickelt mit Unagi & japanischer Mayonnaise", "price": "14,90", "codes": ""},
+      {"no": "829", "name": "Black Panther Roll", "text": "Flussaal, Rucola, Paprika umwickelt mit leicht flambiertem Aal", "price": "15,90", "codes": ""},
+      {"no": "830", "name": "Green Lady", "text": "Panierte Avocado, Philadelphia, mit Avocado-Mantel", "price": "12,90", "codes": ""},
+      {"no": "831", "name": "Rose Garden", "text": "Mango, Paprika, Gurke, Philadelphia umwickelt mit Mango", "price": "12,90", "codes": ""}
+    ]},
+    {"page": "sushi", "id": "supreme", "title": {"de": "Supreme Rolls", "vi": "Supreme Rolls", "en": "Supreme Rolls"}, "note": "", "codes": "", "items": [
+      {"no": "811", "name": "Salmon Deluxe", "text": "Lachs, Avocado, Mango, Philadelphia, Lachs-Mantel, Topping mit Lachs-Tatar", "price": "15,90", "codes": ""},
+      {"no": "812", "name": "Bluefin Tuna Deluxe", "text": "Thunfisch, Avocado, Rucola, Philadelphia, Thunfisch-Mantel, Topping Thunfisch-Tatar, leicht flambiert", "price": "16,90", "codes": ""},
+      {"no": "813", "name": "Black Tiger Deluxe", "text": "Panierte Garnelen, Masago, Avocado, Philadelphia mit Garnelen-Mantel, Topping Avocado-Tatar", "price": "16,90", "codes": ""},
+      {"no": "814", "name": "Avocado Deluxe", "text": "Avocado, Philadelphia, Avocado-Mantel, Topping Avocado-Tatar", "price": "13,90", "codes": ""}
+    ]},
+    {"page": "sushi", "id": "sommerrollen", "title": {"de": "Sommerrollen", "vi": "Cuộn mùa hè", "en": "Summer rolls"}, "note": "Maki, gerollt mit Reispapier, 8 Stück", "codes": "", "items": [
+      {"no": "832", "name": "Sake, Avocado, Philadelphia", "text": "", "price": "8,50", "codes": ""},
+      {"no": "833", "name": "Tekka, Gurke, Philadelphia", "text": "", "price": "8,90", "codes": ""},
+      {"no": "835", "name": "Ebi Tempura, Gurke, Philadelphia", "text": "", "price": "8,50", "codes": ""},
+      {"no": "836", "name": "Mango, Paprika, Rucola, Sesam", "text": "", "price": "7,50", "codes": ""},
+      {"no": "837", "name": "Avocado, Gurke, Sesam", "text": "", "price": "7,50", "codes": ""},
+      {"no": "838", "name": "Kürbis, Rettich, Avocado, Sesam", "text": "", "price": "7,50", "codes": ""}
+    ]},
+    {"page": "sushi", "id": "special-menue", "title": {"de": "Spezial-Menüs", "vi": "Set đặc biệt", "en": "Special sets"}, "note": "vom Sushi-Koch zusammengestellt", "codes": "", "items": [
+      {"no": "841", "name": "Sake Set", "text": "6 Sake Maki, 8 Sake Inside-Out, 2 Sake Nigiri, 4 Sake Sashimi, 6 Alaska Tempura Roll", "price": "27,90", "codes": ""},
+      {"no": "842", "name": "Sake Tuna Set", "text": "3 Sake Maki, 3 Tuna Maki, 1 Sake Nigiri, 1 Maguro Nigiri, 4 Sake Avocado Inside-Out, 4 Tuna Kappa Inside-Out, 2 Sake Sashimi, 2 Tuna Sashimi, 6 Alaska Tempura Rolls", "price": "28,90", "codes": ""},
+      {"no": "843", "name": "Golden Buddha", "text": "6 Kappa Maki, 4 Veggie Inside-Out, 4 Veggie Inside-Out Inari, 1 Avocado Nigiri, 1 Inari Nigiri, 6 Buddha Roll, kleiner Seetang-Salat", "price": "23,90", "codes": ""},
+      {"no": "845", "name": "Sakura Menü (für 2 Personen)", "text": "3 Sake Maki, 3 Tuna Maki, 8 Sake Avocado Inside-Out, 8 Nigiri, 2 Tuna Tataki Nigiri, kleines Sashimi, 6 Alaska Tempura Roll", "price": "47,90", "codes": ""},
+      {"no": "846", "name": "Thien Long Deluxe (für 2 Personen)", "text": "6 Sake Avocado Maki, 2 Sake Nigiri, 2 Unagi Nigiri, 4 Sake on Fire, Sashimi auf Seetang-Salat, 6 Fujosama Roll, 8 Alaska mit Avocado, Tuna, Sake, Butterfisch umwickelt", "price": "47,90", "codes": ""},
+      {"no": "847", "name": "Pacific", "text": "12 Maki Sake, Tekka, 4 Nigiri Ebi, Oktopus, 16 Inside-Out Green Dragon, Black Panther, Sashimi Mix (Sake, Tekka, Ebi), Seetang-Salat", "price": "49,90", "codes": ""},
+      {"no": "848", "name": "East Sea Deluxe", "text": "12 Maki Aal, Ebi, 6 Nigiri Sake, Tekka, Aal, 16 Inside-Out White Tiger, Sake Skin, 12 Tempura Roll (Sake, Tekka), Sashimi Mix (Tekka, Sake, Ebi), Seetang-Salat", "price": "69,90", "codes": ""}
+    ]},
+    {"page": "sushi", "id": "sushi-menue", "title": {"de": "Sushi-Menüs", "vi": "Set sushi", "en": "Sushi sets"}, "note": "", "codes": "", "items": [
+      {"no": "", "name": "Menü 651", "text": "8 x Gurken-Philadelphia Inside-Out, 8 x Avocado Philadelphia Inside-Out", "price": "12,90", "codes": ""},
+      {"no": "", "name": "Menü 652", "text": "6 x Avocado-Maki, 8 x Avocado Philadelphia Inside-Out", "price": "12,90", "codes": ""},
+      {"no": "", "name": "Menü 653", "text": "6 x Avocado Maki, 6 x Lachs Maki", "price": "10,90", "codes": ""},
+      {"no": "", "name": "Menü 654", "text": "2 x Nigiri, 6 x Avocado Maki, 6 x Lachs Maki", "price": "15,90", "codes": ""},
+      {"no": "", "name": "Menü 655", "text": "4 x Lachs-Nigiri, 6 x Lachs-Maki, 6 x Alaska Tempuraroll", "price": "20,90", "codes": ""},
+      {"no": "", "name": "Menü 666", "text": "6 x Thunfisch-Maki, 8 x Alaska Tobiko Inside-Out, 6 x Tokyo-Roll (paniert)", "price": "20,90", "codes": ""},
+      {"no": "", "name": "Menü 667", "text": "3 x Gurken-Maki, 3 x Avocado-Maki, 3 x Rettich-Maki, 3 x Kürbis-Maki, 4 x Spinat-Inside-Out, 4 x Gurken-Philadelphia Inside-Out", "price": "13,90", "codes": ""},
+      {"no": "", "name": "Menü 668", "text": "3 x Thunfisch Maki, 3 x Gurken-Maki, 3 x Lachs Maki, 3 x Avocado-Maki, 4 x California Sesam Inside-Out, 4 x Alaska Tobiko Inside-Out", "price": "19,90", "codes": ""},
+      {"no": "", "name": "Menü 669", "text": "3 x Nigiri (Lachs, Thunfisch, Scampi), 4 x California-Sesam Inside-Out, 4 x Alaska-Tobiko Inside-Out, 3 Thunfisch Maki, 3 Lachs Maki", "price": "19,90", "codes": ""},
+      {"no": "", "name": "Menü 670", "text": "8 x Sakekawa Inside-Out, 8 x Alaska-Tobiko Inside-Out, 8 x California-Sesam Inside-Out", "price": "21,90", "codes": ""},
+      {"no": "", "name": "Menü 671 (für 2 Personen)", "text": "10 x Nigiri, 3 x Lachs-Maki, 3 x Thunfisch-Maki, 8 x Alaska-Tobiko Inside-Out, 8 x California-Sesam Inside-Out, 3 x Avocado-Maki, 3 x Gurken-Maki", "price": "41,90", "codes": ""},
+      {"no": "", "name": "Menü 672 (ab 2 Personen)", "text": "12 x Nigiri, 3 x Avocado-Maki, 3 x Gurken-Maki, 3 x Lachs-Maki, 3 x Thunfisch-Maki, 6 x Alaska Tempuraroll (paniert), 4 x Alaska-Tobiko Inside-Out, 4 x California-Sesam Inside-Out + Lachs-Sashimi", "price": "56,90", "codes": ""},
+      {"no": "", "name": "Menü 673", "text": "6 x Nigiri (3 x Lachs, 3 x Thunfisch), 4 x Alaska-Tobiko Inside-Out, 4 x Boston Inside-Out, 3 x Thunfisch-Maki, 3 x Lachs-Maki", "price": "23,90", "codes": ""},
+      {"no": "", "name": "Menü 674", "text": "3 x Avocado-Maki, 3 x Gurken-Maki, 2 x gegrillte Lachs-Nigiri, 6 x Alaska-Tempura-Roll (paniert)", "price": "22,90", "codes": ""}
+    ]},
+    {"page": "sushi", "id": "bowls", "title": {"de": "Sushi Bowls", "vi": "Sushi bowl", "en": "Sushi bowls"}, "note": "Schale mit Avocado, Mais, Gurke, eingelegtem Ingwer, japanischem Omelette, Paprika, Mango, Sushi-Reis und Saisonsalat, mit Teriyaki- und Cocktailsoße", "codes": "7", "items": [
+      {"no": "815", "name": "Sake (6 Sashimi)", "text": "", "price": "15,50", "codes": ""},
+      {"no": "816", "name": "Flambierte Sake (6 Sashimi)", "text": "", "price": "15,90", "codes": ""},
+      {"no": "817", "name": "Thunfisch (6 Sashimi)", "text": "", "price": "17,90", "codes": ""},
+      {"no": "818", "name": "Ebi Tempura (5 Stück)", "text": "", "price": "15,50", "codes": ""},
+      {"no": "819", "name": "Veggie", "text": "", "price": "13,50", "codes": ""}
+    ]}
+  ]
+}
