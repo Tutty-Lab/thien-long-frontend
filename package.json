@@ -7,9 +7,13 @@
     "dev": "vite --host 127.0.0.1 --port 5174 --strictPort",
     "build": "tsc --noEmit && vite build && vite build --ssr src/entry-server.tsx --outDir node_modules/.prerender --emptyOutDir --logLevel warn && node scripts/prerender.mjs",
     "preview": "vite preview --host 127.0.0.1 --port 5174 --strictPort",
-    "test": "tsx --test tests/*.test.ts"
+    "test": "tsx --test tests/*.test.ts",
+    "test:checkout": "node scripts/check-checkout.cjs",
+    "test:admin": "node scripts/check-admin.cjs"
   },
   "dependencies": {
+    "@fontsource-variable/plus-jakarta-sans": "^5.3.1",
+    "@fontsource-variable/space-grotesk": "^5.3.1",
     "@fontsource/be-vietnam-pro": "^5.3.0",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
@@ -32,6 +36,7 @@
     "@types/react-dom": "^19.1.9",
     "@vitejs/plugin-react": "^5.0.4",
     "marked": "^18.4.2",
+    "playwright": "^1.58.2",
     "sharp": "^0.35.6",
     "tailwindcss": "^4.3.3",
     "tsx": "^4.23.15",

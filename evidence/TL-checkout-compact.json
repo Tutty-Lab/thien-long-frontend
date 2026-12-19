@@ -1,0 +1,34 @@
+{
+  "task_id": "TL-checkout-compact",
+  "specification": "Browser comments 1–4. Rounded controls and search, smaller titles, responsive ordering, checkout, order receipt and admin.",
+  "environment": "Local Vite, Chromium, Vietnamese. Local menu data, intercepted order POST and simulated admin API.",
+  "checks": {
+    "npm run test:checkout": {
+      "status": "passed",
+      "views": ["menu", "checkout", "success"],
+      "widths": [320,390,691,812,881,1366],
+      "horizontalOverflowPx": 0,
+      "search": true,
+      "categoryJump": true,
+      "contactRequired": true,
+      "mobileCheckout": true,
+      "mockOrderQuantities": [2,1],
+      "emptyAfterSuccess": true
+    },
+    "npm run test:admin": {
+      "status": "passed",
+      "views": ["login","dashboard","orders","catalog","promotions","settings"],
+      "widths": [320,390,641,691,812,901,961,1024,1366],
+      "dialogs": ["orders","catalog","promotions"],
+      "dialogWidths": [320,390,691],
+      "issues": []
+    },
+    "npm test": {"passed":5,"failed":0},
+    "npm run build": {"status":"passed","prerendered":17,"warning":"index and AdminPortal chunks exceed 500 kB"},
+    "git diff --check":"passed"
+  },
+  "priorFailures": [
+    {"views":["catalog","promotions"],"overflowPxByWidth":{"901":15,"812":17,"691":20,"641":21},"resolution":"Fit status selector to its grid track"},
+    {"view":"promotion editor","width":320,"resolution":"Stack form fields and allow grid children to shrink"}
+  ]
+}
