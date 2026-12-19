@@ -4,10 +4,7 @@ import {translateMenuText} from './lib/menu-translations';
 import {QuantityControl} from './QuantityControl';
 import {Select,SelectContent,SelectItem,SelectTrigger} from '@/components/ui/select';
 
-import { ArrowLeft, Plus, Store, Trash2 } from 'lucide-react';
-import '@fontsource-variable/space-grotesk';
-import '@fontsource-variable/plus-jakarta-sans';
-
+import { ArrowLeft, ChevronDown, NotebookPen, Store, Utensils, PencilLine } from 'lucide-react';
 
 import {parseOrderReceipt,type OrderReceipt} from './lib/order-receipt';
 import {OrderSuccess} from './OrderSuccess';
@@ -15,7 +12,8 @@ import {parsePublicMenu} from './lib/menu';
 import {pickAutoPromotion,isWithinWindow,berlinParts,type Promotion} from './domain/promotions';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Search, ShoppingBag, X, Soup, Tag, ChevronLeft, ChevronRight, MapPin } from 'lucide-react';
-import { useReducedMotion } from 'motion/react';
+import {ReducedMotionConfig, useMotionTokens} from "@animate-ui/react/utils/motion";
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useTranslation } from 'react-i18next';
 import './menu-market.css';
 import './pickup-checkout.css';
@@ -43,10 +41,44 @@ export function Storefront(){
  const menuCategories=useMemo(()=>['Ưu đãi',...new Set(liveItems.map(x=>x.category))],[liveItems]);
  const categories=menuCategories;
  const [receipt,setReceipt]=useState<OrderReceipt|null>(null);
- const [customer,setCustomer]=useState({name:'',phone:'',address:'',note:''});
+ const [customer,setCustomer]=useState({name:'',phone:'',note:''});
+ const [mode,setMode]=useState<'pickup'|'table'>(()=>{
+   try {return sessionStorage.getItem('order-mode')==='table'?'table':'pickup'} catch {return 'pickup'}
+ });
+ const [tableNumber,setTableNumber]=useState('');
+ const [notes,setNotes]=useState<Record<string,string>>(()=>{
+   try {
+     const saved=JSON.parse(sessionStorage.getItem('dish-notes')||'{}');
+     return Object.fromEntries(Object.entries(saved).filter((entry):entry is [string,string]=>typeof entry[1]==='string'));
+   } catch {return {}}
+ });
+ const [editing,setEditing]=useState<string|null>(null);
+ const {spring,transition}=useMotionTokens();
+ const atTable=mode==='table';
+
  const requestKey=useRef(crypto.randomUUID());
  useEffect(()=>{fetch('/api/index?action=menu').then(r=>{if(!r.ok)throw Error();return r.json()}).then(raw=>{const data=parsePublicMenu(raw);setLiveItems(data.map(item => item.image === legacyBunChaPhoto ? {...item, image: '/restaurant/bun-cha.jpg'} : item));Object.keys(offers).forEach(k=>delete offers[k]);data.forEach((x:Item&{sale:number|null})=>{if(x.sale!==null)offers[x.id]=x.sale});setReady(true)}).catch(()=>{setReady(false);setMenuError('menuError')})},[]);
- const submit=async()=>{if(sending||receipt)return;setSending(true);setMessage('');try{const response=await fetch('/api/index?action=orders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...customer,key:requestKey.current,items:Object.entries(cart).filter(([,q])=>q>0).map(([id,quantity])=>({id,quantity}))})});const data=await response.json();if(!response.ok)throw Error(data.error);const paid=parseOrderReceipt(data);track('order',{value:paid.total,currency:'EUR',transaction_id:paid.id});setReceipt({...paid,items:liveItems.filter(x=>cart[x.id]>0).map(x=>({id:x.id,name:x.name,quantity:cart[x.id]})),customer:{...customer}});setCart({});requestKey.current=crypto.randomUUID()}catch{setMessage('sendError')}finally{setSending(false)}};
+ const submit=async()=>{
+   if(sending||receipt)return;
+   setSending(true);
+   setMessage('');
+   const items=lines.map(({id})=>({id,quantity:cart[id],note:notes[id]?.trim()||undefined}));
+   const contact=atTable?{tableNumber:tableNumber.trim(),note:customer.note}:customer;
+   try {
+     const response=await fetch('/api/index?action=orders',{method:'POST',headers:{'Content-Type':'application/json'},
+       body:JSON.stringify({...contact,mode,key:requestKey.current,items})});
+     const data=await response.json();
+     if(!response.ok)throw Error(data.error);
+     const paid=parseOrderReceipt(data);
+     track('order',{value:paid.total,currency:'EUR',transaction_id:paid.id});
+     setReceipt({...paid,items:items.map((item,i)=>({...item,name:lines[i].name})),
+       tableNumber:atTable?tableNumber.trim():undefined, customer:atTable?{name:'',phone:'',note:customer.note}:customer});
+     setCart({});
+     setNotes({});
+     setMode('pickup');
+     requestKey.current=crypto.randomUUID();
+   } catch {setMessage('sendError')} finally {setSending(false)}
+ };
 
  const {t,i18n}=useTranslation();
  useEffect(()=>{document.title=t('pageTitle')},[t]);
@@ -58,7 +90,13 @@ export function Storefront(){
      return Object.fromEntries(Object.entries(saved).filter((entry): entry is [string, number] => typeof entry[1] === 'number' && Number.isSafeInteger(entry[1]) && entry[1] > 0));
    } catch { return {}; }
  });
- useEffect(() => { sessionStorage.setItem('pickup-cart', JSON.stringify(cart)); }, [cart]);
+ useEffect(()=>{
+   try {
+     sessionStorage.setItem('pickup-cart',JSON.stringify(cart));
+     sessionStorage.setItem('order-mode',mode);
+     sessionStorage.setItem('dish-notes',JSON.stringify(notes));
+   } catch { /* Storage can be unavailable in private browsing. */ }
+ },[cart,mode,notes]);
  const sections=useMemo(()=>categories.map((name,index)=>({name,index,foods:liveItems.filter(x=>(name==='Ưu đãi'?offers[x.id]!==undefined:x.category===name)&&(x.name+' '+menuText(x.name)).toLocaleLowerCase().includes(query.toLocaleLowerCase()))})),[query,liveItems,categories,i18n.resolvedLanguage]);
  const rail=useRef<HTMLElement>(null);
  const behavior=reduced?'instant':'smooth';
@@ -91,35 +129,42 @@ export function Storefront(){
  };
  const count=Object.values(cart).reduce((a,b)=>a+b,0),total=liveItems.reduce((sum,x)=>sum+price(x)*(cart[x.id]??0),0);
  const now=berlinParts();
- const promoPick=promos.length?pickAutoPromotion(promos,{day:now.day,time:now.time,subtotalCents:Math.round(total*100),orderMode:'pickup'}):null;
+ const promoPick=promos.length?pickAutoPromotion(promos,{day:now.day,time:now.time,subtotalCents:Math.round(total*100),orderMode:mode}):null;
  const promoDiscount=promoPick?promoPick.discountCents/100:0;
  const payable=total-promoDiscount;
- const featuredPromo=promos.find(p=>isWithinWindow(p,now));
- const qty=(id:string,d:number)=>setCart(c=>({...c,[id]:Math.max(0,(c[id]??0)+d)}));
+ const featuredPromo=promos.find(p=>(p.orderMode==='any'||p.orderMode===mode)&&isWithinWindow(p,now));
+ const qty=(id:string,d:number)=>{
+   if(d<0 && cart[id]+d<=0){
+     setNotes(prev=>{const next={...prev};delete next[id];return next});
+     if(editing===id)setEditing(null);
+   }
+   setCart(c=>({...c,[id]:Math.max(0,(c[id]??0)+d)}));
+ };
  const lines=liveItems.filter(x=>cart[x.id]>0);
- const validContact = customer.name.trim().length >= 2 && customer.phone.trim().length >= 7 && customer.address.trim().length >= 3;
+ const [touched,setTouched]=useState<Partial<Record<keyof typeof customer|'table',boolean>>>({});
  if (location.pathname.replace(/\/$/, '') === '/checkout') {
    const subtotal = lines.reduce((sum, item) => sum + item.price * cart[item.id], 0);
    const fields = [
-     {key:'name', label:t('name'), autoComplete:'name'},
-     {key:'phone', label:t('phone'), autoComplete:'tel'},
-     {key:'address', label:t('address'), autoComplete:'street-address'},
-     {key:'note', label:t('note'), autoComplete:'off'},
+     {key:'name', label:t('name'), autoComplete:'name', min:2},
+     {key:'phone', label:t('phone'), autoComplete:'tel', min:7},
    ] as const;
+   const validContact = atTable ? /^[A-Za-z0-9][A-Za-z0-9-]{0,15}$/.test(tableNumber.trim()) : fields.every(({key,min})=>customer[key].trim().length>=min);
    if (receipt) return <main className="pickup-checkout">
      <OrderSuccess receipt={receipt} address={restaurant.address} onClose={()=>location.assign(paths.order)}/>
    </main>;
 
-   return <main className="pickup-checkout">
+   return <ReducedMotionConfig><main className="pickup-checkout">
      <div className="pc-shell">
        <header className="pc-heading">
-         <button type="button" disabled={sending} aria-label={t('backToMenu')} onClick={()=>location.assign(paths.order)}><ArrowLeft/></button>
+         <button type="button" disabled={sending} aria-label={t('backToMenu')} onClick={()=>location.assign(paths.order)}><ArrowLeft size={18} aria-hidden/></button>
          <h1>{t('checkoutPage')}</h1>
        </header>
        {menuError || !ready || !lines.length ? (
          <section className="pc-empty">
-           <Soup size={62} strokeWidth={1.4} aria-hidden/>
-           <h2 role="status">{t(menuError || (!ready?'menuLoading':'emptyCart'))}</h2>
+           {ready && !menuError && <motion.img src="/restaurant/empty-bag.svg" width="168" height="124" alt=""
+             initial={{opacity:0,scale:.94}} animate={{opacity:1,scale:1}} transition={spring.pop}/>}
+           <h2 role="status">{t(menuError || (!ready?'menuLoading':'emptyCheckout'))}</h2>
+           {ready && !menuError && <p>{t('chooseDishes')}</p>}
            {(ready || menuError) && <a className="pc-primary" href={paths.order}>{t('backToMenu')}</a>}
          </section>
        ) : (
@@ -128,36 +173,77 @@ export function Storefront(){
            if (validContact && !sending) void submit();
          }}>
            <fieldset disabled={sending}>
-             <div className="pc-section-title">
-               <h2>{t('cart')} <span>({count})</span></h2>
-               {!sending && <a href={paths.order}><Plus size={16}/>{t('addDish')}</a>}
-             </div>
+             <legend className="sr-only">{t('cart')}</legend>
+             <AnimatePresence initial={false}>
              {lines.map(item=>{
                const name=menuText(item.name);
-               return <article className="pc-dish" key={item.id}>
+               return <motion.article className="pc-dish" key={item.id}
+                 exit={{opacity:0,height:0,paddingBlock:0,transition:transition.collapse}}>
+
                  <div className="pc-photo">
                    <Soup aria-hidden/>
                    {hasPhoto(item) && <img src={item.image} alt="" onError={event=>{event.currentTarget.hidden=true}}/>}
                  </div>
                  <h3>{name}</h3>
                  <strong>{money(price(item)*cart[item.id])}</strong>
+                 <button type="button" className="pc-line-note" aria-expanded={editing===item.id}
+                   aria-label={t('note')+' · '+name} onClick={()=>setEditing(editing===item.id?null:item.id)}>
+                   <PencilLine size={14}/><span>{(editing===item.id?'':notes[item.id]?.trim())||t('note')}</span>
+                 </button>
                  <QuantityControl name={name} quantity={cart[item.id]} onChange={delta=>qty(item.id,delta)}/>
-                 <button type="button" aria-label={t('remove')+' '+name} onClick={()=>qty(item.id,-cart[item.id])}><Trash2 size={17}/></button>
-               </article>
+                 <AnimatePresence initial={false}>
+                   {editing===item.id && <motion.div className="pc-line-editor"
+                     initial={{height:0,opacity:0}} animate={{height:'auto',opacity:1}} exit={{height:0,opacity:0}}
+                     transition={{height:spring.height,opacity:transition.fade}}>
+                     <textarea rows={2} maxLength={300} autoFocus aria-label={t('note')+' · '+name}
+                       placeholder={t('noteExample')} value={notes[item.id]??''}
+                       onKeyDown={e=>{if(e.key==='Escape'){setEditing(null);e.currentTarget.closest('article')?.querySelector('button')?.focus()}}}
+                       onChange={e=>{const value=e.target.value;setNotes(prev=>({...prev,[item.id]:value}))}}/>
+                   </motion.div>}
+                 </AnimatePresence>
+               </motion.article>
              })}
-             <h2 className="pc-recipient">{t('recipient')}</h2>
-             <div className="pc-fields">
-               {fields.map(({key,label,autoComplete})=><label key={key}>
-                 <span>{label}{key!=='note' && <em> *</em>}</span>
-                 {key==='note'
-                   ? <textarea rows={2} value={customer.note} onChange={e=>setCustomer({...customer,note:e.target.value})}/>
-                   : <input type={key==='phone'?'tel':'text'} autoComplete={autoComplete} required value={customer[key]} onChange={e=>setCustomer({...customer,[key]:e.target.value})}/>}
-               </label>)}
+             </AnimatePresence>
+             <div className="pc-modes" role="group" aria-label={t('fulfillment')}>
+               {(['pickup','table'] as const).map(option=>{
+                 const Icon=option==='pickup'?Store:Utensils;
+                 return <button key={option} type="button" aria-pressed={mode===option} onClick={()=>setMode(option)}>
+                   {mode===option && <motion.span className="pc-selected" layoutId="fulfillment" transition={spring.selection}/>}
+                   <Icon size={16}/>{t(option==='pickup'?'pickupMode':'tableMode')}
+                 </button>
+               })}
              </div>
+             <motion.div className="pc-fields" key={mode} initial={{opacity:0}} animate={{opacity:1}} transition={transition.fade}>
+               {atTable?<label>
+                 <span>{t('tableNumber')}<em aria-hidden> *</em></span>
+                 <input required autoComplete="off" value={tableNumber} maxLength={16} placeholder={t('tableExample')}
+                   onChange={e=>setTableNumber(e.target.value)} onBlur={()=>setTouched(prev=>({...prev,table:true}))}
+                   aria-invalid={touched.table&&!validContact||undefined}/>
+                 {touched.table&&!validContact&&<small role="alert">{t('tableError')}</small>}
+               </label>:fields.map(({key,label,autoComplete,min})=>{
+                 const invalid=touched[key] && customer[key].trim().length<min;
+                 return <label key={key}>
+                   <span>{label}<em aria-hidden> *</em></span>
+                   <input type={key==='phone'?'tel':'text'} autoComplete={autoComplete} required
+                     value={customer[key]} aria-invalid={invalid || undefined}
+                     aria-describedby={invalid?'pc-error-'+key:undefined}
+                     onBlur={()=>setTouched(prev=>({...prev,[key]:true}))}
+                     onChange={e=>setCustomer({...customer,[key]:e.target.value})}/>
+                   {invalid && <small id={'pc-error-'+key} role="alert">{t('minChars',{min})}</small>}
+                 </label>
+               })}
+             </motion.div>
+             <details className="pc-note">
+               <summary><NotebookPen size={17} aria-hidden/>{t('orderNote')}<ChevronDown size={16} aria-hidden/></summary>
+               <textarea rows={2} maxLength={500} aria-label={t('orderNote')} value={customer.note}
+                 onChange={e=>setCustomer({...customer,note:e.target.value})}/>
+             </details>
            </fieldset>
            <aside className="pc-summary">
-             <h2>{t('pickupAt')}</h2>
-             <div className="pc-location"><Store aria-hidden/><div><strong>{restaurant.name}</strong><p>{restaurant.address}</p></div></div>
+             {!atTable && <div className="pc-location">
+               <Store size={16} aria-hidden/>
+               <div><h2>{t('pickupAt')} {restaurant.name}</h2><p>{restaurant.address}</p></div>
+             </div>}
              <dl>
                <div><dt>{t('subtotal')}</dt><dd>{money(subtotal)}</dd></div>
                {subtotal>total && <div className="pc-saving"><dt>{t('discount')}</dt><dd>−{money(subtotal-total)}</dd></div>}
@@ -166,13 +252,14 @@ export function Storefront(){
              <div className="pc-pay">
                <div aria-live="polite"><span>{t('total')}</span><strong>{money(payable)}</strong></div>
                {message && <p role="alert">{t(message)}</p>}
-               <button className="pc-primary" type="submit" disabled={sending || !validContact}>{t(sending?'sending':'placeOrder')}</button>
+               <motion.button className="pc-primary" type="submit" disabled={sending || !validContact}
+                 whileTap={{scale:0.98}} transition={spring.press}>{t(sending?'sending':atTable?'sendToTable':'placeOrder')}</motion.button>
              </div>
            </aside>
          </form>
        )}
      </div>
-   </main>;
+   </main></ReducedMotionConfig>;
  }
  const checkout=()=>location.assign('/checkout');
  return <div className="order-menu">
@@ -183,7 +270,7 @@ export function Storefront(){
          <LanguagePicker/>
        </div>
        <h1>{restaurant.name}</h1>
-       <p><MapPin size={17}/>{t('pickupAt')} {restaurant.address}</p>
+       <p><MapPin size={17}/>{restaurant.address}</p>
      </div>
    </header>
    {featuredPromo && <div className="om-promo"><Tag size={16}/><strong>{featuredPromo.name}</strong>

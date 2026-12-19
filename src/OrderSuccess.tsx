@@ -16,17 +16,17 @@ export function OrderSuccess({ receipt, address, onClose }: Props) {
     </header>
     <div className="flow-info">
       <MapPin aria-hidden/>
-      <div><h2>{t('pickupAt')}</h2><p>{address}</p></div>
+      <div><h2>{t(receipt.tableNumber?'tableNumber':'pickupAt')}</h2><p>{receipt.tableNumber||address}</p></div>
     </div>
-    {customer && <div className="flow-info">
+    {customer && (!receipt.tableNumber||customer.note) && <div className="flow-info">
       <UserRound aria-hidden/>
-      <div><h2>{t('recipient')}</h2><p>{customer.name} · {customer.phone}</p>
+      <div>{!receipt.tableNumber && <><h2>{t('recipient')}</h2><p>{customer.name} · {customer.phone}</p></>}
         {customer.note && <p>{t('note')} · {customer.note}</p>}
       </div>
     </div>}
     <ul aria-label={t('orderedItems')}>{items?.map(item =>
       <li key={item.id}><span>{item.quantity} ×</span>
-        {translateMenuText(item.name, i18n.resolvedLanguage || 'vi')}</li>
+        <div>{translateMenuText(item.name, i18n.resolvedLanguage || 'vi')}{item.note && <small>{item.note}</small>}</div></li>
     )}</ul>
     <div className="flow-receipt-total"><span>{t('total')}</span><strong>{total.toLocaleString('de-DE', {style:'currency', currency:'EUR'})}</strong></div>
     <button className="pc-primary" autoFocus onClick={onClose}>{t('backToMenu')}</button>

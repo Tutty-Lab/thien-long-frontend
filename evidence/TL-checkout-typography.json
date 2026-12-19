@@ -1,0 +1,13 @@
+{
+  "task_id":"TL-checkout-typography",
+  "specification":"Vietnamese typography follow-up. Use Be Vietnam Pro at weights 400–700 with normal tracking for titles and prices.",
+  "acceptance":{"renderedFontAt497px":"Be Vietnam Pro","dishNameWeight":600,"checkoutTotalWeight":700,"checkoutTitleTracking":"normal"},
+  "checks":{
+    "npm run test:checkout":{"passed":true,"widths":[320,390,497,691,812,881,1366],"orderPost":"mocked"},
+    "npm run test:admin":{"passed":true,"widths":[320,390,641,691,812,901,961,1024,1366],"data":"fixtures"},
+    "homeAndMenu":{"widths":[320,497,1366],"horizontalOverflowPx":0,"h1Weight":700},
+    "npm test":{"passed":5,"failed":0},
+    "git diff --check":"passed",
+    "npm run build":{"passed":true,"warning":"some chunks exceed 500 kB"}
+  }
+}

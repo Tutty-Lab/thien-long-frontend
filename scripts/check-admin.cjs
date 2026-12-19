@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const widths=[1366,1024,961,901,812,691,641,390,320];
 const item={id:'1',name:'Phở bò tái lăn đặc biệt',description:'',category:'Món chính',image:'/restaurant/bun-cha.jpg',price_cents:1150,sale_cents:null,available:true,quantity:2,unitCents:1150};
 const fixtures={
-  'admin-orders':[{id:'abcd1234',customer_name:'Khách thử nghiệm',address:'Test',note:'',phone:'0123456789',items:[item],created_at:new Date().toISOString(),total_cents:2300,status:'NEW'}],
+  'admin-orders':[{id:'abcd1234',customer_name:'',tableNumber:'A2',address:'',note:'',phone:'',items:[{...item,note:'Không hành'}],created_at:new Date().toISOString(),total_cents:2300,status:'NEW'}],
   'admin-summary':[1,4,6,5,2,3,6,4,7,3,2,1].map((count,i)=>({hour:i+10,count,status:'DONE',total_cents:count*1150})),
   'admin-menu':[item], 'admin-categories':[{name:'Món chính'},{name:'SUSHI - SANDWICHES (je 4 Stück)'}],
   'admin-option-groups':[],
@@ -32,6 +32,10 @@ const fixtures={
         await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));
         const problems=await page.evaluate(()=>{
           const failures=[];
+          for(const el of document.querySelectorAll('.ad-app h1,.ad-app h2,.ad-metric strong,.ad-login-card h1')){
+            const style=getComputedStyle(el);
+            if(!style.fontFamily.includes('Be Vietnam Pro')||Number(style.fontWeight)>700) failures.push('font '+el.tagName);
+          }
           if(document.documentElement.scrollWidth>innerWidth) failures.push('overflow '+(document.documentElement.scrollWidth-innerWidth));
           for(const el of document.querySelectorAll('.ad-sidebar nav button,.ad-action-row button,.ad-metric,.ad-search,.ad-accept-win,.ad-date-toolbar input,.ad-login-card')){
             const rect=el.getBoundingClientRect();
@@ -58,6 +62,10 @@ const fixtures={
         await page.locator(action).first().click();
         const dialog=page.locator('[role=dialog]');
         await dialog.waitFor();
+        if(name==='orders'){
+          assert.match(await dialog.innerText(),/Bàn A2/);
+          assert.match(await dialog.innerText(),/Không hành/);
+        }
         for(const width of [320,390,691]){
           await page.setViewportSize({width,height:725});
           await dialog.evaluate(d=>Promise.all(d.getAnimations().map(a=>a.finished.catch(()=>{}))));

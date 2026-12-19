@@ -1,4 +1,4 @@
-export type OrderReceipt={id:string;total:number;items?:{id:string;name:string;quantity:number}[];customer?:{name:string;phone:string;note:string}};
+export type OrderReceipt={id:string;total:number;tableNumber?:string;items?:{id:string;name:string;quantity:number;note?:string}[];customer?:{name:string;phone:string;note:string}};
 export function parseOrderReceipt(value:unknown):OrderReceipt{
  if(!value||typeof value!=='object')throw new Error('Invalid order receipt');
  const {id,total}=value as Record<string,unknown>;

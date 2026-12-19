@@ -16,7 +16,7 @@
 }
 .restaurant-home a { color: inherit; text-decoration: none; }
 .restaurant-home :is(a, button):focus-visible { outline: 3px solid var(--lacquer); outline-offset: 3px; }
-.restaurant-home :is(h1, h2, h3) { font-weight: 800; line-height: 1.12; margin: 0; text-transform: uppercase; text-wrap: balance; }
+.restaurant-home :is(h1, h2, h3) { font-weight: 700; line-height: 1.22; margin: 0; text-transform: uppercase; text-wrap: balance; }
 .restaurant-home:lang(vi) :is(h1, h2, h3) { line-height: 1.32; } /* room for stacked accents */
 .restaurant-home :is(h1, .rh-panel h2) { font-size: clamp(30px, 3vw, 43px); }
 .restaurant-home section[id] { scroll-margin-top: calc(var(--header) + 52px); } /* header + category bar */
@@ -61,7 +61,7 @@
   display: flex; flex-direction: column; padding: 64px 24px calc(24px + env(safe-area-inset-bottom));
   background: #17110e; color: #fff; overflow-y: auto;
 }
-.rh-mobile-menu > a { padding: 15px 0; border-bottom: 1px solid #ffffff2e; font-size: 30px; font-weight: 800; line-height: 1.2; text-transform: uppercase; }
+.rh-mobile-menu > a { padding: 15px 0; border-bottom: 1px solid #ffffff2e; font-size: 30px; font-weight: 700; line-height: 1.2; text-transform: uppercase; }
 .restaurant-home .rh-mobile-menu > a[aria-current] { color: var(--gold); }
 .rh-mobile-menu .rh-actions { max-width: none; margin-top: auto; padding-top: 32px; }
 .rh-mobile-menu .rh-button { gap: 10px; }
@@ -567,7 +567,7 @@
   font: 400 15px/1.55 'Be Vietnam Pro', sans-serif;
 }
 .rh-consent > div:first-child { flex: 1 1 420px; max-width: 760px; }
-.rh-consent h2 { margin: 0 0 4px; font-size: 17px; font-weight: 800; }
+.rh-consent h2 { margin: 0 0 4px; font-size: 17px; font-weight: 700; }
 .rh-consent p { margin: 0; }
 .rh-consent a { margin-right: 8px; color: inherit; text-decoration: underline; text-underline-offset: 3px; }
 .rh-consent fieldset { display: grid; gap: 8px; margin: 14px 0 0; padding: 0; border: 0; }
