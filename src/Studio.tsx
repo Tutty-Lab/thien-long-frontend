@@ -9,14 +9,14 @@ export async function api<T=unknown>(action:string,method='GET',body?:unknown):P
  return data;
 }
 export function useResource<T>(action:string,preview:boolean,initial:T){
- const [data,set]=useState<T>(initial),[revision,reload]=useState(0),[loading,setLoading]=useState(!preview);
+ const [data,set]=useState<T>(initial),[revision,reload]=useState(0),[error,setError]=useState(false),[loading,setLoading]=useState(!preview);
  useEffect(()=>{
   if(preview)return;
-  let current=true;setLoading(true);
-  api<T>(action).then(x=>{if(current)set(x)}).catch(e=>{if(current)toast.error(e.message)}).finally(()=>{if(current)setLoading(false)});
+  let current=true;setLoading(true);setError(false);
+  api<T>(action).then(x=>{if(current)set(x)}).catch(e=>{if(current){setError(true);toast.error(e.message)}}).finally(()=>{if(current)setLoading(false)});
   return ()=>{current=false};
  },[action,revision,preview]);
- return {data,set,refresh:()=>reload(n=>n+1),loading};
+ return {data,set,error,refresh:()=>reload(n=>n+1),loading};
 }
 export const langs=['de','vi','en'] as const;
 export function text(value:Localized|undefined,lang:string='vi'){return value?.[lang as keyof Localized]||value?.de||value?.vi||value?.en||''}
