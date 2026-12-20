@@ -83,7 +83,7 @@ export function HomePage({c, language}: PageProps) {
 
 /** /speisekarte/: head photo, category bar that stays in view, lunch posters, then every dish with its price.
     On phones the categories are folded up (about 250 dishes are too long to scroll) and open with a tap or from a link. */
-export function MenuPage({c, language}: PageProps) {
+export function MenuPage({c, language,header}: PageProps & {header?:React.ReactNode}) {
   const [current, setCurrent] = useState('');
   const [open, setOpen] = useState<string[]>([]);
   const show = (id: string) => setOpen(list => list.includes(id) ? list : [...list, id]);
@@ -117,10 +117,10 @@ export function MenuPage({c, language}: PageProps) {
   }, [current]);
 
   return <>
-    <section className="rh-head">
+    {header??<section className="rh-head">
       <img {...photoProps(photos.menuHead, '(max-width: 860px) 100vw, 66vw')} alt={c.menuPage.alt} fetchPriority="high"/>
       <div><h1>{c.menuPage.title}</h1><p>{c.menuPage.intro}</p><div className="rh-actions"><a className="rh-button" href={paths.order}>{c.order}</a><a className="rh-button rh-button-plain" href="#sushi">{c.toSushi}</a></div></div>
-    </section>
+    </section>}
     <nav ref={bar} className="rh-tabs" aria-label={c.categories}>{tabs.map(({id, label}) => <a key={id} href={`#${id}`} onClick={() => show(id)} aria-current={current === id ? 'true' : undefined}>{label}</a>)}</nav>
     <LunchRow c={c}/>
     <div className="rh-dishes">

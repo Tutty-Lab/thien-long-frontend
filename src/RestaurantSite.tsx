@@ -1,4 +1,6 @@
 // Frame of the public website: header, holiday notice, footer. The pages themselves are in site-pages.tsx.
+import {pageSlugs,PublicBlocks,seo,translate,usePublic} from './PublicBlocks';
+import type {SitePage} from './domain/pages-contract';
 import {useEffect, useState} from 'react';
 import {useTranslation} from 'react-i18next';
 import {MapPin, Phone} from 'lucide-react';
@@ -21,6 +23,9 @@ export function RestaurantSite({path}: {path: string}) {
   const language = languages.find(value => value === i18n.resolvedLanguage) ?? 'de';
   const c = copy[language];
   const {page, post, title} = pageInfo(path);
+  const slug=pageSlugs[page];
+  const cms=usePublic<SitePage>(slug?'page&slug='+slug:'');
+  const content=cms?.blocks.length?<PublicBlocks page={cms} language={language}/>:undefined;
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   // Starts as the finished HTML shows it, then the effect drops a notice that has expired since the build.
@@ -31,8 +36,9 @@ export function RestaurantSite({path}: {path: string}) {
 
   useEffect(() => {
     document.title = language === 'de' || post ? title : `${localTitle(page as Exclude<PageId, 'post'>, language)} | ${restaurant.name}`;
+    if(cms)seo(translate(cms.seo_title,language)||translate(cms.title,language),translate(cms.seo_description,language));
     document.documentElement.lang = page === 'imprint' || page === 'privacy' ? 'de' : language;
-  }, [language, page, post, title]);
+  }, [language, page, post, title,cms]);
 
   useEffect(() => {
     const onScroll = () => setScrolled(scrollY > 40);
@@ -90,8 +96,9 @@ export function RestaurantSite({path}: {path: string}) {
     </nav>}
 
     <main id="inhalt" inert={menuOpen}>
+      {content&&page!=='menu'?content:<>
       {page === 'home' && <HomePage {...pageProps}/>}
-      {page === 'menu' && <MenuPage {...pageProps}/>}
+      {page === 'menu' && <MenuPage {...pageProps} header={content}/>}
       {page === 'sushi' && <SushiPage {...pageProps}/>}
       {page === 'blog' && <BlogPage {...pageProps}/>}
       {post && <PostPage {...pageProps} post={post}/>}
@@ -100,6 +107,7 @@ export function RestaurantSite({path}: {path: string}) {
       {page === 'imprint' && <ImprintPage/>}
       {page === 'privacy' && <PrivacyPage/>}
       {page === 'notFound' && <NotFoundPage {...pageProps}/>}
+      </>}
     </main>
     {notice && <aside className="rh-notice" inert={menuOpen}><p>{c.closedNotice}</p></aside>}
 
