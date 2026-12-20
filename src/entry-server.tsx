@@ -7,4 +7,4 @@ import {RestaurantSite} from './RestaurantSite';
 export {pageInfo, routes, siteUrl} from './site-routes';
 
 // Same tree as in main.tsx, otherwise the browser cannot take the HTML over.
-export const render = (path: string) => renderToString(<><RestaurantSite path={path.replace(/\/+$/, '') || '/'}/><CookieConsent/></>);
+export const render = (path: string,snapshot?:import("./RestaurantSite").Snapshot) => renderToString(<><RestaurantSite snapshot={snapshot} path={path.replace(/\/+$/, '') || '/'}/><CookieConsent/></>);

@@ -37,11 +37,44 @@ function head({page, post, title, description, path, data}) {
   ].filter(Boolean).join('');
 }
 
+// Only read published public content. Build without a server keeps the static pages.
+const snapshots=new Map();
+const origin=process.env.PUBLIC_CONTENT_ORIGIN;
+const pick=x=>x?.de||x?.vi||x?.en;
+if(origin){
+ const get=async action=>{
+  const r=await fetch(new URL('/api/index?action='+action,origin),{signal:AbortSignal.timeout(15000)});
+  if(!r.ok)throw Error('Content API HTTP '+r.status);
+  return r.json();
+ };
+ for(const slug of ['home','speisekarte','kontakt','impressum','datenschutz']){
+  const page=await get('page&slug='+slug);
+  if(page)snapshots.set(slug==='home'?'/':'/'+slug+'/',{page});
+ }
+ for(let n=1;n<=10000;n++){
+  const posts=await get('posts&page='+n);
+  if(n===1)snapshots.set('/blog/',{posts});
+  for(const post of posts){
+   if(!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(post.slug)||post.status!=='published')throw Error('Invalid post snapshot');
+   const path='/blog/'+post.slug+'/';
+   if(!routes.includes(path))routes.push(path);
+   snapshots.set(path,{post});
+  }
+  if(posts.length<20)break;
+ }
+}
 function pageHtml(path) {
   const info = pageInfo(path);
+  const snapshot=snapshots.get(path),content=snapshot?.page||snapshot?.post;
+  if(content){
+   info.title=pick(content.seo_title)||pick(content.title)||info.title;
+   info.description=pick(content.seo_description)||pick(content.excerpt)||info.description;
+   if(snapshot.post){info.path=path;info.page='post';info.post=snapshot.post;info.data=null}
+  }
+  const payload=snapshot?'<script id="site-snapshot" type="application/json">'+JSON.stringify(snapshot).replace(/</g,'\\u003c')+'</script>':'';
   // React puts image preloads in front of the markup; they belong in <head>.
-  const [, preloads, body] = render(path).match(/^((?:<link [^>]*>)*)([\s\S]*)$/);
-  return fill(head(info) + preloads, `<div id="root" data-page="${info.page}">${body}</div>`);
+  const [, preloads, body] = render(path,snapshot).match(/^((?:<link [^>]*>)*)([\s\S]*)$/);
+  return fill(head(info) + preloads + payload, `<div id="root" data-page="${info.page}">${body}</div>`);
 }
 
 const orderHead = fill(head(pageInfo('/online-bestellen/')));

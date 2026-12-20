@@ -1,4 +1,6 @@
 // Frame of the public website: header, holiday notice, footer. The pages themselves are in site-pages.tsx.
+import {LivePost} from './LiveBlog';
+import type {Article} from './domain/posts-contract';
 import {pageSlugs,PublicBlocks,seo,translate,usePublic} from './PublicBlocks';
 import type {SitePage} from './domain/pages-contract';
 import {useEffect, useState} from 'react';
@@ -18,13 +20,17 @@ import './restaurant-home.css';
 const languages: Language[] = ['de', 'vi', 'en'];
 const noticeActive = () => new Date().toLocaleDateString('sv-SE') <= restaurant.closedDates[restaurant.closedDates.length - 1];
 
-export function RestaurantSite({path}: {path: string}) {
+export type Snapshot={page?:SitePage;post?:Article;posts?:Article[]};
+export function RestaurantSite({path,snapshot}: {path: string;snapshot?:Snapshot}) {
   const {i18n} = useTranslation();
   const language = languages.find(value => value === i18n.resolvedLanguage) ?? 'de';
   const c = copy[language];
   const {page, post, title} = pageInfo(path);
   const slug=pageSlugs[page];
-  const cms=usePublic<SitePage>(slug?'page&slug='+slug:'');
+  const cms=usePublic<SitePage>(slug?'page&slug='+slug:'',snapshot?.page);
+  const postSlug=/^\/blog\/([a-z0-9-]+)$/.exec(path)?.[1];
+  const articles=usePublic<Article[]>(page==='blog'?'posts':'',snapshot?.posts);
+  const article=usePublic<Article>(postSlug?'posts&slug='+postSlug:'',snapshot?.post);
   const content=cms?.blocks.length?<PublicBlocks page={cms} language={language}/>:undefined;
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -36,9 +42,10 @@ export function RestaurantSite({path}: {path: string}) {
 
   useEffect(() => {
     document.title = language === 'de' || post ? title : `${localTitle(page as Exclude<PageId, 'post'>, language)} | ${restaurant.name}`;
+    if(article)seo(translate(article.seo_title,language)||translate(article.title,language),translate(article.seo_description,language)||translate(article.excerpt,language));
     if(cms)seo(translate(cms.seo_title,language)||translate(cms.title,language),translate(cms.seo_description,language));
     document.documentElement.lang = page === 'imprint' || page === 'privacy' ? 'de' : language;
-  }, [language, page, post, title,cms]);
+  }, [language, page, post, title,cms,article]);
 
   useEffect(() => {
     const onScroll = () => setScrolled(scrollY > 40);
@@ -100,13 +107,13 @@ export function RestaurantSite({path}: {path: string}) {
       {page === 'home' && <HomePage {...pageProps}/>}
       {page === 'menu' && <MenuPage {...pageProps} header={content}/>}
       {page === 'sushi' && <SushiPage {...pageProps}/>}
-      {page === 'blog' && <BlogPage {...pageProps}/>}
-      {post && <PostPage {...pageProps} post={post}/>}
+      {page === 'blog' && <BlogPage {...pageProps} articles={articles}/>}
+      {article?<LivePost p={article} lang={language}/>:post && <PostPage {...pageProps} post={post}/>}
       {page === 'reserve' && <ReservePage {...pageProps}/>}
       {page === 'contact' && <ContactPage {...pageProps}/>}
       {page === 'imprint' && <ImprintPage/>}
       {page === 'privacy' && <PrivacyPage/>}
-      {page === 'notFound' && <NotFoundPage {...pageProps}/>}
+      {page === 'notFound' && !article && <NotFoundPage {...pageProps}/>}
       </>}
     </main>
     {notice && <aside className="rh-notice" inert={menuOpen}><p>{c.closedNotice}</p></aside>}

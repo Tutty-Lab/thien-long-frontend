@@ -3,7 +3,7 @@ import {existsSync} from 'node:fs';
 import {basename} from 'node:path';
 import {marked} from 'marked';
 
-export type Post = {slug: string; title: string; seoTitle: string; description: string; date: string; updated: string; image: string; alt: string; html: string};
+export type Post = {slug: string; title: string; seoTitle: string; description: string; date: string; updated: string; image: string; alt: string; markdown:string; html: string};
 
 const required = ['title', 'description', 'date', 'image', 'alt'] as const;
 
@@ -24,6 +24,6 @@ export function parsePost(file: string, source: string): Post {
   return {
     slug, title: fields.title, seoTitle: fields.seoTitle || fields.title, description: fields.description,
     date: fields.date, updated: fields.updated || fields.date, image: fields.image, alt: fields.alt,
-    html: marked.parse(body, {async: false}),
+    markdown:body, html: marked.parse(body, {async: false}),
   };
 }
