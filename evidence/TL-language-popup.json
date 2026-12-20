@@ -1,0 +1,42 @@
+{
+  "task_id": "TL-language-popup",
+  "specification": "Language popup on /speisekarte/#huhn",
+  "acceptance": "Below trigger, right aligned, in viewport, all options visible, Escape and language switch work",
+  "checks": [
+    {
+      "width": 1044,
+      "gap": 6.5,
+      "options": 3,
+      "escape": true,
+      "languageChange": true
+    },
+    {
+      "width": 1001,
+      "gap": 6.5,
+      "options": 3,
+      "escape": true,
+      "languageChange": true
+    },
+    {
+      "width": 768,
+      "gap": 6.5,
+      "options": 3,
+      "escape": true,
+      "languageChange": true
+    },
+    {
+      "width": 390,
+      "gap": 6.5,
+      "options": 3,
+      "escape": true,
+      "languageChange": true
+    },
+    {
+      "width": 320,
+      "gap": 6.5,
+      "options": 3,
+      "escape": true,
+      "languageChange": true
+    }
+  ]
+}

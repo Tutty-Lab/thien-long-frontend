@@ -71,7 +71,9 @@ export function RestaurantSite({path}: {path: string}) {
       <nav className="rh-nav" aria-label={c.navigation}>{links.map(({label, ...link}) => <a key={link.href} {...link}>{label}</a>)}</nav>
       <Select value={language} onValueChange={value => void i18n.changeLanguage(value)}>
         <SelectTrigger aria-label="Language / Sprache / Ngôn ngữ" className="rh-language"><SelectValue>{language.toUpperCase()}</SelectValue></SelectTrigger>
-        <SelectContent>{languages.map(value => <SelectItem key={value} value={value}>{value.toUpperCase()}</SelectItem>)}</SelectContent>
+        <SelectContent className="rh-language-menu" position="popper" align="end" sideOffset={2} collisionPadding={8}>
+          {languages.map(value => <SelectItem key={value} value={value}>{value.toUpperCase()}</SelectItem>)}
+        </SelectContent>
       </Select>
       <a className="rh-button rh-header-order" href={paths.order}>{c.order}</a>
       <a className="rh-button rh-button-plain rh-header-reserve" href={paths.reserve}>{c.reserve}</a>

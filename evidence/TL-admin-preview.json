@@ -1,0 +1,13 @@
+{
+  "task_id": "TL-admin-preview",
+  "specification": "Local admin UI with example data",
+  "acceptance": "Preview without API access, login retained on exit",
+  "views": 5,
+  "widths": [
+    1044,
+    390
+  ],
+  "previewApiCalls": 0,
+  "loginOnExit": true,
+  "productionPreviewRoute": false
+}

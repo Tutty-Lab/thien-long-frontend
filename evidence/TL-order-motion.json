@@ -1,0 +1,57 @@
+{
+  "task_id": "TL-order-motion",
+  "specification": "Smooth interactions on /online-bestellen/",
+  "acceptance": "Cart quantities and totals stay accurate, category and search work, reduced motion is respected",
+  "checks": [
+    {
+      "width": 1044,
+      "reducedMotion": "no-preference",
+      "effects": [
+        "om-heading",
+        "om-arrive",
+        "om-amount",
+        "om-expand"
+      ],
+      "cart": true,
+      "category": true,
+      "search": true
+    },
+    {
+      "width": 390,
+      "reducedMotion": "no-preference",
+      "effects": [
+        "om-arrive",
+        "om-heading",
+        "om-expand",
+        "om-amount"
+      ],
+      "cart": true,
+      "category": true,
+      "search": true
+    },
+    {
+      "width": 320,
+      "reducedMotion": "reduce",
+      "effects": [],
+      "cart": true,
+      "category": true,
+      "search": true
+    }
+  ],
+  "validation": {
+    "pricePosition": "stable",
+    "unitTests": 5,
+    "build": "passed",
+    "checkoutWidths": [
+      1366,
+      881,
+      812,
+      691,
+      497,
+      320,
+      390
+    ],
+    "orders": "mocked",
+    "initialBuild": "TS2339 on Element.offsetTop, fixed by measuring preceding content"
+  }
+}

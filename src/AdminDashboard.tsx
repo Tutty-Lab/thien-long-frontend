@@ -10,10 +10,21 @@ import {orderLabel,money,statusLabels,type Order} from './admin-data';
 import {Table,TableHeader,TableHead,TableBody,TableRow,TableCell} from '@/components/ui/table';
 import {Badge} from '@/components/ui/badge';
 type Bucket={hour:number;status:string;count:number;total_cents:number};
-export function AdminDashboard({orders,onOpen}:{orders:Order[];onOpen:(id:string)=>void}){
+export function AdminDashboard({orders,onOpen,preview}:{orders:Order[];preview:boolean;onOpen:(id:string)=>void}){
  const today=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Berlin'}).format(new Date());
  const [date,setDate]=useState(today),[rows,setRows]=useState<Bucket[]>([]),[loading,setLoading]=useState(true),[error,setError]=useState(''),[retry,setRetry]=useState(0);
- useEffect(()=>{const controller=new AbortController();let timer:ReturnType<typeof setTimeout>;const load=async()=>{setLoading(true);try{const r=await fetch('/api/index?action=admin-summary&date='+encodeURIComponent(date),{signal:controller.signal});if(!r.ok)throw Error(r.status===401?'Phiên đăng nhập hết hạn.':'Không tải được số liệu.');const data=await r.json();if(!controller.signal.aborted){setRows(data);setError('')}}catch(e){if(!controller.signal.aborted){setRows([]);setError((e as Error).message)}}finally{if(!controller.signal.aborted){setLoading(false);timer=setTimeout(load,15000)}}};void load();return()=>{controller.abort();clearTimeout(timer)}},[date,retry]);
+ const demoOrders=preview?orders:null;
+ useEffect(()=>{
+   if(demoOrders){
+     const day=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Berlin'});
+     const hour=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Berlin',hour:'2-digit',hourCycle:'h23'});
+     setRows(demoOrders.filter(order=>day.format(new Date(order.created_at))===date).map(order=>({
+       hour:Number(hour.format(new Date(order.created_at))),status:order.status,count:1,total_cents:order.total_cents
+     })));
+     setLoading(false);
+     return;
+   }
+   const controller=new AbortController();let timer:ReturnType<typeof setTimeout>;const load=async()=>{setLoading(true);try{const r=await fetch('/api/index?action=admin-summary&date='+encodeURIComponent(date),{signal:controller.signal});if(!r.ok)throw Error(r.status===401?'Phiên đăng nhập hết hạn.':'Không tải được số liệu.');const data=await r.json();if(!controller.signal.aborted){setRows(data);setError('')}}catch(e){if(!controller.signal.aborted){setRows([]);setError((e as Error).message)}}finally{if(!controller.signal.aborted){setLoading(false);timer=setTimeout(load,15000)}}};void load();return()=>{controller.abort();clearTimeout(timer)}},[date,retry,demoOrders]);
  const sum=(statuses?:string[])=>rows.filter(x=>!statuses||statuses.includes(x.status)).reduce((s,x)=>s+x.count,0);
  const metrics=[{label:'Giá trị đơn đã lấy',value:money(rows.filter(x=>x.status==='DONE').reduce((s,x)=>s+x.total_cents,0)),Icon:Euro},{label:'Đơn trong ngày',value:sum(),Icon:ShoppingBag},{label:'Đang xử lý',value:sum(['NEW','PREPARING','READY']),Icon:PackageCheck},{label:'Đã hủy',value:sum(['CANCELLED']),Icon:X}];
  const pending=orders.filter(o=>!['DONE','CANCELLED'].includes(o.status)).slice(0,5);

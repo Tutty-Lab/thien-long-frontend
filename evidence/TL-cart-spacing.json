@@ -1,0 +1,49 @@
+{
+  "task_id": "TL-cart-spacing",
+  "specification": "Compact category and basket headings and remove vertical padding on basket rows.",
+  "acceptance": "17px headings on desktop, 16px category on mobile, 14px gap between basket lines, no line padding.",
+  "checks": [
+    {
+      "width": 1044,
+      "reducedMotion": "no-preference",
+      "effects": [
+        "om-heading",
+        "om-arrive",
+        "om-amount",
+        "om-expand"
+      ],
+      "cart": true,
+      "category": true,
+      "search": true,
+      "categorySize": "17px",
+      "basketSize": "17px",
+      "cartGap": "14px",
+      "linePadding": "0px"
+    },
+    {
+      "width": 390,
+      "reducedMotion": "no-preference",
+      "effects": [
+        "om-arrive",
+        "om-heading",
+        "om-expand",
+        "om-amount"
+      ],
+      "cart": true,
+      "category": true,
+      "search": true,
+      "categorySize": "16px"
+    },
+    {
+      "width": 320,
+      "reducedMotion": "reduce",
+      "effects": [],
+      "cart": true,
+      "category": true,
+      "search": true,
+      "categorySize": "16px"
+    }
+  ],
+  "build": "passed",
+  "unitTestsPassed": 5
+}

@@ -1,6 +1,7 @@
 // Order app: /online-bestellen/ and /checkout. Loaded only there, so the public pages stay small.
 import {track} from './consent';
 import {translateMenuText} from './lib/menu-translations';
+import {CategoryRail} from './CategoryRail';
 import {QuantityControl} from './QuantityControl';
 import {Select,SelectContent,SelectItem,SelectTrigger} from '@/components/ui/select';
 
@@ -10,8 +11,8 @@ import {parseOrderReceipt,type OrderReceipt} from './lib/order-receipt';
 import {OrderSuccess} from './OrderSuccess';
 import {parsePublicMenu} from './lib/menu';
 import {pickAutoPromotion,isWithinWindow,berlinParts,type Promotion} from './domain/promotions';
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { Search, ShoppingBag, X, Soup, Tag, ChevronLeft, ChevronRight, MapPin } from 'lucide-react';
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Search, ShoppingBag, Soup, Tag, MapPin } from 'lucide-react';
 import {ReducedMotionConfig, useMotionTokens} from "@animate-ui/react/utils/motion";
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useTranslation } from 'react-i18next';
@@ -27,6 +28,26 @@ const legacyBunChaPhoto = 'https://lh3.googleusercontent.com/aida-public/AB6AXuA
 const offers:Record<string,number>={};
 const hasPhoto=(item:Item)=>item.image && !item.image.includes('logo_thien_long');
 const price=(x:Item)=>offers[x.id]??x.price;
+type QuantityChange=(id:string,delta:number,quantity:number)=>void;
+const MenuDish=memo(function MenuDish({item,quantity,eager,onChange}:{
+  item:Item;quantity:number;eager:boolean;onChange:QuantityChange
+}){
+  const {i18n}=useTranslation();
+  const text=(value:string)=>translateMenuText(value,i18n.resolvedLanguage||'vi');
+  const name=text(item.name);
+  return <article className="om-dish" data-selected={quantity>0 || undefined}>
+    {hasPhoto(item) && <img src={item.image} alt="" loading={eager?'eager':'lazy'} onError={event=>{event.currentTarget.hidden=true}}/>}
+    <div className="om-copy">
+      <h3>{name}</h3>
+      {item.description && <p>{text(item.description)}</p>}
+    </div>
+    <div className="om-price"><strong>{money(price(item))}</strong>
+      {price(item)<item.price && <del>{money(item.price)}</del>}
+    </div>
+    <QuantityControl quantity={quantity} name={name} onChange={delta=>onChange(item.id,delta,quantity)}/>
+  </article>;
+});
+
 function LanguagePicker(){
  const {i18n,t}=useTranslation();
  const language=i18n.resolvedLanguage??'vi';
@@ -84,7 +105,7 @@ export function Storefront(){
  useEffect(()=>{document.title=t('pageTitle')},[t]);
  const menuText=(value:string)=>translateMenuText(value,i18n.resolvedLanguage||'vi');
  const reduced=useReducedMotion();
- const [cat,setCat]=useState('Ưu đãi'),[query,setQuery]=useState(''),[cart,setCart]=useState<Record<string,number>>(() => {
+ const [query,setQuery]=useState(''),[cart,setCart]=useState<Record<string,number>>(() => {
    try {
      const saved = JSON.parse(sessionStorage.getItem('pickup-cart') ?? '{}');
      return Object.fromEntries(Object.entries(saved).filter((entry): entry is [string, number] => typeof entry[1] === 'number' && Number.isSafeInteger(entry[1]) && entry[1] > 0));
@@ -98,48 +119,21 @@ export function Storefront(){
    } catch { /* Storage can be unavailable in private browsing. */ }
  },[cart,mode,notes]);
  const sections=useMemo(()=>categories.map((name,index)=>({name,index,foods:liveItems.filter(x=>(name==='Ưu đãi'?offers[x.id]!==undefined:x.category===name)&&(x.name+' '+menuText(x.name)).toLocaleLowerCase().includes(query.toLocaleLowerCase()))})),[query,liveItems,categories,i18n.resolvedLanguage]);
- const rail=useRef<HTMLElement>(null);
- const behavior=reduced?'instant':'smooth';
  const categoryLabel=(name:string)=>defaultCategories.includes(name)?t('category'+defaultCategories.indexOf(name)):name;
- const visibleSections=sections.filter(section=>section.foods.length);
- useEffect(()=>{
-   const nodes=Array.from(document.querySelectorAll<HTMLElement>('[data-category]'));
-   if(!nodes.length) return;
-   const sync=()=>{
-     const threshold=window.innerWidth<=800?125:91;
-     let current=nodes[0];
-     for(const node of nodes){
-       if(node.getBoundingClientRect().top>threshold) break;
-       current=node;
-     }
-     setCat(current.dataset.category!);
-   };
-   sync();
-   window.addEventListener('scroll',sync,{passive:true});
-   return ()=>window.removeEventListener('scroll',sync);
- },[sections]);
- useEffect(()=>{
-   const nav=rail.current;
-   const active=nav?.querySelector<HTMLElement>('[aria-current=true]');
-   if(nav && active) nav.scrollTo({left:active.offsetLeft-(nav.clientWidth-active.offsetWidth)/2,behavior});
- },[cat,behavior,query]);
- const slide=(direction:number)=>{
-   const nav=rail.current;
-   if(nav) nav.scrollBy({left:direction*nav.clientWidth*.75,behavior});
- };
+ const visibleSections=useMemo(()=>sections.filter(section=>section.foods.length),[sections]);
  const count=Object.values(cart).reduce((a,b)=>a+b,0),total=liveItems.reduce((sum,x)=>sum+price(x)*(cart[x.id]??0),0);
  const now=berlinParts();
  const promoPick=promos.length?pickAutoPromotion(promos,{day:now.day,time:now.time,subtotalCents:Math.round(total*100),orderMode:mode}):null;
  const promoDiscount=promoPick?promoPick.discountCents/100:0;
  const payable=total-promoDiscount;
  const featuredPromo=promos.find(p=>(p.orderMode==='any'||p.orderMode===mode)&&isWithinWindow(p,now));
- const qty=(id:string,d:number)=>{
-   if(d<0 && cart[id]+d<=0){
+ const qty=useCallback<QuantityChange>((id,d,quantity)=>{
+   if(d<0 && quantity+d<=0){
      setNotes(prev=>{const next={...prev};delete next[id];return next});
-     if(editing===id)setEditing(null);
+     setEditing(current=>current===id?null:current);
    }
    setCart(c=>({...c,[id]:Math.max(0,(c[id]??0)+d)}));
- };
+ },[]);
  const lines=liveItems.filter(x=>cart[x.id]>0);
  const [touched,setTouched]=useState<Partial<Record<keyof typeof customer|'table',boolean>>>({});
  if (location.pathname.replace(/\/$/, '') === '/checkout') {
@@ -185,12 +179,12 @@ export function Storefront(){
                    {hasPhoto(item) && <img src={item.image} alt="" onError={event=>{event.currentTarget.hidden=true}}/>}
                  </div>
                  <h3>{name}</h3>
-                 <strong>{money(price(item)*cart[item.id])}</strong>
+                 <strong><span className="order-amount" key={cart[item.id]}>{money(price(item)*cart[item.id])}</span></strong>
                  <button type="button" className="pc-line-note" aria-expanded={editing===item.id}
                    aria-label={t('note')+' · '+name} onClick={()=>setEditing(editing===item.id?null:item.id)}>
                    <PencilLine size={14}/><span>{(editing===item.id?'':notes[item.id]?.trim())||t('note')}</span>
                  </button>
-                 <QuantityControl name={name} quantity={cart[item.id]} onChange={delta=>qty(item.id,delta)}/>
+                 <QuantityControl name={name} quantity={cart[item.id]} onChange={delta=>qty(item.id,delta,cart[item.id])}/>
                  <AnimatePresence initial={false}>
                    {editing===item.id && <motion.div className="pc-line-editor"
                      initial={{height:0,opacity:0}} animate={{height:'auto',opacity:1}} exit={{height:0,opacity:0}}
@@ -250,7 +244,7 @@ export function Storefront(){
                {promoDiscount>0 && <div className="pc-saving"><dt>{promoPick?.promo.name}</dt><dd>−{money(promoDiscount)}</dd></div>}
              </dl>
              <div className="pc-pay">
-               <div aria-live="polite"><span>{t('total')}</span><strong>{money(payable)}</strong></div>
+               <div aria-live="polite"><span>{t('total')}</span><strong><span className="order-amount" key={payable}>{money(payable)}</span></strong></div>
                {message && <p role="alert">{t(message)}</p>}
                <motion.button className="pc-primary" type="submit" disabled={sending || !validContact}
                  whileTap={{scale:0.98}} transition={spring.press}>{t(sending?'sending':atTable?'sendToTable':'placeOrder')}</motion.button>
@@ -262,7 +256,7 @@ export function Storefront(){
    </main></ReducedMotionConfig>;
  }
  const checkout=()=>location.assign('/checkout');
- return <div className="order-menu">
+ return <ReducedMotionConfig><div className="order-menu">
    <header className="om-cover">
      <div className="om-wrap">
        <div className="om-tools">
@@ -280,57 +274,58 @@ export function Storefront(){
    </div>}
    <div className="om-toolbar">
      <div className="om-wrap">
-       <label className="om-search"><Search size={18}/><input type="search" value={query} onChange={e=>{setQuery(e.target.value);if(e.target.getBoundingClientRect().top<50) window.scrollTo(0,document.querySelector(".om-cover")?.clientHeight??0)}} placeholder={t('search')} aria-label={t('search')}/></label>
-       {visibleSections.length>0 && <div className="om-navigation">
-         <button onClick={()=>slide(-1)} aria-label={t('previousCategories')}><ChevronLeft size={19}/></button>
-         <nav ref={rail} aria-label={t('categories')} className="om-tabs">
-           {visibleSections.map(({name,index})=><button key={name} aria-current={cat===name?'true':undefined}
-             onClick={()=>document.getElementById('category-'+index)?.scrollIntoView({behavior})}>
-             {index===0 && <Tag size={15}/>}{categoryLabel(name)}
-           </button>)}
-         </nav>
-         <button onClick={()=>slide(1)} aria-label={t('nextCategories')}><ChevronRight size={19}/></button>
-       </div>}
+       <label className="om-search"><Search size={18}/>
+         <input type="search" value={query} onChange={event=>{
+           setQuery(event.target.value);
+           const before=event.target.closest('.om-toolbar')?.previousElementSibling;
+           const bottom=before?.getBoundingClientRect().bottom;
+           if(bottom!==undefined && bottom<0) window.scrollBy({top:bottom,behavior:'instant'});
+         }} placeholder={t('search')} aria-label={t('search')}/>
+       </label>
+       {visibleSections.length>0 && <CategoryRail sections={visibleSections} label={categoryLabel}/>}
      </div>
    </div>
    <div className="om-wrap om-layout">
-     <main className="om-catalog">
+     <main className="om-catalog" data-filtered={query.length>0 || undefined}>
        {menuError ? <p role="alert">{t(menuError)}</p> : !ready || !visibleSections.length ?
          <p role="status">{t(!ready?'menuLoading':liveItems.length?'empty':'menuUnavailable')}</p> :
          visibleSections.map(section=><section id={'category-'+section.index} data-category={section.name} key={section.name}>
            <h2>{categoryLabel(section.name)}</h2>
-           {section.foods.map(item=>{
-             const name=menuText(item.name);
-             const photo=hasPhoto(item);
-             return <article key={item.id} className="om-dish">
-               {photo && <img src={item.image} alt="" loading={section.index===0?'eager':'lazy'} onError={event=>{event.currentTarget.hidden=true}}/>}
-               <div className="om-copy">
-                 <h3>{name}</h3>
-                 {item.description && <p>{menuText(item.description)}</p>}
-               </div>
-               <div className="om-price"><strong>{money(price(item))}</strong>
-                 {price(item)<item.price && <del>{money(item.price)}</del>}
-               </div>
-               <QuantityControl quantity={cart[item.id]??0} name={name} onChange={delta=>qty(item.id,delta)}/>
-             </article>
-           })}
+           {section.foods.map(item=><MenuDish key={item.id} item={item} quantity={cart[item.id]??0}
+             eager={section.index===0} onChange={qty}/>)}
          </section>)}
      </main>
      <aside className="om-basket">
        <h2><ShoppingBag size={22}/>{t('cart')}</h2>
-       {!lines.length ? <div className="om-empty"><Soup size={52} strokeWidth={1.3}/><p>{t('emptyCart')}</p></div> :
-         <div className="om-lines">{lines.map(item=><div className="om-line" key={item.id}>
-           <strong>{menuText(item.name)}</strong><b>{money(price(item)*cart[item.id])}</b>
-           <QuantityControl name={menuText(item.name)} quantity={cart[item.id]} onChange={delta=>qty(item.id,delta)}/>
-           <button aria-label={t('remove')+' '+menuText(item.name)} onClick={()=>qty(item.id,-cart[item.id])}><X size={16}/></button>
-         </div>)}</div>}
+       <div className="om-cart-content">
+         <AnimatePresence initial={false} mode="popLayout">
+         {!lines.length ? <motion.div className="om-empty" key="empty"
+           initial={reduced?false:{opacity:0,y:6}} animate={{opacity:1,y:0}}
+           exit={{opacity:0}} transition={reduced?transition.instant:transition.fade}><Soup size={52} strokeWidth={1.3}/><p>{t('emptyCart')}</p></motion.div> :
+         <motion.div key="items" className="om-lines" layoutScroll exit={{opacity:0}} transition={reduced?transition.instant:transition.fade}>
+           <AnimatePresence mode="popLayout">
+           {lines.map(item=><motion.div className="om-line" key={item.id} layout={reduced?false:'position'}
+             initial={reduced?false:{opacity:0,y:10}} animate={{opacity:1,y:0}}
+             exit={{opacity:0,x:reduced?0:12}} transition={reduced?transition.instant:{layout:spring.reflow,y:spring.pop,opacity:transition.fade}}>
+           <strong>{menuText(item.name)}</strong><b><span className="order-amount" key={cart[item.id]}>{money(price(item)*cart[item.id])}</span></b>
+           <QuantityControl name={menuText(item.name)} quantity={cart[item.id]} onChange={delta=>qty(item.id,delta,cart[item.id])}/>
+         </motion.div>)}
+           </AnimatePresence>
+         </motion.div>}
+         </AnimatePresence>
+       </div>
        {promoDiscount>0 && <p className="om-saving">{promoPick?.promo.name}<b>−{money(promoDiscount)}</b></p>}
-       <div className="om-total" aria-live="polite"><b>{t('total')}</b><strong>{money(payable)}</strong></div>
-       <button className="om-pay" disabled={!lines.length} onClick={checkout}>{t('checkoutPage')}</button>
+       <motion.div layout={reduced?false:"position"} transition={spring.reflow} className="om-total" aria-live="polite"><b>{t('total')}</b><strong><span className="order-amount" key={payable}>{money(payable)}</span></strong></motion.div>
+       <motion.button layout={reduced?false:"position"} transition={spring.reflow} className="om-pay" disabled={!lines.length} onClick={checkout}>{t('checkoutPage')}</motion.button>
      </aside>
    </div>
-   {lines.length>0 && <footer className="om-mobile">
-     <button className="om-pay" onClick={checkout}><ShoppingBag size={19}/>{count} · {t('checkoutPage')}<strong>{money(payable)}</strong></button>
-   </footer>}
- </div>
+   <AnimatePresence>
+   {lines.length>0 && <motion.footer className="om-mobile"
+     initial={reduced?false:{y:'100%'}} animate={{y:0}}
+     exit={{y:reduced?0:'100%',opacity:0,transition:reduced?transition.instant:transition.drawerOut}}
+     transition={reduced?transition.instant:spring.toast}>
+     <button className="om-pay" onClick={checkout}><ShoppingBag size={19}/><span className="order-amount" key={count}>{count}</span> · {t('checkoutPage')}<strong><span className="order-amount" key={payable}>{money(payable)}</span></strong></button>
+   </motion.footer>}
+   </AnimatePresence>
+ </div></ReducedMotionConfig>
 }

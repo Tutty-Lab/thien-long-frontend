@@ -1,0 +1,59 @@
+{
+  "task_id": "TL-basket-controls",
+  "specification": "Right align quantity below price and remove separate cross button",
+  "acceptance": "No visible scrollbar, long baskets remain scrollable, two buttons per row",
+  "tests": [
+    {
+      "width": 1489,
+      "scrollbar": "none",
+      "overflow": 0,
+      "rows": [
+        [
+          6,
+          0,
+          2
+        ],
+        [
+          6,
+          0,
+          2
+        ]
+      ]
+    },
+    {
+      "width": 1044,
+      "scrollbar": "none",
+      "overflow": 0,
+      "rows": [
+        [
+          6,
+          0,
+          2
+        ],
+        [
+          6,
+          0,
+          2
+        ]
+      ]
+    },
+    {
+      "width": 812,
+      "scrollbar": "none",
+      "overflow": 0,
+      "rows": [
+        [
+          6,
+          0,
+          2
+        ],
+        [
+          6,
+          0,
+          2
+        ]
+      ]
+    }
+  ],
+  "longBasketScrollable": true
+}

@@ -50,6 +50,15 @@
 .rh-nav a { padding: 6px 0; border-bottom: 2px solid transparent; transition: border-color .2s; }
 .rh-nav a:is(:hover, [aria-current]) { border-color: var(--lacquer); }
 .restaurant-home .rh-language { width: 72px; height: 46px; border: 1px solid transparent; border-radius: 0; background: transparent; box-shadow: none; font-weight: 700; }
+.rh-language[data-state="open"] svg { transform: rotate(180deg); }
+.rh-language-menu {
+  min-width: 88px; border: 1px solid #23100a1f; border-radius: 12px;
+  background: #fff; color: #23100a; box-shadow: 0 6px 20px #23100a1a;
+  font-family: 'Be Vietnam Pro', sans-serif; font-weight: 600;
+}
+.rh-language-menu [data-slot="select-item"] { min-height: 40px; border-radius: 8px; cursor: pointer; }
+.rh-language-menu [data-state="checked"] { color: #9d1220; background: #fcf1ef; }
+.rh-language-menu [data-highlighted] { color: #23100a; background: #fff2d9; }
 .rh-header .rh-button { white-space: nowrap; }
 .rh-burger { display: none; position: relative; width: 44px; height: 44px; padding: 0; border: 0; background: transparent; }
 .rh-burger span { position: absolute; left: 6px; right: 6px; top: 17px; height: 2px; background: var(--ink); transition: transform .2s, top .2s; }
