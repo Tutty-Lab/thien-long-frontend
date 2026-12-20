@@ -1,4 +1,5 @@
 // Frame of the public website: header, holiday notice, footer. The pages themselves are in site-pages.tsx.
+import {SiteNotices} from './SiteNotices';
 import {ContactForm} from './ContactForm';
 import {LivePost} from './LiveBlog';
 import type {Article} from './domain/posts-contract';
@@ -80,6 +81,7 @@ export function RestaurantSite({path,snapshot}: {path: string;snapshot?:Snapshot
 
   return <div className="restaurant-home">
     <a className="rh-skip" href="#inhalt">{c.skip}</a>
+    <SiteNotices language={language}/>
     <header className={`rh-header${scrolled || page !== 'home' ? ' is-compact' : ''}`}>
       <a className="rh-brand" href={paths.home} aria-label={restaurant.name}><img src="/restaurant/logo-thien-long-tile.svg" width="130" height="165" alt=""/></a>
       <nav className="rh-nav" aria-label={c.navigation}>{links.map(({label, ...link}) => <a key={link.href} {...link}>{label}</a>)}</nav>

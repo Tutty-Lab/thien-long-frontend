@@ -18,7 +18,7 @@ export function usePublic<T>(action:string,initial?:T){
  useEffect(()=>{
  if(!action)return;
  const controller=new AbortController();
- fetch('/api/index?action='+action,{signal:controller.signal}).then(r=>{if(!r.ok)throw Error();return r.json()}).then(x=>{if(!controller.signal.aborted)set(x)}).catch(()=>{});
+ fetch('/api/index?action='+action,{signal:controller.signal}).then(r=>{if(r.status===404)return undefined;if(!r.ok)throw Error();return r.json()}).then(x=>{if(!controller.signal.aborted)set(x)}).catch(()=>{});
  return ()=>controller.abort();
  },[action]);
  return data;
