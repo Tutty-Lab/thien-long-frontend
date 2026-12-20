@@ -1,4 +1,5 @@
 // Frame of the public website: header, holiday notice, footer. The pages themselves are in site-pages.tsx.
+import {ContactForm} from './ContactForm';
 import {LivePost} from './LiveBlog';
 import type {Article} from './domain/posts-contract';
 import {pageSlugs,PublicBlocks,seo,translate,usePublic} from './PublicBlocks';
@@ -115,6 +116,7 @@ export function RestaurantSite({path,snapshot}: {path: string;snapshot?:Snapshot
       {page === 'privacy' && <PrivacyPage/>}
       {page === 'notFound' && !article && <NotFoundPage {...pageProps}/>}
       </>}
+      {page==='contact'&&<ContactForm {...pageProps}/>}
     </main>
     {notice && <aside className="rh-notice" inert={menuOpen}><p>{c.closedNotice}</p></aside>}
 
