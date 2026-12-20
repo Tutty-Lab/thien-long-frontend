@@ -1,7 +1,7 @@
-import {useEffect, useRef, useState, type FormEvent} from 'react';
+import {useEffect, useRef, useState} from 'react';
 import menuData from './data/speisekarte.json';
 import {ChevronDown} from 'lucide-react';
-import {track} from './consent';
+import {BookingForm} from './BookingForm';
 import {categoryPhotos, dishCards, nearby, paths, photos, restaurant, routeFrom, sushiGallery} from './landing-content';
 import {photoProps, srcSet} from './photo-sizes';
 import {CardRow, ContactLinks, Cravings, Hours, LunchRow, Photo, lowestPrice, type PageProps} from './site-parts';
@@ -187,45 +187,14 @@ function Codes({value}: {value: string}) {
   return <sup className="rh-dish-codes">{value}</sup>;
 }
 
-export function ReservePage({c}: PageProps) {
-  const [today, setToday] = useState('');
-  const [date, setDate] = useState('');
-  const [sent, setSent] = useState(false);
-  const f = c.form;
-  useEffect(() => setToday(new Date().toLocaleDateString('sv-SE')), []);
-  const closed = restaurant.closedDates.includes(date);
-  const times = date && !closed ? slots(new Date(`${date}T12:00`).getDay()) : [];
-
-  // No reservation API yet: the request goes out as an e-mail from the guest's own mail app, nothing is stored here.
-  const submit = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    const value = (name: string) => String(new FormData(event.currentTarget).get(name) ?? '').trim();
-    const day = new Date(`${date}T12:00`).toLocaleDateString('de-DE', {weekday: 'long', day: '2-digit', month: '2-digit', year: 'numeric'});
-    const lines = ['Guten Tag,', '', 'ich möchte gern einen Tisch reservieren:', '', `Datum: ${day}`, `Uhrzeit: ${value('time')} Uhr`, `Personen: ${value('people')}`, `Name: ${value('name')}`, `Telefon: ${value('phone')}`, ...(value('note') ? [`Wünsche: ${value('note')}`] : []), '', 'Bitte bestätigen Sie mir die Reservierung.'];
-    location.href = `mailto:${restaurant.email}?subject=${encodeURIComponent(`Reservierung ${day}, ${value('time')} Uhr`)}&body=${encodeURIComponent(lines.join('\r\n'))}`;
-    setSent(true);
-    track('reserve');
-  };
-
+export function ReservePage({c,language}: PageProps) {
   return <>
     <div className="rh-reserve">
       <section className="rh-panel">
         <h1>{c.reservePage.title}</h1>
         <p>{c.reservePage.intro}</p>
         <a className="rh-button rh-call" href={restaurant.phoneHref}><span>{c.reserveCall}</span> {restaurant.phone}</a>
-        <form onSubmit={submit}>
-          <label>{f.date}<input type="date" name="date" required min={today || undefined} value={date} onChange={event => setDate(event.target.value)}/></label>
-          <label>{f.time}<select name="time" required disabled={!times.length} key={date} defaultValue="">
-            <option value="" disabled>{closed ? f.closed : date ? '–' : f.pickDate}</option>
-            {times.map(time => <option key={time}>{time}</option>)}
-          </select></label>
-          <label>{f.people}<input type="number" name="people" required min="1" max="120" defaultValue="2" inputMode="numeric"/></label>
-          <label>{f.phone}<input type="tel" name="phone" required autoComplete="tel"/></label>
-          <label className="is-wide">{f.name}<input name="name" required autoComplete="name"/></label>
-          <label className="is-wide">{f.note}<textarea name="note" rows={3}/></label>
-          <button className="rh-button rh-button-plain is-wide">{f.submit}</button>
-          <p className="is-wide" role="status">{sent ? <>{f.sent} <a href={restaurant.phoneHref}>{restaurant.phone}</a></> : f.hint}</p>
-        </form>
+        <BookingForm c={c} language={language}/>
       </section>
       <div className="rh-photo"><img {...photoProps(photos.reserve, '(max-width: 860px) 100vw, 50vw')} alt={c.reservePage.alt} fetchPriority="high"/></div>
     </div>
@@ -265,17 +234,6 @@ export function ContactPage({c}: PageProps) {
     </div>
   </section>
   </>;
-}
-
-/** Every half hour while the restaurant is open, the last one an hour before closing. */
-function slots(day: number) {
-  const minutes = (time: string) => Number(time.slice(0, 2)) * 60 + Number(time.slice(3));
-  const ranges = restaurant.openings.find(({days}) => days.includes(day))?.times ?? [];
-  return ranges.flatMap(([from, to]) => {
-    const list: string[] = [];
-    for (let at = minutes(from); at <= minutes(to) - 60; at += 30) list.push(`${String(Math.floor(at / 60)).padStart(2, '0')}:${String(at % 60).padStart(2, '0')}`);
-    return list;
-  });
 }
 
 export function NotFoundPage({c}: PageProps) {
