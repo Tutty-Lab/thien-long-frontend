@@ -192,7 +192,7 @@ export function ReservePage({c,language}: PageProps) {
     <div className="rh-reserve">
       <section className="rh-panel">
         <h1>{c.reservePage.title}</h1>
-        <p>{c.reservePage.intro}</p>
+        <p>{{de:'Rufen Sie uns für eine Tischreservierung an.',vi:'Gọi cho nhà hàng để đặt bàn.',en:'Call the restaurant to book a table.'}[language]}</p>
         <a className="rh-button rh-call" href={restaurant.phoneHref}><span>{c.reserveCall}</span> {restaurant.phone}</a>
         <BookingForm c={c} language={language}/>
       </section>

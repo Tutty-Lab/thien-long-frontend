@@ -22,7 +22,8 @@ const assert=require('node:assert/strict');
     for(const width of [1044,390]){
       await page.setViewportSize({width,height:901});
       for(const [index,selector] of views.entries()){
-        await page.locator('.ad-sidebar nav button').nth(index).click();
+        if(index===4&&width<=960){await page.locator('.ad-more').click();await page.locator('.ad-extra-pages [data-page=settings]').click()}
+        else await page.locator('.ad-sidebar nav button').nth(index).click();
         await page.locator(selector).first().waitFor();
         assert.equal(await page.locator('.ad-error').count(),0);
         assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth),0);

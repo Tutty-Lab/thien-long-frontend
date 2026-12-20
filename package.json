@@ -9,6 +9,8 @@
     "preview": "vite preview --host 127.0.0.1 --port 5174 --strictPort",
     "test": "tsx --test tests/*.test.ts",
     "test:checkout": "node scripts/check-checkout.cjs",
+    "test:prerender": "node scripts/check-prerender.mjs",
+    "test:buildout": "node scripts/check-buildout.cjs",
     "test:admin": "node scripts/check-admin.cjs"
   },
   "dependencies": {

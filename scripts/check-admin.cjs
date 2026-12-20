@@ -8,6 +8,8 @@ const fixtures={
   'admin-menu':[item], 'admin-categories':[{name:'Món chính'},{name:'SUSHI - SANDWICHES (je 4 Stück)'}],
   'admin-option-groups':[],
   'admin-promotions':[{id:'example',name:'Giảm giá cuối tuần',description:'',type:'cart_percent',percent:10,amount_cents:0,min_order_cents:0,orderMode:'pickup',customer:'any',oncePerCustomer:false,exclusive:false,display:'always',days:[],fromTime:'10:00',toTime:'15:00',coupon:'',active:true,used:1}],
+  'admin-counts':{reservations:1,forms:1},
+  'admin-reservation-settings':{reservations_enabled:false,slot_minutes:30,max_party:10,lead_minutes:60,window_days:30,capacity_per_slot:null,schedule:Array.from({length:7},()=>[])},
   'admin-settings':{name:'Thiên Long',address:'Test',phone:'0123456789',preparation_minutes:20,accepting:true,acceptSchedule:Array.from({length:7},()=>[['10:00','20:00']])}
 };
 (async()=>{
@@ -55,7 +57,8 @@ const fixtures={
     const names=['dashboard','orders','catalog','promotions','settings'];
     const selectors=['.ad-pending','.ad-order','.ad-menu-table tbody td','.ad-promo-table tbody td','.ad-accept-win'];
     for(const [i,name] of names.entries()){
-      await page.locator('.ad-sidebar nav button').nth(i).click();
+      if(i===4&&page.viewportSize().width<=960){await page.locator('.ad-more').click();await page.locator('.ad-extra-pages [data-page=settings]').click()}
+      else await page.locator('.ad-sidebar nav button').nth(i).click();
       await check(name,selectors[i]);
       const action={orders:'.ad-order',catalog:'.ad-action-row button:last-child',promotions:'.ad-action-row button:last-child'}[name];
       if(action){

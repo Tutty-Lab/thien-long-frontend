@@ -6,8 +6,9 @@ import {dirname, join} from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
-const dist = join(root, 'dist');
-const serverBuild = join(root, 'node_modules/.prerender');
+const fixture=process.env.BUILDOUT_FIXTURE==='1';
+const dist = join(root, fixture?'output/prerender-check':'dist');
+const serverBuild = join(root, fixture?'node_modules/.prerender-check':'node_modules/.prerender');
 const {pageInfo, render, routes, siteUrl} = await import(pathToFileURL(join(serverBuild, 'entry-server.js')).href);
 
 const template = await readFile(join(dist, 'index.html'), 'utf8');
@@ -69,7 +70,7 @@ function pageHtml(path) {
   if(content){
    info.title=pick(content.seo_title)||pick(content.title)||info.title;
    info.description=pick(content.seo_description)||pick(content.excerpt)||info.description;
-   if(snapshot.post){info.path=path;info.page='post';info.post=snapshot.post;info.data=null}
+   if(snapshot.post){info.description=info.description||pick(content.body)?.slice(0,155)||info.title;info.path=path;info.page='post';info.post=snapshot.post;info.data=null}
   }
   const payload=snapshot?'<script id="site-snapshot" type="application/json">'+JSON.stringify(snapshot).replace(/</g,'\\u003c')+'</script>':'';
   // React puts image preloads in front of the markup; they belong in <head>.
@@ -84,6 +85,7 @@ for (const path of routes) {
 }
 await write('menu/index.html', orderHead); // old address of the order app, canonical is /online-bestellen/
 await write('404.html', pageHtml('/404'));
+await write('blog-shell.html',fill(emptyTitle));
 await write('app.html', fill(`${emptyTitle}<meta name="robots" content="noindex"/>`));
 await write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${routes.map(path => { const {post} = pageInfo(path); return `  <url><loc>${siteUrl}${path}</loc>${post ? `<lastmod>${post.updated}</lastmod>` : ''}</url>`; }).join('\n')}\n</urlset>\n`);
 await write('robots.txt', `User-agent: *\nDisallow: /admin\nDisallow: /checkout\nDisallow: /api/\n\nSitemap: ${siteUrl}/sitemap.xml\n`);

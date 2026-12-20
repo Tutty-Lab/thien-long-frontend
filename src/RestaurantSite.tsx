@@ -16,7 +16,7 @@ import {BlogPage, PostPage} from './blog-pages';
 import {ContactPage, HomePage, MenuPage, NotFoundPage, ReservePage, SushiPage} from './site-pages';
 import {Hours, Social} from './site-parts';
 import {useReveal} from './reveal';
-import {pageInfo, type PageId} from './site-routes';
+import {siteUrl,pageInfo, type PageId} from './site-routes';
 import './restaurant-home.css';
 
 const languages: Language[] = ['de', 'vi', 'en'];
@@ -29,7 +29,10 @@ export function RestaurantSite({path,snapshot}: {path: string;snapshot?:Snapshot
   const c = copy[language];
   const {page, post, title} = pageInfo(path);
   const slug=pageSlugs[page];
-  const cms=usePublic<SitePage>(slug?'page&slug='+slug:'',snapshot?.page);
+  const published=usePublic<SitePage>(slug?'page&slug='+slug:'',snapshot?.page);
+  const preview=typeof window!=='undefined'&&new URLSearchParams(location.search).get('preview')==='1';
+  const draft=usePublic<SitePage>(slug&&preview?'admin-pages&slug='+slug:'');
+  const cms=draft||published;
   const postSlug=/^\/blog\/([a-z0-9-]+)$/.exec(path)?.[1];
   const articles=usePublic<Article[]>(page==='blog'?'posts':'',snapshot?.posts);
   const article=usePublic<Article>(postSlug?'posts&slug='+postSlug:'',snapshot?.post);
@@ -44,6 +47,10 @@ export function RestaurantSite({path,snapshot}: {path: string;snapshot?:Snapshot
 
   useEffect(() => {
     document.title = language === 'de' || post ? title : `${localTitle(page as Exclude<PageId, 'post'>, language)} | ${restaurant.name}`;
+    if(article&&postSlug){
+      const canonical=document.querySelector<HTMLLinkElement>('link[rel="canonical"]')??document.head.appendChild(document.createElement('link'));
+      canonical.rel='canonical';canonical.href=siteUrl+'/blog/'+article.slug+'/';
+    }
     if(article)seo(translate(article.seo_title,language)||translate(article.title,language),translate(article.seo_description,language)||translate(article.excerpt,language));
     if(cms)seo(translate(cms.seo_title,language)||translate(cms.title,language),translate(cms.seo_description,language));
     document.documentElement.lang = page === 'imprint' || page === 'privacy' ? 'de' : language;
@@ -81,6 +88,7 @@ export function RestaurantSite({path,snapshot}: {path: string;snapshot?:Snapshot
 
   return <div className="restaurant-home">
     <a className="rh-skip" href="#inhalt">{c.skip}</a>
+    {draft&&<aside className="site-notice">Xem trước · {slug}</aside>}
     <SiteNotices language={language}/>
     <header className={`rh-header${scrolled || page !== 'home' ? ' is-compact' : ''}`}>
       <a className="rh-brand" href={paths.home} aria-label={restaurant.name}><img src="/restaurant/logo-thien-long-tile.svg" width="130" height="165" alt=""/></a>

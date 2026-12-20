@@ -1,0 +1,159 @@
+const { chromium } = require('playwright');
+const assert = require('node:assert/strict');
+(async () => {
+  const browser = await chromium.launch();
+  try {
+    const page = await browser.newPage({ baseURL: 'http://127.0.0.1:5174', reducedMotion: 'reduce' });
+    page.setDefaultTimeout(8000);
+    const requests = [],
+      errors = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    let admin = true,
+      enabled = false;
+    const article = {
+      id: '1',
+      slug: 'test-post',
+      status: 'published',
+      title: { de: 'Testtitel' },
+      body: { de: '**Berlin**' },
+      seo_title: { de: 'Test SEO' },
+    };
+    await page.route('**/api/**', (route) => {
+      const action = new URL(route.request().url()).searchParams.get('action');
+      if (admin) {
+        requests.push(action);
+        return route.abort();
+      }
+      const json =
+        enabled && action === 'reservation-availability'
+          ? {
+              lastDate: '2099-12-01',
+              max_party: 5,
+              slots: [{ at: '2099-10-01T10:00:00.000Z', time: '12:00', remaining: 3 }],
+            }
+          : action === 'reservations'
+            ? { id: 'sample-id' }
+            : action === 'announcements'
+              ? [
+                  {
+                    id: '1',
+                    kind: 'popup',
+                    active: true,
+                    dismissible: true,
+                    content: { title: { de: 'Hallo Berlin' } },
+                  },
+                ]
+              : action === 'posts'
+                ? article
+                : action === 'contact'
+                  ? { ok: true }
+                  : null;
+      return route.fulfill({ json, status: !enabled && action === 'reservation-availability' ? 403 : 200 });
+    });
+    const widths = [1489, 1044, 390, 320];
+    const check = async (name) => {
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+      assert.equal(overflow, 0, name + ' overflow ' + overflow);
+    };
+    await page.goto('/admin/preview');
+    await page.locator('.ad-preview').waitFor();
+    for (const width of widths) {
+      await page.setViewportSize({ width, height: 901 });
+      for (let i = 5; i < 12; i++) {
+        const nav = page.locator('.ad-sidebar nav button').nth(i);
+        if (width <= 960) {
+          await page.locator('.ad-more').click();
+          await page
+            .locator('.ad-extra-pages [data-page="' + (await nav.getAttribute('data-page')) + '"]')
+            .click();
+          await page.locator('.ad-extra-pages').waitFor({ state: 'detached' });
+        } else await nav.click();
+        const title = page.locator('.studio h1').first();
+        await title.waitFor();
+        if (i === 5 && width === 1489) {
+          const fixture = 'public/restaurant/bun-cha.jpg';
+          await page.locator('.studio input[type=file]').setInputFiles([fixture, fixture]);
+          await page.locator('.media-grid .tile').nth(2).waitFor();
+          await page.locator('.zoom-media').first().click();
+          await page.getByRole('dialog').waitFor();
+          await page.keyboard.press('Escape');
+          await page.getByRole('dialog').waitFor({ state: 'detached' });
+        }
+        if (i === 7) {
+          await page.locator('[aria-label="Thêm khối"]').selectOption('hero');
+          await page.locator('[aria-label="Tiêu đề de"]').fill('Willkommen');
+        }
+        if (i === 8) await page.getByText('+ Viết bài').click();
+        if (i === 11) await page.getByText('+ Tạo thông báo').click();
+        if (i === 10) {
+          await page.getByText('30 ngày').click();
+          if (width === 1489) {
+            const download = page.waitForEvent('download');
+            await page.getByText('Xuất CSV').click();
+            const file = await download;
+            assert.match(file.suggestedFilename(), /^bao-cao-/);
+            assert.match(await require('node:fs/promises').readFile(await file.path(), 'utf8'), /1300/);
+          }
+        }
+        if (i === 6) {
+          await page.getByText('Lịch tuần').click();
+          assert.equal(await page.locator('.booking-week button').count(), 7);
+          await page.locator('summary').first().click();
+        }
+        await page.waitForTimeout(120);
+        if ([390, 1044].includes(width))
+          await page.screenshot({ path: 'output/buildout-' + width + '-' + i + '.png' });
+        await check(width + ' ' + (await title.innerText()));
+      }
+    }
+    assert.deepEqual(requests, []);
+    admin = false;
+    await page.goto('/kontakt/');
+    await page.getByRole('dialog').filter({ hasText: 'Hallo Berlin' }).waitFor();
+    await page.keyboard.press('Escape');
+    await page.getByText('Hallo Berlin').waitFor({ state: 'hidden' });
+    await page.reload();
+    await page.locator('textarea[name="message"]').waitFor();
+    await page.locator('input[name="name"]').fill('Demo');
+    await page.locator('input[name="email"]').fill('demo@example.org');
+    await page.locator('textarea[name="message"]').fill('Testing');
+    await page.locator('form:has(textarea[name="message"]) button').click();
+    await page.locator('.rh-panel [role="status"]').waitFor();
+    assert.equal(await page.getByText('Hallo Berlin').count(), 0);
+    await check('contact');
+    await page.goto('/blog/test-post/');
+    await page.locator('article strong').filter({ hasText: 'Berlin' }).first().waitFor();
+    assert.equal(await page.title(), 'Test SEO');
+    await page.goto('/tisch-reservieren/');
+    await page.locator('.rh-reserve').first().waitFor();
+    assert.equal(await page.locator('form input[type="date"]').count(), 0);
+    enabled = true;
+    await page.reload();
+    const date = page.locator('input[type="date"]');
+    await date.fill('2099-10-01');
+    await page.locator('.rh-reserve select').selectOption({ index: 1 });
+    await page.locator('input[name="name"]').fill('Demo');
+    await page.locator('input[name="phone"]').fill('123456789');
+    assert.equal(await page.locator('input[name="party_size"]').getAttribute('max'), '3');
+    await check('booking');
+    await page.locator('.rh-reserve form button').click();
+    await page.getByText(/#sample-i/).waitFor();
+    assert.deepEqual(errors, []);
+    console.log(
+      JSON.stringify({
+        widths,
+        adminViews: 7,
+        previewRequests: requests.length,
+        popupDismissal: true,
+        contact: true,
+        blog: true,
+        disabledBooking: true,
+        bookingRequest: true,
+        mediaMultiUpload: true,
+        reportDownload: true,
+      }),
+    );
+  } finally {
+    await browser.close();
+  }
+})();
