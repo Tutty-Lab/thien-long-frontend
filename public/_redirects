@@ -1,0 +1,4 @@
+/admin /app 200
+/admin/* /app 200
+/checkout /app 200
+/checkout/ /app 200

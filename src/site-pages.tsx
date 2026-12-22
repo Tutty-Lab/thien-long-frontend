@@ -1,3 +1,4 @@
+import { Button } from '@/components/ui/button';
 import {useEffect, useRef, useState} from 'react';
 import menuData from './data/speisekarte.json';
 import {ChevronDown} from 'lucide-react';
@@ -13,7 +14,7 @@ export function HomePage({c, language}: PageProps) {
         <source media="(max-width: 700px)" srcSet={srcSet(photos.heroMobile)} sizes="100vw"/>
         <img {...photoProps(photos.hero, '100vw')} alt={c.heroAlt} fetchPriority="high"/>
       </picture>
-      <a className="rh-button rh-hero-order" href={paths.order}>{c.order}</a>
+      <Button asChild><a className="rh-button rh-hero-order" href={paths.order}>{c.order}</a></Button>
     </section>
 
     <div className="rh-mosaic">
@@ -27,7 +28,7 @@ export function HomePage({c, language}: PageProps) {
           {c.intro.map(text => <p key={text}>{text}</p>)}
           <Hours title={c.hours} days={c.days}/>
           <ContactLinks/>
-          <a className="rh-button rh-button-plain" href={paths.reserve}>{c.reserve}</a>
+          <Button asChild variant="outline"><a className="rh-button rh-button-plain" href={paths.reserve}>{c.reserve}</a></Button>
         </div>
       </section>
       <Photo phone="60vw" src={photos.welcome} alt={c.welcomeAlt} area="welcome-photo"/>
@@ -36,13 +37,13 @@ export function HomePage({c, language}: PageProps) {
       <section className="rh-panel rh-kitchen">
         <h2>{c.kitchen.title}</h2>
         {c.kitchen.text.map(text => <p key={text}>{text}</p>)}
-        <a className="rh-button rh-button-plain" href={paths.menu}>{c.kitchen.action}</a>
+        <Button asChild variant="outline"><a className="rh-button rh-button-plain" href={paths.menu}>{c.kitchen.action}</a></Button>
       </section>
 
       <section className="rh-panel rh-sushi">
         <h2>{c.sushi.title}</h2>
         {c.sushi.text.map(text => <p key={text}>{text}</p>)}
-        <a className="rh-button rh-button-plain" href={paths.sushi}>{c.sushi.action}</a>
+        <Button asChild variant="outline"><a className="rh-button rh-button-plain" href={paths.sushi}>{c.sushi.action}</a></Button>
       </section>
       <Photo src={photos.sushi} alt={c.sushi.alt} area="sushi-photo"/>
 
@@ -50,7 +51,7 @@ export function HomePage({c, language}: PageProps) {
       <section className="rh-panel rh-feast">
         <h2>{c.story.title}</h2>
         {c.story.text.map(text => <p key={text}>{text}</p>)}
-        <a className="rh-button rh-button-plain" href={paths.reserve}>{c.story.action}</a>
+        <Button asChild variant="outline"><a className="rh-button rh-button-plain" href={paths.reserve}>{c.story.action}</a></Button>
       </section>
     </div>
 
@@ -72,7 +73,7 @@ export function HomePage({c, language}: PageProps) {
         <h2>{c.team.title}</h2>
         <div>
           {c.team.text.map(text => <p key={text}>{text}</p>)}
-          <a className="rh-button" href={restaurant.route} target="_blank" rel="noopener noreferrer">{c.team.action}</a>
+          <Button asChild><a className="rh-button" href={restaurant.route} target="_blank" rel="noopener noreferrer">{c.team.action}</a></Button>
         </div>
       </div>
     </section>
@@ -119,19 +120,19 @@ export function MenuPage({c, language,header}: PageProps & {header?:React.ReactN
   return <>
     {header??<section className="rh-head">
       <img {...photoProps(photos.menuHead, '(max-width: 860px) 100vw, 66vw')} alt={c.menuPage.alt} fetchPriority="high"/>
-      <div><h1>{c.menuPage.title}</h1><p>{c.menuPage.intro}</p><div className="rh-actions"><a className="rh-button" href={paths.order}>{c.order}</a><a className="rh-button rh-button-plain" href="#sushi">{c.toSushi}</a></div></div>
+      <div><h1>{c.menuPage.title}</h1><p>{c.menuPage.intro}</p><div className="rh-actions"><Button asChild><a className="rh-button" href={paths.order}>{c.order}</a></Button><Button asChild variant="outline"><a className="rh-button rh-button-plain" href="#sushi">{c.toSushi}</a></Button></div></div>
     </section>}
     <nav ref={bar} className="rh-tabs" aria-label={c.categories}>{tabs.map(({id, label}) => <a key={id} href={`#${id}`} onClick={() => show(id)} aria-current={current === id ? 'true' : undefined}>{label}</a>)}</nav>
     <LunchRow c={c}/>
     <div className="rh-dishes">
       {c.germanNames && <p className="rh-dishes-hint">{c.germanNames}</p>}
       {kitchen.map(category => <Dishes key={category.id} {...{category, c, language}} open={open.includes(category.id)} onToggle={() => toggle(category.id)}/>)}
-      <section id="sushi" className="rh-dishes-sushi"><h2>{c.nav.sushi}</h2><a className="rh-button rh-button-plain" href={paths.sushi}>{c.toPhotos}</a></section>
+      <section id="sushi" className="rh-dishes-sushi"><h2>{c.nav.sushi}</h2><Button asChild variant="outline"><a className="rh-button rh-button-plain" href={paths.sushi}>{c.toPhotos}</a></Button></section>
       {sushi.map(category => <Dishes key={category.id} {...{category, c, language}} open={open.includes(category.id)} onToggle={() => toggle(category.id)}/>)}
       <p className="rh-codes" lang="de"><strong>{c.codes}</strong> A = Geschmacksverstärker, 1 = Weizen, 2 = koffeinhaltig, 3 = Eier, 4 = farbstoffhaltig, 5 = mit Konservierungsstoffen und Antioxidationsmittel, 6 = Soja, 7 = Milch/Laktose, 8 = Erdnüsse</p>
       <div className="rh-actions">
-        <a className="rh-button" href={paths.order}>{c.order}</a>
-        <a className="rh-button rh-button-plain" href={paths.reserve}>{c.reserve}</a>
+        <Button asChild><a className="rh-button" href={paths.order}>{c.order}</a></Button>
+        <Button asChild variant="outline"><a className="rh-button rh-button-plain" href={paths.reserve}>{c.reserve}</a></Button>
       </div>
     </div>
   </>;
@@ -143,7 +144,7 @@ function Dishes({category, c, language, open, onToggle}: PageProps & {category: 
   return <section id={category.id} className={`rh-category${open ? ' is-open' : ''}`}>
     <header>
       <h2 id={`${category.id}-titel`}>{category.title[language]}</h2>
-      <button type="button" className="rh-category-toggle" aria-expanded={open} aria-labelledby={`${category.id}-titel`} onClick={onToggle}>{c.from} {lowestPrice(category)} €<ChevronDown size={20} aria-hidden="true"/></button>
+      <Button variant="ghost" type="button" className="rh-category-toggle" aria-expanded={open} aria-labelledby={`${category.id}-titel`} onClick={onToggle}>{c.from} {lowestPrice(category)} €<ChevronDown size={20} aria-hidden="true"/></Button>
       {category.note && <p lang="de">{category.note}{category.codes && <Codes value={category.codes}/>}</p>}
       {categoryPhotos[category.id] && <img loading="lazy" {...photoProps(categoryPhotos[category.id], '(max-width: 860px) 100vw, 290px')} alt=""/>}
     </header>
@@ -161,7 +162,7 @@ export function SushiPage({c}: PageProps) {
   return <>
     <section className="rh-head">
       <img {...photoProps(photos.sushiHead, '(max-width: 860px) 100vw, 66vw')} alt={alt} fetchPriority="high"/>
-      <div><h1>{title}</h1><p>{intro}</p><div className="rh-actions"><a className="rh-button" href={`${paths.menu}#sushi`}>{c.toSushi}</a></div></div>
+      <div><h1>{title}</h1><p>{intro}</p><div className="rh-actions"><Button asChild><a className="rh-button" href={`${paths.menu}#sushi`}>{c.toSushi}</a></Button></div></div>
     </section>
     <div className="rh-gallery">
       {sushiGallery.map(({size, src}, index) => <figure key={src} className={`is-${size}${index === 2 || index === 5 ? ' is-right' : ''}`}>
@@ -175,8 +176,8 @@ export function SushiPage({c}: PageProps) {
         <h2>{served.title}</h2>
         <p>{served.text}</p>
         <div className="rh-actions">
-          <a className="rh-button" href={paths.order}>{c.order}</a>
-          <a className="rh-button rh-button-plain" href={paths.reserve}>{c.reserve}</a>
+          <Button asChild><a className="rh-button" href={paths.order}>{c.order}</a></Button>
+          <Button asChild variant="outline"><a className="rh-button rh-button-plain" href={paths.reserve}>{c.reserve}</a></Button>
         </div>
       </section>
     </div>
@@ -193,7 +194,7 @@ export function ReservePage({c,language}: PageProps) {
       <section className="rh-panel">
         <h1>{c.reservePage.title}</h1>
         <p>{{de:'Rufen Sie uns für eine Tischreservierung an.',vi:'Gọi cho nhà hàng để đặt bàn.',en:'Call the restaurant to book a table.'}[language]}</p>
-        <a className="rh-button rh-call" href={restaurant.phoneHref}><span>{c.reserveCall}</span> {restaurant.phone}</a>
+        <Button asChild><a className="rh-button rh-call" href={restaurant.phoneHref}><span>{c.reserveCall}</span> {restaurant.phone}</a></Button>
         <BookingForm c={c} language={language}/>
       </section>
       <div className="rh-photo"><img {...photoProps(photos.reserve, '(max-width: 860px) 100vw, 50vw')} alt={c.reservePage.alt} fetchPriority="high"/></div>
@@ -205,7 +206,7 @@ export function ReservePage({c,language}: PageProps) {
         <ContactLinks/>
         <h2>{c.feast.title}</h2>
         {c.feast.text.map(text => <p key={text}>{text}</p>)}
-        <a className="rh-button rh-button-plain" href={restaurant.route} target="_blank" rel="noopener noreferrer">{c.directions}</a>
+        <Button asChild variant="outline"><a className="rh-button rh-button-plain" href={restaurant.route} target="_blank" rel="noopener noreferrer">{c.directions}</a></Button>
       </section>
     </div>
   </>;
@@ -219,8 +220,8 @@ export function ContactPage({c}: PageProps) {
       <ContactLinks/>
       <Hours title={c.hours} days={c.days}/>
       <div className="rh-actions">
-        <a className="rh-button" href={paths.reserve}>{c.reserve}</a>
-        <a className="rh-button rh-button-plain" href={restaurant.route} target="_blank" rel="noopener noreferrer">{c.directions}</a>
+        <Button asChild><a className="rh-button" href={paths.reserve}>{c.reserve}</a></Button>
+        <Button asChild variant="outline"><a className="rh-button rh-button-plain" href={restaurant.route} target="_blank" rel="noopener noreferrer">{c.directions}</a></Button>
       </div>
     </section>
     <Photo src={photos.teamMobile} alt={c.team.alt}/>
@@ -241,9 +242,9 @@ export function NotFoundPage({c}: PageProps) {
     <h1>{c.notFound.title}</h1>
     <p>{c.notFound.text}</p>
     <div className="rh-actions">
-      <a className="rh-button" href={paths.menu}>{c.nav.menu}</a>
-      <a className="rh-button rh-button-plain" href={paths.sushi}>{c.nav.sushi}</a>
-      <a className="rh-button rh-button-plain" href={paths.reserve}>{c.reserve}</a>
+      <Button asChild><a className="rh-button" href={paths.menu}>{c.nav.menu}</a></Button>
+      <Button asChild variant="outline"><a className="rh-button rh-button-plain" href={paths.sushi}>{c.nav.sushi}</a></Button>
+      <Button asChild variant="outline"><a className="rh-button rh-button-plain" href={paths.reserve}>{c.reserve}</a></Button>
     </div>
   </section>;
 }

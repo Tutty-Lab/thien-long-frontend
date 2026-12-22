@@ -1,3 +1,13 @@
+import { EmptyList } from '@/components/EmptyList';
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
+import { Badge } from '@/components/ui/badge';
+import { Input } from '@/components/ui/input';
+import { NativeSelect } from '@/components/ui/native-select';
+import { NativeSelectOption } from '@/components/ui/native-select';
+import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
+import { Label } from '@/components/ui/label';
+import { Checkbox } from '@/components/ui/checkbox';
 import { useState } from 'react';
 import { api, berlinDate, berlinTime, useAction, useResource } from './Studio';
 import { settingsInput, type Settings, type Booking } from './domain/reservations-contract';
@@ -42,65 +52,66 @@ export function Reservations({ preview, onChange }: { preview: boolean; onChange
       <div className="studio-row">
         <h1>Đặt bàn</h1>
         <div className="tools">
-          <input
+          <Input
             type="date"
             aria-label="Ngày đặt bàn"
             value={date}
             onChange={(e) => e.target.value && day(e.target.value)}
           />
-          <select aria-label="Trạng thái đặt bàn" value={filter} onChange={(e) => select(e.target.value)}>
-            <option value="">Tất cả trạng thái</option>
+          <NativeSelect aria-label="Trạng thái đặt bàn" value={filter} onChange={(e) => select(e.target.value)}>
+            <NativeSelectOption value="">Tất cả trạng thái</NativeSelectOption>
             {statuses.map(([s, l]) => (
-              <option key={s} value={s}>
+              <NativeSelectOption key={s} value={s}>
                 {l}
-              </option>
+              </NativeSelectOption>
             ))}
-          </select>
-          <button onClick={refresh}>Cập nhật</button>
+          </NativeSelect>
+          <Button variant="outline" onClick={refresh}>Cập nhật</Button>
         </div>
       </div>
       <div className="tools">
-        <button aria-pressed={!week} onClick={() => toggle(false)}>
+        <Button variant="outline" aria-pressed={!week} onClick={() => toggle(false)}>
           Theo ngày
-        </button>
-        <button aria-pressed={week} onClick={() => toggle(true)}>
+        </Button>
+        <Button variant="outline" aria-pressed={week} onClick={() => toggle(true)}>
           Lịch tuần
-        </button>
+        </Button>
       </div>
       {week && (
         <div className="booking-week">
           {dates.map((d, i) => (
-            <button key={d} aria-pressed={d === date} onClick={() => day(d)}>
+            <Button variant="outline" key={d} aria-pressed={d === date} onClick={() => day(d)}>
               <span>{i === 6 ? 'CN' : 'T' + (i + 2)}</span>
               <b>{Number(d.slice(-2))}</b>
               <small>{forDay(d).length}</small>
-            </button>
+            </Button>
           ))}
         </div>
       )}
-      <div className="panel">
+      <Card className="panel">
         <div className="studio-row">
           <h2>
             {list.length} lượt đặt · {list.reduce((n, x) => n + x.party_size, 0)} khách
           </h2>
           <small>Giờ Berlin</small>
         </div>
-        {!list.length && <p className="empty">{loading ? 'Đang tải…' : 'Chưa có lượt đặt phù hợp'}</p>}
+        {!list.length && <EmptyList loading={loading}>Chưa có lượt đặt phù hợp</EmptyList>}
         {list.map((b) => (
-          <details key={b.id}>
-            <summary className="studio-row" style={{ cursor: 'pointer', paddingBlock: 12 }}>
-              <strong>
+          <Collapsible key={b.id}>
+            <CollapsibleTrigger asChild><Button type="button" variant="ghost" className="studio-row h-auto w-full rounded-lg px-2 py-3 text-left whitespace-normal">
+              <strong className="flex-1 basis-36 wrap-anywhere">
                 {berlinTime(b.reserved_at).split(' ')[0]} · {b.name} · {b.party_size} khách
               </strong>
-              <span className="pill">{labels[b.status]}</span>
-            </summary>
+              <Badge variant="secondary">{labels[b.status]}</Badge>
+            </Button></CollapsibleTrigger>
+            <CollapsibleContent>
             <div className="stack">
               {!preview && <a href={'tel:' + b.phone}>{b.phone}</a>}
               {b.email && <a href={'mailto:' + b.email}>{b.email}</a>}
               <p>{b.note}</p>
               <div className="tools">
                 {statuses.map(([s, l]) => (
-                  <button
+                  <Button variant="outline"
                     key={s}
                     disabled={busy || b.status === s}
                     onClick={() =>
@@ -116,13 +127,14 @@ export function Reservations({ preview, onChange }: { preview: boolean; onChange
                     }
                   >
                     {s === 'cancelled' ? 'Từ chối / Hủy' : l}
-                  </button>
+                  </Button>
                 ))}
               </div>
             </div>
-          </details>
+          </CollapsibleContent>
+          </Collapsible>
         ))}
-      </div>
+      </Card>
     </section>
   );
 }
@@ -148,24 +160,23 @@ export function BookingSettings({ preview }: { preview: boolean }) {
   function update(i: number, windows: [string, string][]) {
     set({ ...s, schedule: s.schedule.map((d, k) => (i === k ? windows : d)) });
   }
-  if (error) return <button onClick={refresh}>Tải lại lịch đặt bàn</button>;
+  if (error) return <Button variant="outline" onClick={refresh}>Tải lại lịch đặt bàn</Button>;
   return (
     <div className="studio">
       <section className="panel">
         <h2>Đặt bàn trực tuyến</h2>
-        <label className="check">
-          <input
-            type="checkbox"
+        <Label className="check">
+          <Checkbox
             checked={s.reservations_enabled}
-            onChange={(e) => set({ ...s, reservations_enabled: e.target.checked })}
+            onCheckedChange={checked => set({ ...s, reservations_enabled: (checked === true) })}
           />
           Nhận yêu cầu đặt bàn
-        </label>
+        </Label>
         <div className="fields">
           {Object.entries(numeric).map(([k, label]) => (
-            <label key={k}>
+            <Label key={k}>
               {label}
-              <input
+              <Input
                 type="number"
                 value={String(s[k as keyof Settings] ?? '')}
                 onChange={(e) =>
@@ -175,7 +186,7 @@ export function BookingSettings({ preview }: { preview: boolean }) {
                   })
                 }
               />
-            </label>
+            </Label>
           ))}
         </div>
         <strong>Giờ nhận đặt bàn · Berlin</strong>
@@ -185,7 +196,7 @@ export function BookingSettings({ preview }: { preview: boolean }) {
             {windows.map(([a, b], j) => (
               <div key={j} className="tools">
                 {[a, b].map((v, k) => (
-                  <input
+                  <Input
                     key={k}
                     type="time"
                     aria-label={k ? 'Đến' : 'Từ'}
@@ -198,7 +209,7 @@ export function BookingSettings({ preview }: { preview: boolean }) {
                     }
                   />
                 ))}
-                <button
+                <Button variant="outline"
                   onClick={() =>
                     update(
                       i,
@@ -207,15 +218,15 @@ export function BookingSettings({ preview }: { preview: boolean }) {
                   }
                 >
                   Bỏ
-                </button>
+                </Button>
               </div>
             ))}
-            <button disabled={windows.length >= 4} onClick={() => update(i, [...windows, ['11:00', '15:00']])}>
+            <Button variant="outline" disabled={windows.length >= 4} onClick={() => update(i, [...windows, ['11:00', '15:00']])}>
               + Khung giờ
-            </button>
+            </Button>
           </div>
         ))}
-        <button
+        <Button
           className="primary"
           disabled={loading || busy}
           onClick={() =>
@@ -232,7 +243,7 @@ export function BookingSettings({ preview }: { preview: boolean }) {
           }
         >
           Lưu lịch đặt bàn
-        </button>
+        </Button>
       </section>
     </div>
   );

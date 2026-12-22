@@ -1,3 +1,6 @@
+import { EmptyList } from '@/components/EmptyList';
+import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
 import { useState } from 'react';
 import { api, berlinTime, useAction, useResource } from './Studio';
 import type { Message } from './domain/forms-contract';
@@ -35,11 +38,11 @@ export function Inbox({ preview, onChange }: { preview: boolean; onChange: () =>
     <section className="studio">
       <div className="studio-row">
         <h1>Hộp thư liên hệ</h1>
-        <button onClick={refresh}>Cập nhật</button>
+        <Button variant="outline" onClick={refresh}>Cập nhật</Button>
       </div>
       <div className="tools">
         {Object.entries(labels).map(([k, l]) => (
-          <button
+          <Button variant="outline"
             key={k}
             aria-pressed={k === filter}
             onClick={() => {
@@ -48,14 +51,14 @@ export function Inbox({ preview, onChange }: { preview: boolean; onChange: () =>
             }}
           >
             {l} · {data.filter((x) => x.status === k).length}
-          </button>
+          </Button>
         ))}
       </div>
       <div className="split">
-        <div className="panel">
-          {!list.length && <p className="empty">{loading ? 'Đang tải…' : 'Không có thư'}</p>}
+        <Card className="panel">
+          {!list.length && <EmptyList loading={loading}>Không có thư</EmptyList>}
           {list.map((m) => (
-            <button
+            <Button variant="outline"
               key={m.id}
               className="item"
               aria-pressed={m.id === id}
@@ -66,10 +69,10 @@ export function Inbox({ preview, onChange }: { preview: boolean; onChange: () =>
             >
               {m.name}
               <small>{berlinTime(m.created_at)}</small>
-            </button>
+            </Button>
           ))}
-        </div>
-        <div className="panel">
+        </Card>
+        <Card className="panel">
           {current ? (
             <>
               <div className="studio-row">
@@ -94,16 +97,16 @@ export function Inbox({ preview, onChange }: { preview: boolean; onChange: () =>
                 {Object.entries(labels)
                   .filter(([k]) => k !== current.status)
                   .map(([k, l]) => (
-                    <button key={k} disabled={busy} onClick={() => change(current, k as Message['status'])}>
+                    <Button variant="outline" key={k} disabled={busy} onClick={() => change(current, k as Message['status'])}>
                       {l}
-                    </button>
+                    </Button>
                   ))}
               </div>
             </>
           ) : (
-            <p className="empty">Chọn thư để xem nội dung</p>
+            <EmptyList>Chọn thư để xem nội dung</EmptyList>
           )}
-        </div>
+        </Card>
       </div>
     </section>
   );

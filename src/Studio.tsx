@@ -1,3 +1,6 @@
+import { Button } from '@/components/ui/button';
+import { Textarea } from '@/components/ui/textarea';
+import { Input } from '@/components/ui/input';
 import { useState, useEffect, useRef } from 'react';
 import { toast } from 'sonner';
 import { translate, type Localized } from './domain/media-contract';
@@ -83,9 +86,9 @@ export function Translated({
         <span>{label}</span>
         <div className="studio-langs">
           {langs.map((l) => (
-            <button type="button" key={l} aria-pressed={lang === l} onClick={() => setLang(l)}>
+            <Button variant="outline" type="button" key={l} aria-pressed={lang === l} onClick={() => setLang(l)}>
               {l.toUpperCase()}
-            </button>
+            </Button>
           ))}
         </div>
       </div>
@@ -97,13 +100,13 @@ export function Translated({
             ['Tiêu đề', '## ', ''],
             ['Liên kết', '[', '](https://)'],
           ].map(([name, p, s]) => (
-            <button type="button" key={name} onClick={() => wrap(p, s)}>
+            <Button variant="outline" type="button" key={name} onClick={() => wrap(p, s)}>
               {name}
-            </button>
+            </Button>
           ))}
         </div>
       )}
-      {long ? <textarea ref={field} {...props} /> : <input {...props} />}{' '}
+      {long ? <Textarea ref={field} {...props} /> : <Input {...props} />}{' '}
     </div>
   );
 }

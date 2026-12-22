@@ -1,3 +1,8 @@
+import { ConfirmDelete } from '@/components/ConfirmDelete';
+import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
+import { Label } from '@/components/ui/label';
+import { Input } from '@/components/ui/input';
 import { toast } from 'sonner';
 import { useState } from 'react';
 import { berlinTime, api, text, Translated, useResource, useAction } from './Studio';
@@ -43,15 +48,15 @@ export function PostEditor({ preview }: { preview: boolean }) {
     <section className="studio">
       <div className="studio-row">
         <h1>Blog</h1>
-        <button className="primary" onClick={() => edit({ ...blank })}>
+        <Button className="primary" onClick={() => edit({ ...blank })}>
           + Viết bài
-        </button>
+        </Button>
       </div>
       <div className="split">
-        <div className="panel">
+        <Card className="panel">
           <h2>Bài viết</h2>
           {data.map((a) => (
-            <button key={a.id} className="item" aria-pressed={a.id === p?.id} onClick={() => edit(a)}>
+            <Button variant="outline" key={a.id} className="item" aria-pressed={a.id === p?.id} onClick={() => edit(a)}>
               {text(a.title)}
               <small>
                 {a.status === 'draft'
@@ -61,11 +66,11 @@ export function PostEditor({ preview }: { preview: boolean }) {
                     : 'Đã đăng'}
                 {a.published_at ? ' · ' + berlinTime(a.published_at) : ''}
               </small>
-            </button>
+            </Button>
           ))}
           <small>Chọn bài gốc để tạo phiên bản chỉnh sửa cùng đường dẫn.</small>
           {original.map((a) => (
-            <button
+            <Button variant="outline"
               key={a.slug}
               className="item"
               onClick={() =>
@@ -80,16 +85,16 @@ export function PostEditor({ preview }: { preview: boolean }) {
               }
             >
               {a.title}
-            </button>
+            </Button>
           ))}
-        </div>
+        </Card>
         {p ? (
-          <div className="panel">
+          <Card className="panel">
             <Translated label="Tiêu đề" value={p.title} change={(title) => edit({ ...p, title })} />
-            <label>
+            <Label>
               Đường dẫn /blog/
-              <input value={p.slug} disabled={!!p.id} onChange={(e) => edit({ ...p, slug: e.target.value })} />
-            </label>
+              <Input value={p.slug} disabled={!!p.id} onChange={(e) => edit({ ...p, slug: e.target.value })} />
+            </Label>
             <Translated label="Mô tả ngắn" value={p.excerpt} change={(excerpt) => edit({ ...p, excerpt })} />
             <Translated
               long
@@ -101,10 +106,10 @@ export function PostEditor({ preview }: { preview: boolean }) {
             <div className="tools">
               <MediaPicker preview={preview} onPick={(a) => edit({ ...p, cover_media_id: a.id })} />
               {p.cover_media_id && (
-                <button onClick={() => edit({ ...p, cover_media_id: null })}>
+                <Button variant="outline" onClick={() => edit({ ...p, cover_media_id: null })}>
                   <img className="thumb" src={assetUrl(p.cover_media_id)} alt="" />
                   Bỏ ảnh
-                </button>
+                </Button>
               )}
             </div>
             <Translated
@@ -117,9 +122,9 @@ export function PostEditor({ preview }: { preview: boolean }) {
               value={p.seo_description}
               change={(seo_description) => edit({ ...p, seo_description })}
             />
-            <label>
+            <Label>
               Giờ đăng tại Berlin · bỏ trống để đăng ngay
-              <input
+              <Input
                 type="datetime-local"
                 value={localDateTime(p.published_at)}
                 onChange={(e) => {
@@ -131,35 +136,31 @@ export function PostEditor({ preview }: { preview: boolean }) {
                   edit({ ...p, published_at: value });
                 }}
               />
-            </label>
+            </Label>
             <div className="tools">
               {p.id && (
-                <button
-                  className="danger"
-                  disabled={busy}
-                  onClick={() => {
-                    if (confirm('Xóa phiên bản này? Nếu có bài gốc, bài gốc sẽ hiển thị lại.'))
-                      void run(async () => {
+                <ConfirmDelete title="Xóa phiên bản này?" description="Nếu có bài gốc, bài gốc sẽ hiển thị lại." onConfirm={() => void run(async () => {
                         if (preview) set(data.filter((x) => x.id !== p.id));
                         else {
                           await api('admin-posts&id=' + p.id, 'DELETE');
                           refresh();
                         }
                         edit(undefined);
-                      }, 'Đã xóa bài');
-                  }}
+                      }, 'Đã xóa bài')}><Button variant="destructive"
+                  className="danger"
+                  disabled={busy}
                 >
                   Xóa
-                </button>
+                </Button></ConfirmDelete>
               )}
-              <button disabled={busy} onClick={() => save('draft')}>
+              <Button variant="outline" disabled={busy} onClick={() => save('draft')}>
                 Lưu nháp
-              </button>
-              <button className="primary" disabled={busy} onClick={() => save('published')}>
+              </Button>
+              <Button className="primary" disabled={busy} onClick={() => save('published')}>
                 Xuất bản
-              </button>
+              </Button>
             </div>
-          </div>
+          </Card>
         ) : (
           <div className="panel empty">Chọn một bài để chỉnh sửa hoặc viết bài mới.</div>
         )}

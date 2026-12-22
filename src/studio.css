@@ -77,61 +77,27 @@
   font-size: 13px;
   color: #5c6b64;
 }
-.studio :is(button, .btn) {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  cursor: pointer;
-  color: var(--st-ink);
-  background: white;
-  border: 1px solid var(--st-line);
-  border-radius: 30px;
-  padding: 9px 16px;
-  font:
-    600 13px/1.4 'Be Vietnam Pro',
-    sans-serif;
-  transition:
-    background 0.16s,
-    transform 0.16s;
-}
-.studio button:hover {
-  background: #f2f5f3;
-}
-.studio button:active {
-  transform: scale(0.98);
-}
-.studio :is(button.primary, .btn.primary) {
-  background: var(--st-ink);
-  color: white;
-  border-color: transparent;
-}
-.studio button:disabled {
-  opacity: 0.5;
-  cursor: default;
-}
-.studio button.danger {
-  color: #aa3210;
-}
-.studio :is(input:not([type='checkbox'], [type='file']), select, textarea) {
-  color: inherit;
-  background: white;
-  border: 1px solid #d8dfdb;
-  border-radius: 11px;
-  font: inherit;
-  padding: 10px 12px;
+.studio [data-slot=button] {
+  font-size: 13px;
+  height: auto;
+  min-height: 36px;
+  white-space: normal;
+  line-height: 1.45;
   max-width: 100%;
-  min-height: 41px;
 }
-.studio :is(input, textarea, select, button):focus-visible {
-  outline: 2px solid #ba4113;
-  outline-offset: 2px;
+.studio [data-slot=button][data-variant=outline] { border-color: var(--st-line); }
+.studio [data-slot=native-select-wrapper] { max-width: 100%; }
+.studio [data-slot=native-select], .studio [data-slot=input], .studio [data-slot=textarea] {
+  background: var(--card);
+  max-width: 100%;
+  min-height: 40px;
 }
+.studio .tools > [data-slot=input] { width: auto; flex: 1 1 140px; }
 .studio textarea {
   min-height: 110px;
   resize: vertical;
 }
-.studio label,
+.studio label:not(.check),
 .studio-field {
   display: grid;
   gap: 7px;
@@ -143,11 +109,7 @@
   align-items: center;
   gap: 8px;
 }
-.studio input[type='checkbox'] {
-  accent-color: #235543;
-  width: 17px;
-  height: 17px;
-}
+
 .studio-row,
 .studio .tools {
   display: flex;
@@ -184,13 +146,13 @@
   grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: 5px;
 }
-.studio .booking-week button {
+.ad-app .studio .booking-week button {
   display: grid;
   gap: 4px;
   padding: 9px 0;
   border-radius: 13px;
 }
-.studio .booking-week button[aria-pressed='true'] {
+.ad-app .studio .booking-week button[aria-pressed='true'] {
   background: #193b32;
   color: white;
 }
@@ -203,7 +165,7 @@
   gap: 12px;
   align-content: start;
 }
-.studio .item {
+.ad-app .studio button.item {
   display: flex;
   text-align: left;
   justify-content: space-between;

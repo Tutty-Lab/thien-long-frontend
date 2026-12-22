@@ -1,3 +1,10 @@
+import { NativeSelect } from '@/components/ui/native-select';
+import { NativeSelectOption } from '@/components/ui/native-select';
+import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
+import { Label } from '@/components/ui/label';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Input } from '@/components/ui/input';
 import menuData from './data/speisekarte.json';
 import { useState } from 'react';
 import { ArrowUp, ArrowDown, GripVertical, Trash2 } from 'lucide-react';
@@ -32,13 +39,13 @@ export function PageEditor({ preview }: { preview: boolean }) {
     <section className="studio">
       <div className="studio-row">
         <h1>Trang web</h1>
-        <select aria-label="Chọn trang" value={slug} onChange={(e) => select(e.target.value)}>
+        <NativeSelect aria-label="Chọn trang" value={slug} onChange={(e) => select(e.target.value)}>
           {slugs.options.map((s) => (
-            <option key={s} value={s}>
+            <NativeSelectOption key={s} value={s}>
               {names[s]}
-            </option>
+            </NativeSelectOption>
           ))}
-        </select>
+        </NativeSelect>
       </div>
       <Editor key={slug} preview={preview} slug={slug} />
     </section>
@@ -85,14 +92,14 @@ function Editor({ preview, slug }: { preview: boolean; slug: string }) {
       },
       preview ? 'Đã cập nhật bản xem thử' : status === 'draft' ? 'Đã lưu nháp' : 'Đã xuất bản',
     );
-  if (error) return <button onClick={refresh}>Tải lại nội dung trang</button>;
+  if (error) return <Button variant="outline" onClick={refresh}>Tải lại nội dung trang</Button>;
   if (loading) return <p>Đang tải…</p>;
   return (
     <>
       <div className="studio-row">
         <span className="pill">{p.status === 'draft' ? 'Bản nháp' : 'Đã xuất bản'}</span>
         <div className="tools">
-          <button onClick={() => show(!view)}>{view ? 'Chỉnh sửa' : 'Xem trước'}</button>
+          <Button variant="outline" onClick={() => show(!view)}>{view ? 'Chỉnh sửa' : 'Xem trước'}</Button>
           {!preview && (
             <a
               className="btn"
@@ -103,28 +110,28 @@ function Editor({ preview, slug }: { preview: boolean; slug: string }) {
               Xem bản đã lưu
             </a>
           )}
-          <button disabled={busy} onClick={() => save('draft')}>
+          <Button variant="outline" disabled={busy} onClick={() => save('draft')}>
             Lưu nháp
-          </button>
-          <button disabled={busy} className="primary" onClick={() => save('published')}>
+          </Button>
+          <Button disabled={busy} className="primary" onClick={() => save('published')}>
             Xuất bản
-          </button>
+          </Button>
         </div>
       </div>
       {view ? (
-        <div className="panel">
+        <Card className="panel">
           <div className="tools">
             {langs.map((l) => (
-              <button key={l} aria-pressed={lang === l} onClick={() => language(l)}>
+              <Button variant="outline" key={l} aria-pressed={lang === l} onClick={() => language(l)}>
                 {l.toUpperCase()}
-              </button>
+              </Button>
             ))}
           </div>
           <PublicBlocks page={p} language={lang} url={assetUrl} />
-        </div>
+        </Card>
       ) : (
         <>
-          <div className="panel">
+          <Card className="panel">
             <div className="fields">
               <Translated label="Tên trang" value={p.title} change={(title) => set({ ...p, title })} />
               <Translated
@@ -144,9 +151,9 @@ function Editor({ preview, slug }: { preview: boolean; slug: string }) {
                 : 'Khi xuất bản, các khối hiển thị sẽ thay nội dung mặc định của trang.'}{' '}
               Không có khối hiển thị sẽ dùng lại trang gốc.
             </small>
-          </div>
+          </Card>
           <div className="split">
-            <div className="panel">
+            <Card className="panel">
               <h2>Khối nội dung</h2>
               {p.blocks.map((x, i) => (
                 <div
@@ -163,20 +170,20 @@ function Editor({ preview, slug }: { preview: boolean; slug: string }) {
                     );
                   }}
                 >
-                  <button className="item" aria-pressed={x === b} onClick={() => select(x.id)}>
+                  <Button variant="outline" className="item" aria-pressed={x === b} onClick={() => select(x.id)}>
                     <GripVertical size={16} />
                     {i + 1}. {text(x.data.heading) || labels[x.type]}
                     {!x.visible ? ' · Ẩn' : ''}
-                  </button>
+                  </Button>
                   {x === b && (
                     <div className="tools">
-                      <button aria-label="Lên" onClick={() => move(i, i - 1)}>
+                      <Button variant="outline" aria-label="Lên" onClick={() => move(i, i - 1)}>
                         <ArrowUp size={15} />
-                      </button>
-                      <button aria-label="Xuống" onClick={() => move(i, i + 1)}>
+                      </Button>
+                      <Button variant="outline" aria-label="Xuống" onClick={() => move(i, i + 1)}>
                         <ArrowDown size={15} />
-                      </button>
-                      <button
+                      </Button>
+                      <Button variant="outline"
                         aria-label="Xóa khối"
                         onClick={() => {
                           set({ ...p, blocks: p.blocks.filter((v) => v !== x) });
@@ -184,12 +191,12 @@ function Editor({ preview, slug }: { preview: boolean; slug: string }) {
                         }}
                       >
                         <Trash2 size={15} />
-                      </button>
+                      </Button>
                     </div>
                   )}
                 </div>
               ))}
-              <select
+              <NativeSelect
                 value=""
                 aria-label="Thêm khối"
                 onChange={(e) => {
@@ -204,34 +211,33 @@ function Editor({ preview, slug }: { preview: boolean; slug: string }) {
                   select(v.id);
                 }}
               >
-                <option disabled value="">
+                <NativeSelectOption disabled value="">
                   + Thêm khối
-                </option>
+                </NativeSelectOption>
                 {blockTypes.options.map((t) => (
-                  <option key={t} value={t}>
+                  <NativeSelectOption key={t} value={t}>
                     {labels[t]}
-                  </option>
+                  </NativeSelectOption>
                 ))}
-              </select>
-            </div>
+              </NativeSelect>
+            </Card>
             {b ? (
-              <div className="panel" key={b.id}>
+              <Card className="panel" key={b.id}>
                 <div className="studio-row">
                   <h2>{labels[b.type]}</h2>
-                  <label className="check">
-                    <input
-                      type="checkbox"
+                  <Label className="check">
+                    <Checkbox
                       checked={b.visible}
-                      onChange={(e) => change({ visible: e.target.checked })}
+                      onCheckedChange={checked => change({ visible: (checked === true) })}
                     />
                     Hiển thị
-                  </label>
+                  </Label>
                 </div>
                 {b.type === 'spacer' ? (
-                  <label>
+                  <Label>
                     Chiều cao (px)
-                    <input type="number" value={b.data.size} onChange={(e) => data({ size: +e.target.value })} />
-                  </label>
+                    <Input type="number" value={b.data.size} onChange={(e) => data({ size: +e.target.value })} />
+                  </Label>
                 ) : (
                   <>
                     <Translated label="Tiêu đề" value={b.data.heading} change={(heading) => data({ heading })} />
@@ -244,89 +250,89 @@ function Editor({ preview, slug }: { preview: boolean; slug: string }) {
                     />
                     {b.type === 'menu_preview' && (
                       <div className="fields">
-                        <label>
+                        <Label>
                           Danh mục
-                          <select
+                          <NativeSelect
                             value={b.data.categorySlug}
                             onChange={(e) => data({ categorySlug: e.target.value })}
                           >
-                            <option value="">Món nổi bật</option>
+                            <NativeSelectOption value="">Món nổi bật</NativeSelectOption>
                             {menuData.categories.map((v) => (
-                              <option key={v.id} value={v.id}>
+                              <NativeSelectOption key={v.id} value={v.id}>
                                 {v.title.vi}
-                              </option>
+                              </NativeSelectOption>
                             ))}
-                          </select>
-                        </label>
-                        <label>
+                          </NativeSelect>
+                        </Label>
+                        <Label>
                           Số món tối đa
-                          <input
+                          <Input
                             type="number"
                             min={1}
                             max={12}
                             value={b.data.limit}
                             onChange={(e) => data({ limit: Number(e.target.value) })}
                           />
-                        </label>
+                        </Label>
                       </div>
                     )}
                     {b.type === 'map' && (
-                      <label>
+                      <Label>
                         Địa chỉ chỉ đường
-                        <input value={b.data.query} onChange={(e) => data({ query: e.target.value })} />
-                      </label>
+                        <Input value={b.data.query} onChange={(e) => data({ query: e.target.value })} />
+                      </Label>
                     )}
                     {b.type === 'cards' && (
                       <>
                         {b.data.items.map((item, i) => (
-                          <div className="panel" key={i}>
+                          <Card className="panel" key={i}>
                             <Translated
                               label={'Thẻ ' + (i + 1)}
                               value={item.title}
                               change={(title) => card(i, { title })}
                             />
                             <Translated label="Mô tả" value={item.text} change={(text) => card(i, { text })} />
-                            <label>
+                            <Label>
                               Liên kết
-                              <input value={item.href} onChange={(e) => card(i, { href: e.target.value })} />
-                            </label>
+                              <Input value={item.href} onChange={(e) => card(i, { href: e.target.value })} />
+                            </Label>
                             <div className="tools">
                               <MediaPicker preview={preview} onPick={(m) => card(i, { mediaId: m.id })} />
                               {item.mediaId && (
-                                <button onClick={() => card(i, { mediaId: null })}>
+                                <Button variant="outline" onClick={() => card(i, { mediaId: null })}>
                                   <img className="thumb" src={assetUrl(item.mediaId)} alt="" />
                                   Bỏ ảnh
-                                </button>
+                                </Button>
                               )}
-                              <button
+                              <Button variant="destructive"
                                 className="danger"
                                 onClick={() => data({ items: b.data.items.filter((v) => v !== item) })}
                               >
                                 Xóa thẻ
-                              </button>
+                              </Button>
                             </div>
-                          </div>
+                          </Card>
                         ))}
-                        <button
+                        <Button variant="outline"
                           disabled={b.data.items.length >= 12}
                           onClick={() =>
                             data({ items: [...b.data.items, { title: {}, text: {}, href: '', mediaId: null }] })
                           }
                         >
                           + Thêm thẻ
-                        </button>
+                        </Button>
                       </>
                     )}
                     {['hero', 'image', 'gallery', 'cards'].includes(b.type) && (
                       <div className="tools">
                         {b.data.images.map((id) => (
-                          <button
+                          <Button variant="outline"
                             key={id}
                             aria-label="Bỏ ảnh"
                             onClick={() => data({ images: b.data.images.filter((x) => x !== id) })}
                           >
                             <img className="thumb" src={assetUrl(id)} alt="" />×
-                          </button>
+                          </Button>
                         ))}
                         <MediaPicker
                           preview={preview}
@@ -339,19 +345,19 @@ function Editor({ preview, slug }: { preview: boolean; slug: string }) {
                     {['hero', 'cta', 'richtext'].includes(b.type) && (
                       <>
                         <Translated label="Nút" value={b.data.label} change={(label) => data({ label })} />
-                        <label>
+                        <Label>
                           Liên kết
-                          <input
+                          <Input
                             value={b.data.href}
                             placeholder="/online-bestellen/"
                             onChange={(e) => data({ href: e.target.value })}
                           />
-                        </label>
+                        </Label>
                       </>
                     )}
                   </>
                 )}
-              </div>
+              </Card>
             ) : (
               <div className="panel empty">Chọn hoặc thêm một khối để chỉnh sửa.</div>
             )}

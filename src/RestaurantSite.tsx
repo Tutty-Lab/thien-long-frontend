@@ -1,3 +1,4 @@
+import { Button } from '@/components/ui/button';
 // Frame of the public website: header, holiday notice, footer. The pages themselves are in site-pages.tsx.
 import {SiteNotices} from './SiteNotices';
 import {ContactForm} from './ContactForm';
@@ -99,17 +100,17 @@ export function RestaurantSite({path,snapshot}: {path: string;snapshot?:Snapshot
           {languages.map(value => <SelectItem key={value} value={value}>{value.toUpperCase()}</SelectItem>)}
         </SelectContent>
       </Select>
-      <a className="rh-button rh-header-order" href={paths.order}>{c.order}</a>
-      <a className="rh-button rh-button-plain rh-header-reserve" href={paths.reserve}>{c.reserve}</a>
-      <button type="button" className="rh-burger" aria-label={menuOpen ? c.closeMenu : c.openMenu} aria-expanded={menuOpen} aria-controls="rh-mobile-menu" onClick={() => setMenuOpen(open => !open)}><span/><span/></button>
+      <Button asChild><a className="rh-button rh-header-order" href={paths.order}>{c.order}</a></Button>
+      <Button asChild variant="outline"><a className="rh-button rh-button-plain rh-header-reserve" href={paths.reserve}>{c.reserve}</a></Button>
+      <Button variant="ghost" type="button" className="rh-burger" aria-label={menuOpen ? c.closeMenu : c.openMenu} aria-expanded={menuOpen} aria-controls="rh-mobile-menu" onClick={() => setMenuOpen(open => !open)}><span/><span/></Button>
     </header>
     {menuOpen && <nav id="rh-mobile-menu" className="rh-mobile-menu" aria-label={c.navigation}>
       {links.map(({label, ...link}) => <a key={link.href} {...link}>{label}</a>)}
       <a href={paths.contact} aria-current={page === 'contact' ? 'page' : undefined}>{c.contact}</a>
       <div className="rh-actions">
-        <a className="rh-button" href={paths.order}>{c.order}</a>
-        <a className="rh-button rh-button-plain" href={paths.reserve}>{c.reserve}</a>
-        <a className="rh-button rh-button-plain" href={restaurant.phoneHref}><Phone size={18} aria-hidden="true"/>{restaurant.phone}</a>
+        <Button asChild><a className="rh-button" href={paths.order}>{c.order}</a></Button>
+        <Button asChild variant="outline"><a className="rh-button rh-button-plain" href={paths.reserve}>{c.reserve}</a></Button>
+        <Button asChild variant="outline"><a className="rh-button rh-button-plain" href={restaurant.phoneHref}><Phone size={18} aria-hidden="true"/>{restaurant.phone}</a></Button>
       </div>
     </nav>}
 
@@ -145,7 +146,7 @@ export function RestaurantSite({path,snapshot}: {path: string;snapshot?:Snapshot
       </div>
       <div className="rh-legal-line">
         <span>© <span suppressHydrationWarning>{new Date().getFullYear()}</span> {restaurant.name}</span>
-        <div><a href={paths.imprint}>{c.legal}</a><a href={paths.privacy}>{c.privacy}</a><button type="button" onClick={openConsent}>{c.cookies}</button></div>
+        <div><a href={paths.imprint}>{c.legal}</a><a href={paths.privacy}>{c.privacy}</a><Button variant="ghost" type="button" onClick={openConsent}>{c.cookies}</Button></div>
         <span>Made by <a href="https://tuttylab.vn/" target="_blank" rel="noopener noreferrer">tuttylab</a></span>
       </div>
     </footer>

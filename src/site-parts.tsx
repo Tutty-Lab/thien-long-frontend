@@ -1,3 +1,4 @@
+import { Button } from '@/components/ui/button';
 // Building blocks shared by the public pages.
 import {useEffect, useRef, useState, type ReactNode} from 'react';
 import {ChevronLeft, ChevronRight, Facebook, Instagram, Mail, MapPin, Phone} from 'lucide-react';
@@ -56,8 +57,8 @@ export function CardRow({id, title, note, c, className = '', children}: {id?: st
 
   return <section id={id} className={`rh-cards ${className}`}>
     <header><div><h2>{title}</h2>{note && <p>{note}</p>}</div>{!(edge.start && edge.end) && <div className="rh-arrows">
-      <button type="button" aria-label={c.previous} disabled={edge.start} onClick={() => move(-1)}><ChevronLeft/></button>
-      <button type="button" aria-label={c.next} disabled={edge.end} onClick={() => move(1)}><ChevronRight/></button>
+      <Button variant="ghost" size="icon" type="button" aria-label={c.previous} disabled={edge.start} onClick={() => move(-1)}><ChevronLeft/></Button>
+      <Button variant="ghost" size="icon" type="button" aria-label={c.next} disabled={edge.end} onClick={() => move(1)}><ChevronRight/></Button>
     </div>}</header>
     <ul ref={track}>{children}</ul>
   </section>;
@@ -66,7 +67,7 @@ export function CardRow({id, title, note, c, className = '', children}: {id?: st
 export function LunchRow({c}: {c: Copy}) {
   return <CardRow id="mittagstisch" title={c.lunchTitle} note={c.lunchNote} c={c}>
     {lunchMenus.map(menu => <li key={menu.title} className="rh-card" lang="de"><Dialog>
-      <DialogTrigger asChild><button type="button" className="rh-poster" aria-label={`${menu.title}, ${c.enlarge}`}><img loading="lazy" {...photoProps(menu.src, '(max-width: 860px) min(74vw, 320px), 347px')} alt={`${menu.title}: ${menu.text}`}/></button></DialogTrigger>
+      <DialogTrigger asChild><Button variant="ghost" type="button" className="rh-poster" aria-label={`${menu.title}, ${c.enlarge}`}><img loading="lazy" {...photoProps(menu.src, '(max-width: 860px) min(74vw, 320px), 347px')} alt={`${menu.title}: ${menu.text}`}/></Button></DialogTrigger>
       <DialogContent className="rh-lightbox" aria-describedby={undefined}><DialogTitle className="sr-only">{menu.title}</DialogTitle><img {...photoProps(menu.src, '(max-width: 860px) 100vw, 600px')} alt={menu.text}/></DialogContent>
     </Dialog></li>)}
   </CardRow>;

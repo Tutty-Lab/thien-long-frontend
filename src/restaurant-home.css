@@ -25,14 +25,14 @@
 
 .rh-button {
   display: inline-flex; align-items: center; justify-content: center;
-  min-height: 46px; padding: 8px 22px;
+  white-space: normal; height: auto; min-height: 46px; padding: 8px 22px; border-radius: 999px;
   border: 1px solid var(--ink);
   background: var(--gold); color: var(--ink);
   font-size: 15px; font-weight: 700; line-height: 1.2; text-align: center;
   transition: background .2s, color .2s;
 }
 .restaurant-home a.rh-button { color: var(--ink); }
-.rh-button:hover { background: var(--ink); }
+.rh-button:hover { background: var(--ink); color: var(--gold); }
 .restaurant-home a.rh-button:hover { color: var(--gold); }
 .rh-button-plain { background: transparent; }
 
@@ -134,7 +134,7 @@
 .rh-card h3 { margin: 18px 0 8px; font-size: 20px; }
 .rh-card p { margin: 0; color: var(--muted); font-size: 15px; line-height: 1.6; }
 .rh-card a:hover h3 { color: var(--lacquer); }
-.rh-poster { display: block; width: 100%; padding: 0; border: 0; background: transparent; cursor: zoom-in; }
+.rh-poster { height: auto; border-radius: 0; display: block; width: 100%; padding: 0; border: 0; background: transparent; cursor: zoom-in; }
 .rh-poster img { aspect-ratio: 9 / 16; transition: opacity .2s; }
 .rh-poster:hover img { opacity: .9; }
 .restaurant-home .rh-poster:focus-visible { outline-offset: -3px; }
@@ -234,9 +234,10 @@
 .rh-call { font-size: 19px; min-height: 60px; gap: 8px; }
 .rh-reserve form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; width: 100%; margin-top: 14px; padding-top: 28px; border-top: 1px solid var(--line); }
 .rh-reserve label { display: grid; gap: 6px; font-size: 14px; font-weight: 600; }
-.rh-reserve :is(input, select, textarea) { width: 100%; min-width: 0; min-height: 48px; padding: 10px 12px; border: 1px solid #23100a80; border-radius: 0; background: #fff; color: var(--ink); font: 500 16px/1.4 'Be Vietnam Pro', sans-serif; }
+.rh-reserve :is(input, select, textarea) { width: 100%; min-width: 0; min-height: 44px; background: var(--card); font-size: 16px; }
+.rh-reserve [data-slot=native-select-wrapper] { width: 100%; }
 .rh-reserve select:disabled { color: var(--muted); background: #23100a0a; }
-.rh-reserve :is(input, select, textarea):focus-visible { outline: 3px solid var(--lacquer); outline-offset: 1px; }
+
 .rh-reserve .is-wide { grid-column: 1 / -1; }
 .rh-reserve form p { color: var(--muted); font-size: 14px; line-height: 1.55; }
 .rh-reserve form p a { color: var(--ink); font-weight: 700; text-decoration: underline; white-space: nowrap; }
@@ -581,15 +582,15 @@
 .rh-consent a { margin-right: 8px; color: inherit; text-decoration: underline; text-underline-offset: 3px; }
 .rh-consent fieldset { display: grid; gap: 8px; margin: 14px 0 0; padding: 0; border: 0; }
 .rh-consent label { display: flex; align-items: flex-start; gap: 10px; }
-.rh-consent input { flex: none; width: 20px; height: 20px; margin: 2px 0 0; accent-color: #9d1220; }
+.rh-consent [data-slot=checkbox] { width: 18px; height: 18px; margin-top: 1px; }
 .rh-consent-actions { display: flex; flex-wrap: wrap; gap: 10px; }
-.rh-consent button { flex: 1 0 auto; min-height: 46px; padding: 8px 20px; border: 1px solid #23100a; border-radius: 0; background: #f2c46d; color: #23100a; font: 700 15px/1.2 'Be Vietnam Pro', sans-serif; cursor: pointer; }
-.rh-consent button:hover { background: #23100a; color: #f2c46d; }
-.rh-consent button.is-quiet { background: none; border-color: transparent; text-decoration: underline; text-underline-offset: 4px; }
-.rh-consent button.is-quiet:hover { color: #9d1220; }
+.rh-consent-actions button { white-space: normal; height: auto; flex: 1 0 auto; min-height: 46px; padding: 8px 20px; border: 1px solid transparent; border-radius: 999px; background: #f2c46d; color: #23100a; font: 700 15px/1.2 'Be Vietnam Pro', sans-serif; cursor: pointer; }
+.rh-consent-actions button:hover { background: #23100a; color: #f2c46d; }
+.rh-consent-actions button.is-quiet { background: none; border-color: transparent; text-decoration: underline; text-underline-offset: 4px; }
+.rh-consent-actions button.is-quiet:hover { color: #9d1220; }
 @media (max-width: 800px) {
   .rh-consent-actions { width: 100%; }
-  .rh-consent button { flex: 1 1 40%; padding-inline: 10px; } /* accepting and declining stay equally easy */
-  .rh-consent button.is-quiet { flex-basis: 100%; }
+  .rh-consent-actions button { flex: 1 1 40%; padding-inline: 10px; } /* accepting and declining stay equally easy */
+  .rh-consent-actions button.is-quiet { flex-basis: 100%; }
 }
 .rh-consent :is(button, a, input):focus-visible { outline: 3px solid #9d1220; outline-offset: 2px; }

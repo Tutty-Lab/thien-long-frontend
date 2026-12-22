@@ -1,3 +1,9 @@
+import { ConfirmDelete } from '@/components/ConfirmDelete';
+import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
+import { Label } from '@/components/ui/label';
+import { Input } from '@/components/ui/input';
+import { Checkbox } from '@/components/ui/checkbox';
 import { toast } from 'sonner';
 import { useState } from 'react';
 import { api, text, Translated, useResource, useAction } from './Studio';
@@ -19,7 +25,7 @@ export function Announcements({ preview }: { preview: boolean }) {
   const [a, edit] = useState<Announcement>(),
     { busy, run } = useAction();
   function save(remove = false) {
-    if (!a || (remove && !confirm('Xóa thông báo này?'))) return;
+    if (!a) return;
     void run(
       async () => {
         const x = announcementInput.safeParse(a);
@@ -44,15 +50,15 @@ export function Announcements({ preview }: { preview: boolean }) {
     <section className="studio">
       <div className="studio-row">
         <h1>Thông báo</h1>
-        <button className="primary" onClick={() => edit(blank)}>
+        <Button className="primary" onClick={() => edit(blank)}>
           + Tạo thông báo
-        </button>
+        </Button>
       </div>
       <div className="split">
-        <div className="panel">
+        <Card className="panel">
           {!data.length && <p>Chưa có thông báo.</p>}
           {data.map((v) => (
-            <button className="item" key={v.id} onClick={() => edit(v)} aria-pressed={a?.id === v.id}>
+            <Button variant="outline" className="item" key={v.id} onClick={() => edit(v)} aria-pressed={a?.id === v.id}>
               {text(v.content.title)}
               <small>
                 {!v.active
@@ -63,16 +69,16 @@ export function Announcements({ preview }: { preview: boolean }) {
                       ? 'Hẹn giờ'
                       : 'Hết hạn'}
               </small>
-            </button>
+            </Button>
           ))}
-        </div>
+        </Card>
         {a ? (
-          <div className="panel">
+          <Card className="panel">
             <div className="tools">
               {(['banner', 'popup'] as const).map((k) => (
-                <button key={k} aria-pressed={a.kind === k} onClick={() => edit({ ...a, kind: k })}>
+                <Button variant="outline" key={k} aria-pressed={a.kind === k} onClick={() => edit({ ...a, kind: k })}>
                   {k === 'banner' ? 'Thanh thông báo' : 'Popup'}
-                </button>
+                </Button>
               ))}
             </div>
             {(['title', 'body', 'ctaLabel'] as const).map((k, i) => (
@@ -84,28 +90,28 @@ export function Announcements({ preview }: { preview: boolean }) {
                 change={(v) => edit({ ...a, content: { ...a.content, [k]: v } })}
               />
             ))}
-            <label>
+            <Label>
               Đường dẫn
-              <input
+              <Input
                 value={a.content.ctaHref}
                 placeholder="/online-bestellen/"
                 onChange={(e) => edit({ ...a, content: { ...a.content, ctaHref: e.target.value } })}
               />
-            </label>
+            </Label>
             <div className="tools">
               <MediaPicker preview={preview} onPick={(v) => edit({ ...a, media_id: v.id })} />
               {a.media_id && (
                 <>
                   <img width={90} src={assetUrl(a.media_id)} alt="" />
-                  <button onClick={() => edit({ ...a, media_id: null })}>Gỡ ảnh</button>
+                  <Button variant="outline" onClick={() => edit({ ...a, media_id: null })}>Gỡ ảnh</Button>
                 </>
               )}
             </div>
             <div className="fields">
               {(['starts_at', 'ends_at'] as const).map((key, i) => (
-                <label key={key}>
+                <Label key={key}>
                   {i ? 'Kết thúc' : 'Bắt đầu'} (Berlin)
-                  <input
+                  <Input
                     type="datetime-local"
                     value={localDateTime(a[key])}
                     onChange={(e) => {
@@ -114,43 +120,41 @@ export function Announcements({ preview }: { preview: boolean }) {
                       else toast.error('Giờ này không tồn tại tại Berlin. Chọn giờ khác.');
                     }}
                   />
-                </label>
+                </Label>
               ))}
             </div>
             <div className="tools">
-              <label className="check">
-                <input
-                  type="checkbox"
+              <Label className="check">
+                <Checkbox
                   checked={a.active}
-                  onChange={(e) => edit({ ...a, active: e.target.checked })}
+                  onCheckedChange={checked => edit({ ...a, active: (checked === true) })}
                 />
                 Bật thông báo
-              </label>
-              <label className="check">
-                <input
-                  type="checkbox"
+              </Label>
+              <Label className="check">
+                <Checkbox
                   checked={a.dismissible}
-                  onChange={(e) => edit({ ...a, dismissible: e.target.checked })}
+                  onCheckedChange={checked => edit({ ...a, dismissible: (checked === true) })}
                 />
                 {a.kind === 'popup' ? 'Nhớ khi khách đóng' : 'Cho phép đóng'}
-              </label>
+              </Label>
             </div>
             <div className="studio-row">
-              <button className="primary" disabled={busy} onClick={() => save()}>
+              <Button className="primary" disabled={busy} onClick={() => save()}>
                 Lưu thông báo
-              </button>
+              </Button>
               {a.id && (
-                <button disabled={busy} className="danger" onClick={() => save(true)}>
+                <ConfirmDelete title="Xóa thông báo này?" onConfirm={() => void save(true)}><Button variant="destructive" disabled={busy} className="danger">
                   Xóa
-                </button>
+                </Button></ConfirmDelete>
               )}
             </div>
-          </div>
+          </Card>
         ) : (
-          <div className="panel">
+          <Card className="panel">
             <h2>Thông báo trên website</h2>
             <p>Chọn một thông báo để sửa hoặc tạo mới. Để trống thời gian nếu muốn hiển thị liên tục.</p>
-          </div>
+          </Card>
         )}
       </div>
     </section>

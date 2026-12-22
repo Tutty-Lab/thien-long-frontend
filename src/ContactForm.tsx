@@ -1,7 +1,13 @@
+import { clearFormError, formError } from '@/lib/feedback';
+import { Label } from '@/components/ui/label';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import { Button } from '@/components/ui/button';
 import { useState } from 'react';
 import type { PageProps } from './site-parts';
 import { contactInput } from './domain/forms-contract';
 export function ContactForm({ c, language }: PageProps) {
+  const contactHint = {de:'Bitte E-Mail oder Telefon angeben.',vi:'Nhập email hoặc số điện thoại.',en:'Enter an email or phone number.'}[language];
   const [status, set] = useState('');
   const [title, message, submit, success, error] = {
     de: [
@@ -45,9 +51,12 @@ export function ContactForm({ c, language }: PageProps) {
                 meta: { page: 'kontakt', locale: language },
               });
               if (!x.success) {
-                set('error');
-                return;
+                const field = x.error.issues[0]?.path[0];
+                const input = e.currentTarget.elements.namedItem(String(field || 'email'));
+                if (input instanceof HTMLElement) input.focus();
+                return formError(!field ? contactHint : field === 'phone' ? c.form.phone + ' · ' + error : error);
               }
+              clearFormError();
               set('busy');
               try {
                 const r = await fetch('/api/index?action=contact', {
@@ -55,46 +64,35 @@ export function ContactForm({ c, language }: PageProps) {
                   headers: { 'Content-Type': 'application/json' },
                   body: JSON.stringify(x.data),
                 });
-                set(r.ok ? 'ok' : 'error');
+                set(r.ok ? 'ok' : '');
+                if (!r.ok) formError(r.status === 503 ? {de:'Das Kontaktformular ist vorübergehend nicht verfügbar.',vi:'Nhà hàng tạm ngừng nhận liên hệ qua biểu mẫu.',en:'The contact form is temporarily unavailable.'}[language] : error);
               } catch {
-                set('error');
+                set('');
+                formError(error);
               }
             }}
           >
-            <label className="is-wide">
+            <Label className="is-wide">
               {c.form.name}
-              <input required name="name" minLength={2} maxLength={120} autoComplete="name" />
-            </label>
-            <label>
+              <Input required name="name" minLength={2} maxLength={120} autoComplete="name" />
+            </Label>
+            <Label>
               Email
-              <input name="email" type="email" maxLength={160} autoComplete="email" />
-            </label>
-            <label>
+              <Input name="email" type="email" maxLength={160} autoComplete="email" />
+            </Label>
+            <Label>
               {c.form.phone}
-              <input name="phone" type="tel" maxLength={30} autoComplete="tel" />
-            </label>
-            <p className="is-wide">
-              {
-                {
-                  de: 'Bitte E-Mail oder Telefon angeben.',
-                  vi: 'Nhập email hoặc số điện thoại.',
-                  en: 'Enter an email or phone number.',
-                }[language]
-              }
-            </p>
+              <Input name="phone" type="tel" maxLength={30} autoComplete="tel" />
+            </Label>
+            <p className="is-wide">{contactHint}</p>
             <input tabIndex={-1} autoComplete="off" name="website" hidden aria-hidden />
-            <label className="is-wide">
+            <Label className="is-wide">
               {message}
-              <textarea name="message" required minLength={2} maxLength={4000} />
-            </label>
-            {status === 'error' && (
-              <p className="is-wide" role="alert">
-                {error}
-              </p>
-            )}
-            <button className="rh-button is-wide" disabled={status === 'busy'}>
+              <Textarea name="message" required minLength={2} maxLength={4000} />
+            </Label>
+            <Button variant="outline" className="rh-button is-wide" disabled={status === 'busy'}>
               {status === 'busy' ? '…' : submit}
-            </button>
+            </Button>
           </form>
         )}
       </div>

@@ -1,3 +1,4 @@
+import { Button } from '@/components/ui/button';
 import {useEffect, useRef, useState} from 'react';
 import {useTranslation} from 'react-i18next';
 import {ChevronLeft, ChevronRight, Tag} from 'lucide-react';
@@ -70,15 +71,15 @@ export function CategoryRail({sections,label}:{sections:Category[];label:(name:s
     if(nav) nav.scrollBy({left:direction*nav.clientWidth*.75,behavior});
   };
   return <div className="om-navigation">
-    <button onClick={()=>slide(-1)} aria-label={t('previousCategories')}><ChevronLeft size={19}/></button>
+    <Button variant="ghost" onClick={()=>slide(-1)} aria-label={t('previousCategories')}><ChevronLeft size={19}/></Button>
     <motion.nav ref={rail} layoutScroll aria-label={t('categories')} className="om-tabs">
-      {sections.map(section=><button key={section.name} aria-current={current===section.name?'true':undefined}
+      {sections.map(section=><Button variant="ghost" key={section.name} aria-current={current===section.name?'true':undefined}
         onClick={()=>jump(section)}>
         {section.index===0 && <Tag size={15}/>}{label(section.name)}
         {current===section.name && <motion.span className="om-indicator" aria-hidden
           layoutId={reduced?undefined:'active-category'} transition={spring.selection}/>}
-      </button>)}
+      </Button>)}
     </motion.nav>
-    <button onClick={()=>slide(1)} aria-label={t('nextCategories')}><ChevronRight size={19}/></button>
+    <Button variant="ghost" onClick={()=>slide(1)} aria-label={t('nextCategories')}><ChevronRight size={19}/></Button>
   </div>;
 }

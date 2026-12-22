@@ -1,3 +1,4 @@
+import { Button } from '@/components/ui/button';
 // Impressum and Datenschutzerklärung, taken over from the previous website (thienlongparadies.de/impressum/).
 // The privacy text must match what the site really does: change it together with consent.ts, the checkout and the reservation form.
 import type {ReactNode} from 'react';
@@ -49,7 +50,7 @@ const privacy: [string, ReactNode[]][] = [
   ['Cookies und Speicherung im Browser', [
     'Unsere Website verwendet Cookies und den Speicher Ihres Browsers. Cookies sind kleine Textdateien, die Ihr Webbrowser auf Ihrem Endgerät speichert. Sie helfen uns dabei, unser Angebot nutzerfreundlicher, effektiver und sicherer zu machen.',
     'Notwendig sind die gewählte Sprache, der Warenkorb (bis zum Schließen des Browser-Tabs) und Ihre Cookie-Auswahl. Grundlage ist § 25 Abs. 2 Nr. 2 TDDDG und Art. 6 Abs. 1 lit. f DSGVO: Wir haben ein berechtigtes Interesse an der technisch fehlerfreien und reibungslosen Bereitstellung unserer Dienste.',
-    <>Cookies für Statistik und Werbung setzen wir nur, wenn Sie zustimmen (§ 25 Abs. 1 TDDDG, Art. 6 Abs. 1 lit. a DSGVO). Vorher wird nichts von Google geladen. Nach zwölf Monaten fragen wir erneut. Ihre Auswahl können Sie jederzeit ändern oder widerrufen: <button type="button" className="rh-link" onClick={openConsent}>Cookie-Einstellungen öffnen</button>.</>,
+    <>Cookies für Statistik und Werbung setzen wir nur, wenn Sie zustimmen (§ 25 Abs. 1 TDDDG, Art. 6 Abs. 1 lit. a DSGVO). Vorher wird nichts von Google geladen. Nach zwölf Monaten fragen wir erneut. Ihre Auswahl können Sie jederzeit ändern oder widerrufen: <Button variant="ghost" type="button" className="rh-link" onClick={openConsent}>Cookie-Einstellungen öffnen</Button>.</>,
     'Mit einem modernen Webbrowser können Sie das Setzen von Cookies überwachen, einschränken oder unterbinden. Viele Webbrowser lassen sich so konfigurieren, dass Cookies mit dem Schließen des Programms von selbst gelöscht werden. Die Deaktivierung von Cookies kann eine eingeschränkte Funktionalität unserer Website zur Folge haben.',
   ]],
   ['Google Analytics', [

@@ -1,3 +1,6 @@
+import {clearFormError,formError} from '@/lib/feedback';
+import { SearchField } from '@/components/SearchField';
+import { ConfirmDelete } from '@/components/ConfirmDelete';
 import {useEffect,useState} from 'react';
 import {toast} from 'sonner';
 import {BadgePercent,Clock,PauseCircle,Pencil,Plus,Search,Ticket,Trash2,TrendingUp} from 'lucide-react';
@@ -84,37 +87,36 @@ export function AdminPromotions({preview}:{preview:boolean}){
  const [status,setStatus]=useState('ALL');
  const [editor,setEditor]=useState<Promo|null>(null);
  const [isNew,setIsNew]=useState(false);
- const [error,setError]=useState('');
  const [loading,setLoading]=useState(!preview);
  const [busy,setBusy]=useState(false);
 
  const notify=(m:string)=>toast.success(m);
  const load=async()=>{const rows=await request('admin-promotions');setItems(rows as Promo[])};
- useEffect(()=>{if(preview)return;load().catch(e=>setError((e as Error).message)).finally(()=>setLoading(false))},[preview]);
+ useEffect(()=>{if(preview)return;load().catch(e=>formError((e as Error).message)).finally(()=>setLoading(false))},[preview]);
 
  const visible=items.filter(p=>(status==='ALL'||(status==='ON'?p.active:!p.active))&&(p.name.toLocaleLowerCase().includes(query.toLocaleLowerCase())||p.coupon.toLocaleLowerCase().includes(query.toLocaleLowerCase())));
 
- const toggleActive=async(p:Promo,active:boolean)=>{if(busy)return;setBusy(true);setError('');try{if(!preview)await request('admin-promotions','PATCH',{id:p.id,active});setItems(prev=>prev.map(x=>x.id===p.id?{...x,active}:x));notify(active?'Đã bật ưu đãi.':'Đã tạm dừng ưu đãi.')}catch(e){setError((e as Error).message)}finally{setBusy(false)}};
+ const toggleActive=async(p:Promo,active:boolean)=>{if(busy)return;setBusy(true);clearFormError();try{if(!preview)await request('admin-promotions','PATCH',{id:p.id,active});setItems(prev=>prev.map(x=>x.id===p.id?{...x,active}:x));notify(active?'Đã bật ưu đãi.':'Đã tạm dừng ưu đãi.')}catch(e){formError((e as Error).message)}finally{setBusy(false)}};
  const toggleDay=(d:number)=>setEditor(c=>c?{...c,days:c.days.includes(d)?c.days.filter(x=>x!==d):[...c.days,d]}:c);
 
- const remove=async()=>{if(!editor||busy)return;if(!confirm('Xoá ưu đãi này?'))return;setBusy(true);setError('');try{if(preview)setItems(prev=>prev.filter(x=>x.id!==editor.id));else{await request('admin-promotions','DELETE',{id:editor.id});await load()}setEditor(null);notify('Đã xoá ưu đãi.')}catch(e){setError((e as Error).message)}finally{setBusy(false)}};
+ const remove=async()=>{if(!editor||busy)return;setBusy(true);clearFormError();try{if(preview)setItems(prev=>prev.filter(x=>x.id!==editor.id));else{await request('admin-promotions','DELETE',{id:editor.id});await load()}setEditor(null);notify('Đã xoá ưu đãi.')}catch(e){formError((e as Error).message)}finally{setBusy(false)}};
 
  const save=async()=>{
   if(!editor)return;
-  if(editor.name.trim().length<2){setError('Tên ưu đãi cần ít nhất 2 ký tự.');return;}
-  if(isPercent(editor.type)&&(editor.percent<1||editor.percent>100)){setError('Mức giảm phải trong khoảng 1–100%.');return;}
-  if(isAmount(editor.type)&&editor.amount_cents<1){setError('Nhập số tiền giảm hợp lệ.');return;}
-  if(editor.display==='limited'&&!editor.days.length){setError('Chọn ít nhất một ngày áp dụng khung giờ.');return;}
-  if(editor.display==='limited'&&editor.fromTime>=editor.toTime){setError('Giờ kết thúc phải sau giờ bắt đầu.');return;}
-  if(editor.display==='coupon_only'&&!editor.coupon.trim()){setError('Nhập mã giảm giá.');return;}
+  if(editor.name.trim().length<2){formError('Tên ưu đãi cần ít nhất 2 ký tự.');return;}
+  if(isPercent(editor.type)&&(editor.percent<1||editor.percent>100)){formError('Mức giảm phải trong khoảng 1–100%.');return;}
+  if(isAmount(editor.type)&&editor.amount_cents<1){formError('Nhập số tiền giảm hợp lệ.');return;}
+  if(editor.display==='limited'&&!editor.days.length){formError('Chọn ít nhất một ngày áp dụng khung giờ.');return;}
+  if(editor.display==='limited'&&editor.fromTime>=editor.toTime){formError('Giờ kết thúc phải sau giờ bắt đầu.');return;}
+  if(editor.display==='coupon_only'&&!editor.coupon.trim()){formError('Nhập mã giảm giá.');return;}
   const clean={...editor,name:editor.name.trim(),coupon:editor.coupon.trim().toUpperCase()};
-  setBusy(true);setError('');
+  setBusy(true);clearFormError();
   try{
    if(preview)setItems(prev=>isNew?[...prev,clean]:prev.map(x=>x.id===clean.id?clean:x));
    else{await request('admin-promotions',isNew?'POST':'PUT',clean);await load()}
    setEditor(null);
    notify(preview?'Đã cập nhật bản xem mẫu. Không ghi dữ liệu.':'Đã lưu ưu đãi.');
-  }catch(e){setError((e as Error).message)}finally{setBusy(false)}
+  }catch(e){formError((e as Error).message)}finally{setBusy(false)}
  };
 
  const stats=[
@@ -128,7 +130,7 @@ export function AdminPromotions({preview}:{preview:boolean}){
   <div className="ad-page-heading ad-menu-heading">
    <div><h1>Khuyến mãi & giảm giá</h1></div>
    <div className="ad-action-row">
-    <Button className="ad-primary" onClick={()=>{setError('');setIsNew(true);setEditor(blank());}}><Plus size={16}/>Thêm ưu đãi</Button>
+    <Button className="ad-primary" onClick={()=>{clearFormError();setIsNew(true);setEditor(blank());}}><Plus size={16}/>Thêm ưu đãi</Button>
    </div>
   </div>
 
@@ -137,7 +139,7 @@ export function AdminPromotions({preview}:{preview:boolean}){
   </div></div>
 
   <div className="ad-controls ad-catalog-controls">
-   <div className="ad-search"><Search size={18}/><Input aria-label="Tìm ưu đãi" placeholder="Tìm theo tên hoặc mã…" value={query} onChange={e=>setQuery(e.target.value)}/></div>
+   <SearchField className="ad-search" aria-label="Tìm ưu đãi" placeholder="Tìm theo tên hoặc mã…" value={query} onChange={e=>setQuery(e.target.value)}/>
    <Select value={status} onValueChange={setStatus}><SelectTrigger aria-label="Trạng thái ưu đãi" className="w-48"><SelectValue/></SelectTrigger><SelectContent><SelectItem value="ALL">Tất cả trạng thái</SelectItem><SelectItem value="ON">Đang chạy</SelectItem><SelectItem value="OFF">Tạm dừng</SelectItem></SelectContent></Select>
   </div>
 
@@ -149,7 +151,7 @@ export function AdminPromotions({preview}:{preview:boolean}){
     <TableCell data-label="Khung hiển thị"><span className="ad-promo-window">{p.display==='limited'&&<Clock size={13}/>}{windowLabel(p)}</span></TableCell>
     <TableCell data-label="Lượt dùng"><b>{p.used}</b></TableCell>
     <TableCell data-label="Trạng thái"><div className="ad-sale-toggle"><Switch aria-label={'Bật ưu đãi '+p.name} checked={p.active} disabled={busy} onCheckedChange={active=>void toggleActive(p,active)}/><span>{p.active?'Đang chạy':'Tạm dừng'}</span></div></TableCell>
-    <TableCell><Button variant="ghost" size="icon" className="ad-edit-button" aria-label={'Sửa '+p.name} onClick={()=>{setError('');setIsNew(false);setEditor({...p});}}><Pencil size={16}/></Button></TableCell>
+    <TableCell><Button variant="ghost" size="icon" className="ad-edit-button" aria-label={'Sửa '+p.name} onClick={()=>{clearFormError();setIsNew(false);setEditor({...p});}}><Pencil size={16}/></Button></TableCell>
    </TableRow>)}</TableBody>
   </Table>
   {!visible.length&&<div className="ad-empty"><Search size={28}/><h3>Chưa có ưu đãi phù hợp</h3><p>Đổi bộ lọc hoặc thêm ưu đãi mới.</p></div>}
@@ -182,7 +184,7 @@ export function AdminPromotions({preview}:{preview:boolean}){
 
     {editor.display==='limited'&&<div className="ad-promo-window-box">
      <div className="ad-promo-field-label">Ngày trong tuần</div>
-     <div className="ad-day-row">{DAYS.map((d,i)=><button type="button" key={d} className={'ad-day'+(editor.days.includes(i)?' on':'')} aria-pressed={editor.days.includes(i)} onClick={()=>toggleDay(i)}>{d}</button>)}</div>
+     <div className="ad-day-row">{DAYS.map((d,i)=><Button variant="ghost" type="button" key={d} className={'ad-day'+(editor.days.includes(i)?' on':'')} aria-pressed={editor.days.includes(i)} onClick={()=>toggleDay(i)}>{d}</Button>)}</div>
      <div className="ad-form-grid ad-time-grid">
       <Label>Từ<Input type="time" value={editor.fromTime} onChange={e=>setEditor({...editor,fromTime:e.target.value})}/></Label>
       <Label>Đến<Input type="time" value={editor.toTime} onChange={e=>setEditor({...editor,toTime:e.target.value})}/></Label>
@@ -195,9 +197,9 @@ export function AdminPromotions({preview}:{preview:boolean}){
     <div className="ad-availability"><div><b>Chỉ dùng 1 lần mỗi khách</b><small>Mỗi khách chỉ được áp dụng ưu đãi này một lần.</small></div><Switch checked={editor.oncePerCustomer} onCheckedChange={v=>setEditor({...editor,oncePerCustomer:v})}/></div>
     <div className="ad-availability"><div><b>Ưu đãi độc quyền</b><small>Không cộng gộp với các ưu đãi khác trong cùng đơn.</small></div><Switch checked={editor.exclusive} onCheckedChange={v=>setEditor({...editor,exclusive:v})}/></div>
 
-    {error&&<p className="ad-error" role="alert">{error}</p>}
+
    </div>
-   <footer>{!isNew&&<Button type="button" variant="ghost" className="ad-delete-promo" disabled={busy} onClick={()=>void remove()}><Trash2 size={16}/>Xoá</Button>}<Button type="button" className="ad-outline" disabled={busy} onClick={()=>setEditor(null)}>Hủy bỏ</Button><Button className="ad-primary" disabled={busy}>{busy?'Đang lưu…':preview?'Lưu bản mẫu':'Lưu ưu đãi'}</Button></footer>
+   <footer>{!isNew&&<ConfirmDelete title="Xóa ưu đãi này?" onConfirm={() => void remove()}><Button type="button" variant="ghost" className="ad-delete-promo" disabled={busy}><Trash2 size={16}/>Xoá</Button></ConfirmDelete>}<Button type="button" className="ad-outline" disabled={busy} onClick={()=>setEditor(null)}>Hủy bỏ</Button><Button className="ad-primary" disabled={busy}>{busy?'Đang lưu…':preview?'Lưu bản mẫu':'Lưu ưu đãi'}</Button></footer>
    </form>
   </Modal>}
  </>;

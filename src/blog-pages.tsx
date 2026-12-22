@@ -1,3 +1,4 @@
+import { Button } from '@/components/ui/button';
 // /blog/ and the single posts. The posts are Markdown files in src/blog/, read by blog.ts.
 import {useState} from 'react';
 import type {Article} from './domain/posts-contract';
@@ -19,9 +20,9 @@ export function BlogPage({c, language,articles=[]}: PageProps & {articles?:Artic
     {!!live.length&&<ul className="rh-posts">{live.map(p=><li key={p.id}><a href={'/blog/'+p.slug+'/'}>
     <span className="rh-zoom"><img src={cover(p)} alt={translate(p.title,language)}/></span>
     <div><h2>{translate(p.title,language)}</h2><p>{translate(p.excerpt,language)}</p><span className="rh-post-more">{c.blogPage.read}</span></div></a></li>)}</ul>}
-    {more&&live.length>0&&live.length%20===0&&<button className="rh-button" onClick={async()=>{
+    {more&&live.length>0&&live.length%20===0&&<Button className="rh-button" onClick={async()=>{
       const r=await fetch('/api/index?action=posts&page='+(live.length/20+1));if(r.ok){const next=await r.json();setMore(next.length===20);add([...extra,...next])}
-    }}>{c.blogPage.more}</button>}
+    }}>{c.blogPage.more}</Button>}
     <PostList {...{c, language}} list={posts.filter(x=>!live.some(p=>p.slug===x.slug))} heading="h2"/>
   </div>;
 }
@@ -64,8 +65,8 @@ function Visit({c, language}: {c: Copy; language: Language}) {
     <Hours title={c.hours} days={c.days}/>
     <ContactLinks/>
     <div className="rh-actions">
-      <a className="rh-button" href={paths.reserve}>{c.reserve}</a>
-      <a className="rh-button rh-button-plain" href={paths.order}>{c.order}</a>
+      <Button asChild><a className="rh-button" href={paths.reserve}>{c.reserve}</a></Button>
+      <Button asChild variant="outline"><a className="rh-button rh-button-plain" href={paths.order}>{c.order}</a></Button>
     </div>
   </aside>;
 }

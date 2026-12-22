@@ -1,0 +1,100 @@
+{
+  "task_id": "TL-menu-compact",
+  "specification": "User comments on /online-bestellen/ at 1489x901, MenuDish price, quantity and row spacing",
+  "acceptance": [
+    "Keep price aligned as add becomes stepper",
+    "Reduce the first offer row to at most 102px at desktop width",
+    "Keep mobile controls compact with 44px touch targets"
+  ],
+  "checks": [
+    {
+      "width": 1489,
+      "reducedMotion": "reduce",
+      "effects": [],
+      "cart": true,
+      "category": true,
+      "search": true,
+      "categorySize": "17px",
+      "rowHeight": 101,
+      "addWidth": 82,
+      "stepperWidth": 82,
+      "basketSize": "17px",
+      "cartGap": "14px",
+      "linePadding": "0px"
+    },
+    {
+      "width": 1044,
+      "reducedMotion": "no-preference",
+      "effects": [
+        "om-arrive",
+        "om-amount",
+        "om-heading",
+        "om-expand"
+      ],
+      "cart": true,
+      "category": true,
+      "search": true,
+      "categorySize": "17px",
+      "rowHeight": 87,
+      "addWidth": 82,
+      "stepperWidth": 82,
+      "basketSize": "17px",
+      "cartGap": "14px",
+      "linePadding": "0px"
+    },
+    {
+      "width": 390,
+      "reducedMotion": "no-preference",
+      "effects": [
+        "om-arrive",
+        "om-heading",
+        "om-expand",
+        "om-amount"
+      ],
+      "cart": true,
+      "category": true,
+      "search": true,
+      "categorySize": "16px",
+      "rowHeight": 124,
+      "addWidth": 30,
+      "stepperWidth": 82
+    },
+    {
+      "width": 320,
+      "reducedMotion": "reduce",
+      "effects": [],
+      "cart": true,
+      "category": true,
+      "search": true,
+      "categorySize": "16px",
+      "rowHeight": 124,
+      "addWidth": 30,
+      "stepperWidth": 82
+    }
+  ],
+  "locales": [
+    "de",
+    "en",
+    "vi"
+  ],
+  "viewport_widths": [
+    1489,
+    961,
+    801,
+    601,
+    390,
+    320
+  ],
+  "viewport_overflow": 0,
+  "visible_price_or_button_overflow": 0,
+  "touch_target_extension_px": [
+    6,
+    7
+  ],
+  "checkout": "passed",
+  "build": "17 pages prerendered after excluding Cloudflare plugin from Node SSR",
+  "earlier_attempts": [
+    "output/compact-build.log",
+    "output/compact-2-checkordermotioncjs.log"
+  ]
+}

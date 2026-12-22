@@ -1,0 +1,12 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "thien-long",
+  "compatibility_date": "2026-06-01",
+  "pages_build_output_dir": "./dist",
+  "services": [],
+  "env": {
+    "production": {
+      "services": [{"binding":"API","service":"thien-long-api"}]
+    }
+  }
+}

@@ -5,7 +5,7 @@ const assert=require('node:assert/strict');
   const browser=await chromium.launch();
   const checks=[];
   try {
-    for(const [width,reducedMotion] of [[1044,'no-preference'],[390,'no-preference'],[320,'reduce']]){
+    for(const [width,reducedMotion] of [[1489,'reduce'],[1044,'no-preference'],[390,'no-preference'],[320,'reduce']]){
       const page=await browser.newPage({viewport:{width,height:901},reducedMotion});
       page.setDefaultTimeout(7000);
       const errors=[];
@@ -24,10 +24,21 @@ const assert=require('node:assert/strict');
       await page.evaluate(()=>document.fonts.ready);
       const price=dish.locator('.om-price strong');
       const priceX=await price.evaluate(el=>el.getBoundingClientRect().left);
+      const initial=await dish.boundingBox();
+      const add=await dish.locator('.add').boundingBox();
+      if(width>600){
+        const prices=await dish.locator('.om-price').boundingBox();
+        assert(add.x-prices.x-prices.width<=16);
+        assert(initial.height<=102);
+        assert.equal(await dish.locator('.qty-add-label').innerText(),'Thêm');
+      }
       await dish.locator('.add').click();
       const cart=page.locator(width>800?'.om-basket':'.om-mobile');
       await cart.getByText(/11,50/).first().waitFor();
       assert(Math.abs((await price.boundingBox()).x-priceX)<1);
+      const selected=await dish.locator('.qty-selected').boundingBox();
+      assert(Math.abs((await dish.boundingBox()).height-initial.height)<0.1);
+      if(width>600)assert.equal(selected.width,add.width);
       if(width>800){
         assert.equal(await cart.locator('h2').evaluate(el=>getComputedStyle(el).fontSize),'17px');
         await page.locator('.om-dish').nth(1).locator('.add').click();
@@ -68,6 +79,7 @@ const assert=require('node:assert/strict');
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth),0);
       assert.deepEqual(errors,[]);
       checks.push({width,reducedMotion,effects,cart:true,category:true,search:true,categorySize,
+        rowHeight:Math.round(initial.height),addWidth:add.width,stepperWidth:selected.width,
         ...(width>800?{basketSize:'17px',cartGap:'14px',linePadding:'0px'}:{})});
       await page.close();
     }

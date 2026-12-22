@@ -1,3 +1,4 @@
+import { Button } from '@/components/ui/button';
 import { useEffect, useState } from 'react';
 import { X } from 'lucide-react';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
@@ -80,13 +81,13 @@ export function SiteNotices({ language }: { language: Language }) {
           </a>
         )}
         {(dialog || a.dismissible) && (
-          <button
+          <Button variant="ghost"
             type="button"
             aria-label={{ vi: 'Đóng', de: 'Schließen', en: 'Close' }[language]}
             onClick={() => close(a)}
           >
             <X size={18} />
-          </button>
+          </Button>
         )}
       </>
     );

@@ -1,3 +1,9 @@
+import { EmptyList } from '@/components/EmptyList';
+import { SearchField } from '@/components/SearchField';
+import { ConfirmDelete } from '@/components/ConfirmDelete';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Card } from '@/components/ui/card';
 import { useState } from 'react';
 import { ImagePlus, Upload, Trash2 } from 'lucide-react';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
@@ -64,8 +70,8 @@ export function MediaLibrary({ preview, pick }: { preview: boolean; pick?: (a: A
       {!pick && (
         <div className="studio-row">
           <h1>Thư viện ảnh</h1>
-          <input
-            type="search"
+          <SearchField className="ad-search"
+            aria-label="Tìm theo tên tệp"
             placeholder="Tìm theo tên tệp"
             value={q}
             onChange={(e) => {
@@ -75,7 +81,7 @@ export function MediaLibrary({ preview, pick }: { preview: boolean; pick?: (a: A
           />
         </div>
       )}
-      <label
+      <Label
         className="drop"
         onDragOver={(e) => e.preventDefault()}
         onDrop={(e) => {
@@ -97,9 +103,9 @@ export function MediaLibrary({ preview, pick }: { preview: boolean; pick?: (a: A
             e.target.value = '';
           }}
         />
-      </label>
+      </Label>
       {pick && (
-        <input
+        <Input
           placeholder="Tìm ảnh"
           value={q}
           onChange={(e) => {
@@ -109,13 +115,13 @@ export function MediaLibrary({ preview, pick }: { preview: boolean; pick?: (a: A
         />
       )}
       {editing && (
-        <div className="panel">
+        <Card className="panel">
           <Translated label="Văn bản thay thế" value={editing.alt} change={(alt) => edit({ ...editing, alt })} />
           <div className="tools">
-            <button type="button" onClick={() => edit(undefined)}>
+            <Button variant="outline" type="button" onClick={() => edit(undefined)}>
               Đóng
-            </button>
-            <button
+            </Button>
+            <Button
               type="button"
               className="primary"
               disabled={busy}
@@ -136,11 +142,11 @@ export function MediaLibrary({ preview, pick }: { preview: boolean; pick?: (a: A
               }
             >
               Lưu mô tả
-            </button>
+            </Button>
           </div>
-        </div>
+        </Card>
       )}
-      {!visible.length && <p className="empty">{loading ? 'Đang tải…' : 'Chưa có ảnh phù hợp'}</p>}
+      {!visible.length && <EmptyList loading={loading}>Chưa có ảnh phù hợp</EmptyList>}
       <Dialog
         open={!!zoom}
         onOpenChange={(v) => {
@@ -161,9 +167,9 @@ export function MediaLibrary({ preview, pick }: { preview: boolean; pick?: (a: A
       <div className="media-grid">
         {visible.map((x) => (
           <article key={x.id} className="tile">
-            <button className="zoom-media" type="button" aria-label={'Xem ' + x.filename} onClick={() => show(x)}>
+            <Button variant="outline" className="zoom-media" type="button" aria-label={'Xem ' + x.filename} onClick={() => show(x)}>
               <img loading="lazy" src={preview ? x.url : x.url + '&size=thumb'} alt={text(x.alt)} />
-            </button>
+            </Button>
             <strong title={x.filename}>{x.filename}</strong>
             {!!x.width && (
               <small>
@@ -171,22 +177,15 @@ export function MediaLibrary({ preview, pick }: { preview: boolean; pick?: (a: A
               </small>
             )}
             {pick ? (
-              <button type="button" onClick={() => pick(x)}>
+              <Button variant="outline" type="button" onClick={() => pick(x)}>
                 Chọn ảnh
-              </button>
+              </Button>
             ) : (
               <div className="studio-row">
-                <button type="button" onClick={() => edit(x)}>
+                <Button variant="outline" type="button" onClick={() => edit(x)}>
                   Mô tả
-                </button>
-                <button
-                  className="danger"
-                  type="button"
-                  aria-label={'Xóa ' + x.filename}
-                  disabled={busy}
-                  onClick={() => {
-                    if (confirm('Xóa ảnh này?'))
-                      void run(async () => {
+                </Button>
+                <ConfirmDelete title="Xóa ảnh này?" onConfirm={() => void run(async () => {
                         if (preview) {
                           sample.splice(sample.indexOf(x), 1);
                           set({ items: [...sample], more: false });
@@ -195,11 +194,14 @@ export function MediaLibrary({ preview, pick }: { preview: boolean; pick?: (a: A
                           refresh();
                         }
                         edit(undefined);
-                      }, 'Đã xóa ảnh');
-                  }}
+                      }, 'Đã xóa ảnh')}><Button variant="ghost" size="icon"
+                  className="text-destructive hover:bg-destructive/10 hover:text-destructive"
+                  type="button"
+                  aria-label={'Xóa ' + x.filename}
+                  disabled={busy}
                 >
                   <Trash2 size={15} />
-                </button>
+                </Button></ConfirmDelete>
               </div>
             )}
           </article>
@@ -207,13 +209,13 @@ export function MediaLibrary({ preview, pick }: { preview: boolean; pick?: (a: A
       </div>
       {(page > 1 || data.more) && (
         <div className="tools">
-          <button type="button" disabled={page === 1} onClick={() => go(page - 1)}>
+          <Button variant="outline" type="button" disabled={page === 1} onClick={() => go(page - 1)}>
             Trước
-          </button>
+          </Button>
           {page}
-          <button type="button" disabled={!data.more} onClick={() => go(page + 1)}>
+          <Button variant="outline" type="button" disabled={!data.more} onClick={() => go(page + 1)}>
             Sau
-          </button>
+          </Button>
         </div>
       )}
     </section>

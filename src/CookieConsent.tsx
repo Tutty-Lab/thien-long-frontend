@@ -1,3 +1,6 @@
+import { Label } from '@/components/ui/label';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Button } from '@/components/ui/button';
 import {useEffect, useState} from 'react';
 import {useTranslation} from 'react-i18next';
 import {applyConsent, onOpenConsent, readConsent, saveConsent, type Consent} from './consent';
@@ -43,15 +46,15 @@ export function CookieConsent() {
       <p>{t.text} <a href={paths.privacy}>{t.privacy}</a> <a href={paths.imprint}>{t.imprint}</a></p>
       {details && <fieldset>
         <legend className="sr-only">{t.settings}</legend>
-        <label><input type="checkbox" checked disabled/>{t.required}</label>
-        <label><input type="checkbox" checked={choice.statistics} onChange={event => setChoice({...choice, statistics: event.target.checked})}/>{t.statistics}</label>
-        <label><input type="checkbox" checked={choice.marketing} onChange={event => setChoice({...choice, marketing: event.target.checked})}/>{t.marketing}</label>
+        <Label><Checkbox checked disabled/>{t.required}</Label>
+        <Label><Checkbox checked={choice.statistics} onCheckedChange={checked => setChoice({...choice, statistics: (checked === true)})}/>{t.statistics}</Label>
+        <Label><Checkbox checked={choice.marketing} onCheckedChange={checked => setChoice({...choice, marketing: (checked === true)})}/>{t.marketing}</Label>
       </fieldset>}
     </div>
     <div className="rh-consent-actions">
-      <button type="button" onClick={() => decide({statistics: true, marketing: true})}>{t.accept}</button>
-      <button type="button" onClick={() => decide({statistics: false, marketing: false})}>{t.necessary}</button>
-      {details ? <button type="button" className="is-quiet" onClick={() => decide(choice)}>{t.save}</button> : <button type="button" className="is-quiet" onClick={() => setDetails(true)}>{t.settings}</button>}
+      <Button variant="outline" type="button" onClick={() => decide({statistics: true, marketing: true})}>{t.accept}</Button>
+      <Button variant="outline" type="button" onClick={() => decide({statistics: false, marketing: false})}>{t.necessary}</Button>
+      {details ? <Button variant="outline" type="button" className="is-quiet" onClick={() => decide(choice)}>{t.save}</Button> : <Button variant="outline" type="button" className="is-quiet" onClick={() => setDetails(true)}>{t.settings}</Button>}
     </div>
   </section>;
 }

@@ -14,7 +14,27 @@
  --color-destructive: var(--destructive); --color-border: var(--border); --color-input: var(--input); --color-ring: var(--ring);
  --radius-sm:calc(var(--radius) - 4px); --radius-md:calc(var(--radius) - 2px); --radius-lg:var(--radius); --radius-xl:calc(var(--radius) + 4px);
 }
-:root{--background:#faf8ff;--foreground:#131b2e;--card:#fff;--card-foreground:#131b2e;--popover:#fff;--popover-foreground:#131b2e;--primary:#b51d04;--primary-foreground:#fff;--secondary:#f2f3ff;--secondary-foreground:#283044;--ui-muted:#f2f3ff;--muted-foreground:#5b403b;--accent:#eaedff;--accent-foreground:#131b2e;--destructive:#ba1a1a;--border:#edeefa;--input:#e2e7ff;--ring:#d9381e;--radius:.5rem}
+:root {
+  --background: #faf9f7;
+  --foreground: #221f1b;
+  --card: #fff;
+  --card-foreground: var(--foreground);
+  --popover: #fff;
+  --popover-foreground: var(--foreground);
+  --primary: #b6380b;
+  --primary-foreground: #fff;
+  --secondary: #f4f2ee;
+  --secondary-foreground: #38322c;
+  --ui-muted: #f5f4f2;
+  --muted-foreground: #6b655f;
+  --accent: #fff0e7;
+  --accent-foreground: #983108;
+  --destructive: #b91c1c;
+  --border: #e7e4e0;
+  --input: #d8d4cf;
+  --ring: #c9552e;
+  --radius: .625rem;
+}
 
 /* Normalize UA control defaults before shadcn utilities and product styles. */
 @layer base{

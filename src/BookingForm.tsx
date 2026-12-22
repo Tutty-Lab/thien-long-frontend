@@ -1,3 +1,10 @@
+import { clearFormError, formError } from '@/lib/feedback';
+import { Label } from '@/components/ui/label';
+import { Input } from '@/components/ui/input';
+import { NativeSelect } from '@/components/ui/native-select';
+import { NativeSelectOption } from '@/components/ui/native-select';
+import { Textarea } from '@/components/ui/textarea';
+import { Button } from '@/components/ui/button';
 import { useEffect, useState, useRef } from 'react';
 import { track } from './consent';
 import type { PageProps } from './site-parts';
@@ -9,7 +16,6 @@ export function BookingForm({ c, language }: PageProps) {
     [info, set] = useState<Slots & { date: string }>(),
     [busy, wait] = useState(false),
     [sent, confirm] = useState(''),
-    [error, fail] = useState(false),
     [retry, reload] = useState(0);
   const key = useRef('');
   const today = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Berlin' });
@@ -62,7 +68,7 @@ export function BookingForm({ c, language }: PageProps) {
         const fields = Object.fromEntries(new FormData(e.currentTarget));
         key.current ||= crypto.randomUUID();
         wait(true);
-        fail(false);
+        clearFormError();
         try {
           const r = await fetch('/api/index?action=reservations', {
             method: 'POST',
@@ -85,15 +91,15 @@ export function BookingForm({ c, language }: PageProps) {
           confirm((await r.json()).id);
           track('reserve');
         } catch {
-          fail(true);
+          formError(unavailable);
         } finally {
           wait(false);
         }
       }}
     >
-      <label>
+      <Label>
         {f.date}
-        <input
+        <Input
           type="date"
           min={today}
           max={info.lastDate}
@@ -102,16 +108,16 @@ export function BookingForm({ c, language }: PageProps) {
           onChange={(e) => {
             day(e.target.value);
             choose('');
-            fail(false);
+            clearFormError();
           }}
         />
-      </label>
-      <label>
+      </Label>
+      <Label>
         {f.time}
-        <select required disabled={!slots.length} value={at} onChange={(e) => choose(e.target.value)}>
-          <option value="">{date ? (slots.length ? '—' : f.closed) : f.pickDate}</option>
+        <NativeSelect required disabled={!slots.length} value={at} onChange={(e) => choose(e.target.value)}>
+          <NativeSelectOption value="">{date ? (slots.length ? '—' : f.closed) : f.pickDate}</NativeSelectOption>
           {slots.map((s) => (
-            <option key={s.at} value={s.at}>
+            <NativeSelectOption key={s.at} value={s.at}>
               {s.time}
               {slots.some((x) => x !== s && x.time === s.time)
                 ? ' ' +
@@ -120,38 +126,33 @@ export function BookingForm({ c, language }: PageProps) {
                     .split(' ')
                     .pop()
                 : ''}
-            </option>
+            </NativeSelectOption>
           ))}
-        </select>
-      </label>
-      <label>
+        </NativeSelect>
+      </Label>
+      <Label>
         {f.people}
-        <input name="party_size" type="number" min={1} max={maximum} defaultValue={1} required />
-      </label>
-      <label>
+        <Input name="party_size" type="number" min={1} max={maximum} defaultValue={1} required />
+      </Label>
+      <Label>
         {f.phone}
-        <input name="phone" type="tel" minLength={7} maxLength={30} required />
-      </label>
-      <label>
+        <Input name="phone" type="tel" minLength={7} maxLength={30} required />
+      </Label>
+      <Label>
         {f.name}
-        <input name="name" minLength={2} maxLength={120} required />
-      </label>
-      <label>
+        <Input name="name" minLength={2} maxLength={120} required />
+      </Label>
+      <Label>
         Email
-        <input name="email" type="email" maxLength={160} />
-      </label>
-      <label className="is-wide">
+        <Input name="email" type="email" maxLength={160} />
+      </Label>
+      <Label className="is-wide">
         {f.note}
-        <textarea name="note" maxLength={500} />
-      </label>
-      {error && (
-        <p className="is-wide" role="alert">
-          {unavailable}
-        </p>
-      )}
-      <button className="rh-button is-wide" disabled={!at || busy}>
+        <Textarea name="note" maxLength={500} />
+      </Label>
+      <Button variant="outline" className="rh-button is-wide" disabled={!at || busy}>
         {busy ? '…' : submit}
-      </button>
+      </Button>
     </form>
   );
 }

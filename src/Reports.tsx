@@ -1,3 +1,9 @@
+import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
+import { Label } from '@/components/ui/label';
+import { Input } from '@/components/ui/input';
+import { NativeSelect } from '@/components/ui/native-select';
+import { NativeSelectOption } from '@/components/ui/native-select';
 import { useState } from 'react';
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { Download } from 'lucide-react';
@@ -68,15 +74,15 @@ export function Reports({ preview }: { preview: boolean }) {
     <section className="studio">
       <div className="studio-row">
         <h1>Báo cáo</h1>
-        <button className="primary" disabled={!r} onClick={() => r && csv(r, from, to)}>
+        <Button className="primary" disabled={!r} onClick={() => r && csv(r, from, to)}>
           <Download size={15} />
           Xuất CSV
-        </button>
+        </Button>
       </div>
-      <div className="panel">
+      <Card className="panel">
         <div className="tools">
           {[1, 7, 30].map((d) => (
-            <button
+            <Button variant="outline"
               key={d}
               aria-pressed={from === start(d) && to === today}
               onClick={() => {
@@ -85,34 +91,34 @@ export function Reports({ preview }: { preview: boolean }) {
               }}
             >
               {d === 1 ? 'Hôm nay' : d + ' ngày'}
-            </button>
+            </Button>
           ))}
           <small>Giờ Berlin</small>
         </div>
         <div className="fields">
-          <label>
+          <Label>
             Từ ngày
-            <input type="date" value={from} onChange={(e) => F(e.target.value)} />
-          </label>
-          <label>
+            <Input type="date" value={from} onChange={(e) => F(e.target.value)} />
+          </Label>
+          <Label>
             Đến ngày
-            <input type="date" value={to} onChange={(e) => T(e.target.value)} />
-          </label>
-          <label>
+            <Input type="date" value={to} onChange={(e) => T(e.target.value)} />
+          </Label>
+          <Label>
             Thống kê theo
-            <select value={granularity} onChange={(e) => G(e.target.value)}>
-              <option value="day">Ngày</option>
-              <option value="week">Tuần</option>
-              <option value="month">Tháng</option>
-            </select>
-          </label>
+            <NativeSelect value={granularity} onChange={(e) => G(e.target.value)}>
+              <NativeSelectOption value="day">Ngày</NativeSelectOption>
+              <NativeSelectOption value="week">Tuần</NativeSelectOption>
+              <NativeSelectOption value="month">Tháng</NativeSelectOption>
+            </NativeSelect>
+          </Label>
         </div>
-      </div>
+      </Card>
       {!filter.success ? (
         <p>Chọn khoảng thời gian hợp lệ, tối đa 366 ngày.</p>
       ) : !r ? (
         resource.error ? (
-          <button onClick={resource.refresh}>Tải lại báo cáo</button>
+          <Button variant="outline" onClick={resource.refresh}>Tải lại báo cáo</Button>
         ) : (
           <p>Đang tải…</p>
         )
@@ -126,13 +132,13 @@ export function Reports({ preview }: { preview: boolean }) {
               ['Hoàn tất', percent(r.completionRate)],
               ['Đã hủy', percent(r.cancelRate)],
             ].map(([label, value]) => (
-              <div className="panel" key={label}>
+              <Card className="panel" key={label}>
                 <small>{label}</small>
                 <strong style={{ fontSize: 21 }}>{value}</strong>
-              </div>
+              </Card>
             ))}
           </div>
-          <div className="panel">
+          <Card className="panel">
             <h2>Doanh thu (€)</h2>
             <small>
               Đơn đã hoàn tất, sau giảm giá.{granularity === 'week' ? ' Tuần bắt đầu từ thứ Hai.' : ''}
@@ -144,9 +150,9 @@ export function Reports({ preview }: { preview: boolean }) {
                 value: p.revenueCents / 100,
               }))}
             />
-          </div>
+          </Card>
           <div className="fields">
-            <div className="panel">
+            <Card className="panel">
               <h2>Món bán chạy</h2>
               <small>Số lượng · Trước giảm giá</small>
               {r.topItems.map((i) => (
@@ -158,11 +164,11 @@ export function Reports({ preview }: { preview: boolean }) {
                 </div>
               ))}
               {!r.topItems.length && <p>Chưa có món bán ra.</p>}
-            </div>
-            <div className="panel">
+            </Card>
+            <Card className="panel">
               <h2>Đơn hàng theo giờ</h2>
               <Bars data={r.byHour.map((p) => ({ label: p.hour + 'h', value: p.orders }))} />
-            </div>
+            </Card>
           </div>
           <div className="tools">
             <span className="pill">

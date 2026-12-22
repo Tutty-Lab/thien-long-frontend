@@ -1,3 +1,5 @@
+import { Card } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
 import { useTranslation } from 'react-i18next';
 import { Check, MapPin, UserRound } from 'lucide-react';
 import { translateMenuText } from './lib/menu-translations';
@@ -8,7 +10,7 @@ type Props = { receipt: OrderReceipt; address: string; onClose: () => void };
 export function OrderSuccess({ receipt, address, onClose }: Props) {
   const { t, i18n } = useTranslation();
   const {customer, items, total} = receipt;
-  return <section className="flow-receipt">
+  return <Card className="flow-receipt gap-0">
     <header>
       <span className="flow-check"><Check size={30} strokeWidth={2.5} aria-hidden/></span>
       <h1 role="status">{t('orderSuccess')}</h1>
@@ -29,6 +31,6 @@ export function OrderSuccess({ receipt, address, onClose }: Props) {
         <div>{translateMenuText(item.name, i18n.resolvedLanguage || 'vi')}{item.note && <small>{item.note}</small>}</div></li>
     )}</ul>
     <div className="flow-receipt-total"><span>{t('total')}</span><strong>{total.toLocaleString('de-DE', {style:'currency', currency:'EUR'})}</strong></div>
-    <button className="pc-primary" autoFocus onClick={onClose}>{t('backToMenu')}</button>
-  </section>;
+    <Button className="pc-primary" autoFocus onClick={onClose}>{t('backToMenu')}</Button>
+  </Card>;
 }

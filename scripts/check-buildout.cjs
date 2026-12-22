@@ -74,6 +74,13 @@ const assert = require('node:assert/strict');
           const fixture = 'public/restaurant/bun-cha.jpg';
           await page.locator('.studio input[type=file]').setInputFiles([fixture, fixture]);
           await page.locator('.media-grid .tile').nth(2).waitFor();
+          const remove = page.locator('.media-grid button[aria-label^="Xóa"]').first();
+          await remove.click();
+          const confirm = page.getByRole('alertdialog');
+          await confirm.waitFor();
+          await confirm.getByRole('button', {name:'Hủy'}).click();
+          await confirm.waitFor({state:'detached'});
+          assert.equal(await page.locator('.media-grid .tile').count(),3);
           await page.locator('.zoom-media').first().click();
           await page.getByRole('dialog').waitFor();
           await page.keyboard.press('Escape');
@@ -98,7 +105,13 @@ const assert = require('node:assert/strict');
         if (i === 6) {
           await page.getByText('Lịch tuần').click();
           assert.equal(await page.locator('.booking-week button').count(), 7);
-          await page.locator('summary').first().click();
+          const trigger = page.locator('.studio [data-slot=collapsible-trigger]').first();
+          await trigger.click();
+          assert.equal(await trigger.getAttribute('aria-expanded'), 'true');
+          const bounds = await trigger.boundingBox();
+          const content = await page.locator('.studio [data-slot=collapsible-content]').first().boundingBox();
+          assert(content && bounds && content.y >= bounds.y + bounds.height - 1);
+          assert(await trigger.evaluate(el=>el.scrollHeight<=el.clientHeight+1),'Reservation heading clipped');
         }
         await page.waitForTimeout(120);
         if ([390, 1044].includes(width))
