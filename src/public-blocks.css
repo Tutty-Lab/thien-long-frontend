@@ -52,7 +52,7 @@
   object-fit: cover;
   margin-bottom: 12px;
 }
-.public-blocks section a {
+.public-blocks section a:not(.article-copy a) {
   display: inline-block;
   padding: 12px 20px;
   border-radius: 30px;

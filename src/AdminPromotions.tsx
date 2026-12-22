@@ -1,4 +1,5 @@
-import {clearFormError,formError} from '@/lib/feedback';
+import {Empty,EmptyTitle,EmptyDescription} from '@/components/ui/empty';
+import {rateLimitMessage,clearFormError,formError} from '@/lib/feedback';
 import { SearchField } from '@/components/SearchField';
 import { ConfirmDelete } from '@/components/ConfirmDelete';
 import {useEffect,useState} from 'react';
@@ -77,7 +78,7 @@ function Modal({title,children,close}:{title:string;children:ReactNode;close:()=
 
 async function request(action:string,method='GET',body?:unknown){
  const r=await fetch('/api/index?action='+action,{method,...(body?{headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{})});
- if(!r.ok)throw Error(r.status===401?'Phiên đăng nhập hết hạn. Đăng nhập lại.':r.status===409?'Ưu đãi đã tồn tại.':'Chưa lưu được. Kiểm tra API và migration 003.');
+ if(!r.ok)throw Error(r.status===429?rateLimitMessage(r):r.status===401?'Phiên đăng nhập hết hạn. Đăng nhập lại.':r.status===409?'Ưu đãi đã tồn tại.':'Chưa lưu được. Kiểm tra API và migration 003.');
  return r.json();
 }
 
@@ -154,7 +155,7 @@ export function AdminPromotions({preview}:{preview:boolean}){
     <TableCell><Button variant="ghost" size="icon" className="ad-edit-button" aria-label={'Sửa '+p.name} onClick={()=>{clearFormError();setIsNew(false);setEditor({...p});}}><Pencil size={16}/></Button></TableCell>
    </TableRow>)}</TableBody>
   </Table>
-  {!visible.length&&<div className="ad-empty"><Search size={28}/><h3>Chưa có ưu đãi phù hợp</h3><p>Đổi bộ lọc hoặc thêm ưu đãi mới.</p></div>}
+  {!visible.length&&<Empty className="ad-empty gap-2"><Search size={28}/><EmptyTitle>Chưa có ưu đãi phù hợp</EmptyTitle><EmptyDescription>Đổi bộ lọc hoặc thêm ưu đãi mới.</EmptyDescription></Empty>}
   </div>}
 
   {editor&&<Modal title={isNew?'Thêm ưu đãi mới':'Chỉnh sửa ưu đãi'} close={()=>setEditor(null)}>

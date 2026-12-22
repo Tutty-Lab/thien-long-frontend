@@ -1,3 +1,4 @@
+import {rateLimitMessage} from '@/lib/feedback';
 import { clearFormError, formError } from '@/lib/feedback';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
@@ -81,6 +82,7 @@ export function BookingForm({ c, language }: PageProps) {
               key: key.current,
             }),
           });
+          if (r.status===429) return formError(rateLimitMessage(r));
           if (!r.ok) {
             if (r.status === 409 || r.status === 403) {
               key.current = '';

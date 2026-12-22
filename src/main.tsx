@@ -9,18 +9,35 @@ import '@fontsource/be-vietnam-pro/500.css';
 import '@fontsource/be-vietnam-pro/600.css';
 import '@fontsource/be-vietnam-pro/700.css';
 import './styles.css';
-import {RestaurantSite} from './RestaurantSite';
+import './restaurant-home.css';
 import {CookieConsent} from './CookieConsent';
 import {trackLinks} from './consent';
-import {pageAt} from './site-routes';
 const AdminPortal=lazy(()=>import('./AdminPortal').then(module=>({default:module.AdminPortal})));
 const Storefront=lazy(()=>import('./Storefront').then(module=>({default:module.Storefront})));
 const root=document.getElementById('root')!;
 const snapshot=JSON.parse(document.getElementById('site-snapshot')?.textContent||'{}');
 const path=location.pathname.replace(/\/+$/,'')||'/';
-const isApp=/^\/admin/.test(path)||['/checkout','/menu','/online-bestellen'].includes(path);
-// `data-page` marks a page that the build has already rendered in German (scripts/prerender.mjs).
-if(!isApp&&root.dataset.page===(snapshot.post?'post':pageAt(path))&&i18n.resolvedLanguage==='de')hydrateRoot(root,<><RestaurantSite path={path} snapshot={snapshot}/><CookieConsent/><Toaster/></>);
-else{root.replaceChildren();createRoot(root).render(path.startsWith('/admin')?<Suspense fallback={<p role="status">Đang tải quản trị…</p>}><AdminPortal/><Toaster/></Suspense>:<>{isApp?<Suspense fallback={null}><Storefront/></Suspense>:<RestaurantSite path={path} snapshot={snapshot}/>}<CookieConsent/><Toaster/></>)}
+async function mount() {
+  if(path.startsWith('/admin')){
+    root.replaceChildren();
+    createRoot(root).render(<Suspense fallback={<p role="status">Đang tải quản trị…</p>}><AdminPortal/><Toaster/></Suspense>);
+    return;
+  }
+  if(['/checkout','/menu','/online-bestellen'].includes(path)){
+    root.replaceChildren();
+    createRoot(root).render(<><Suspense fallback={null}><Storefront/></Suspense><CookieConsent/><Toaster/></>);
+    return;
+  }
+  // Keep the prerendered markup visible while loading the public menu, posts and page templates.
+  const [{RestaurantSite},{pageAt}]=await Promise.all([import('./RestaurantSite'),import('./site-routes')]);
+  const site=<><RestaurantSite path={path} snapshot={snapshot}/><CookieConsent/><Toaster/></>;
+  if(root.dataset.page===(snapshot.post?'post':pageAt(path))&&i18n.resolvedLanguage==='de'){
+    hydrateRoot(root,site);
+  }else{
+    root.replaceChildren();
+    createRoot(root).render(site);
+  }
+}
+void mount();
 document.addEventListener('invalid',handleInvalid,true);
 trackLinks();

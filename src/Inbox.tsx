@@ -1,3 +1,4 @@
+import {Badge} from '@/components/ui/badge';
 import { EmptyList } from '@/components/EmptyList';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -77,20 +78,20 @@ export function Inbox({ preview, onChange }: { preview: boolean; onChange: () =>
             <>
               <div className="studio-row">
                 <h2>{current.name}</h2>
-                <span className="pill">{labels[current.status]}</span>
+                <Badge variant="secondary" className="whitespace-normal">{labels[current.status]}</Badge>
               </div>
               <small>{berlinTime(current.created_at)} · Berlin</small>
               <p style={{ whiteSpace: 'pre-wrap' }}>{current.message}</p>
               <div className="tools">
                 {current.email && (
-                  <a className="btn" href={'mailto:' + current.email}>
+                  <Button asChild variant="outline"><a href={'mailto:' + current.email}>
                     {current.email}
-                  </a>
+                  </a></Button>
                 )}
                 {current.phone && (
-                  <a className="btn" href={'tel:' + current.phone}>
+                  <Button asChild variant="outline"><a href={'tel:' + current.phone}>
                     {current.phone}
-                  </a>
+                  </a></Button>
                 )}
               </div>
               <div className="tools">

@@ -16,6 +16,11 @@ const assert=require('node:assert/strict');
         window.effects=[];
         document.addEventListener('animationstart',e=>window.effects.push(e.animationName));
       });
+      await page.route('**/api/**',route=>{
+        const action=new URL(route.request().url()).searchParams.get('action');
+        if(route.request().method()!=='GET')return route.abort();
+        return route.fulfill({json:action==='menu'?require('./menu-fixture.cjs'):action==='restaurant'?{name:'Thiên Long',address:'Test',acceptingNow:true}:[]});
+      });
       await page.goto('http://127.0.0.1:5174/online-bestellen/',{waitUntil:'domcontentloaded'});
       const dish=page.locator('.om-dish').first();
       await dish.waitFor();

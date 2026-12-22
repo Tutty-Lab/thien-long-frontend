@@ -1,3 +1,6 @@
+import {ChartContainer,ChartTooltip,ChartTooltipContent} from '@/components/ui/chart';
+import {Skeleton} from '@/components/ui/skeleton';
+import {Badge} from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
@@ -5,7 +8,7 @@ import { Input } from '@/components/ui/input';
 import { NativeSelect } from '@/components/ui/native-select';
 import { NativeSelectOption } from '@/components/ui/native-select';
 import { useState } from 'react';
-import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from 'recharts';
 import { Download } from 'lucide-react';
 import { berlinDate, useResource } from './Studio';
 import { reportQuery, summarize } from './domain/report-contract';
@@ -40,17 +43,15 @@ function csv(report: Report, from: string, to: string) {
 }
 function Bars({ data, revenue = false }: { data: { label: string; value: number }[]; revenue?: boolean }) {
   return (
-    <ResponsiveContainer width="100%" height={202}>
+    <ChartContainer className="aspect-auto h-[202px] w-full" config={{value:{label:revenue?"Doanh thu":"Đơn hàng",color:revenue?"var(--primary)":"#ae7121"}}}>
       <BarChart data={data} margin={{ left: 0, right: 12, top: 10 }}>
         <CartesianGrid vertical={false} strokeDasharray="4 4" />
         <XAxis dataKey="label" fontSize={11} minTickGap={22} axisLine={false} tickLine={false} />
         <YAxis width={42} fontSize={11} axisLine={false} tickLine={false} allowDecimals={revenue} />
-        <Tooltip
-          formatter={(v) => [revenue ? money(Number(v) * 100) : String(v), revenue ? 'Doanh thu' : 'Đơn hàng']}
-        />
-        <Bar dataKey="value" radius={[5, 5, 0, 0]} fill={revenue ? '#235543' : '#b17c2b'} maxBarSize={40} />
+        <ChartTooltip content={<ChartTooltipContent formatter={v=><strong>{revenue ? money(Number(v)*100) : String(v)+" đơn"}</strong>}/>}/>
+        <Bar dataKey="value" radius={[5, 5, 0, 0]} fill="var(--color-value)" isAnimationActive={false} maxBarSize={40} />
       </BarChart>
-    </ResponsiveContainer>
+    </ChartContainer>
   );
 }
 export function Reports({ preview }: { preview: boolean }) {
@@ -120,7 +121,7 @@ export function Reports({ preview }: { preview: boolean }) {
         resource.error ? (
           <Button variant="outline" onClick={resource.refresh}>Tải lại báo cáo</Button>
         ) : (
-          <p>Đang tải…</p>
+          <Skeleton className="h-32" role="status" aria-label="Đang tải báo cáo"/>
         )
       ) : (
         <>
@@ -171,10 +172,10 @@ export function Reports({ preview }: { preview: boolean }) {
             </Card>
           </div>
           <div className="tools">
-            <span className="pill">
+            <Badge variant="secondary" className="whitespace-normal">
               {r.reservations.total} lượt đặt bàn · {r.reservations.confirmed} đã xác nhận
-            </span>
-            <span className="pill">{r.forms.new} liên hệ mới</span>
+            </Badge>
+            <Badge variant="secondary" className="whitespace-normal">{r.forms.new} liên hệ mới</Badge>
           </div>
         </>
       )}

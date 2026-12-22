@@ -1,3 +1,6 @@
+import {Input} from '@/components/ui/input';
+import {FieldSet} from '@/components/ui/field';
+import {rateLimitMessage} from '@/lib/feedback';
 import { useState, type FormEvent } from 'react';
 import { Eye, EyeOff, KeyRound } from 'lucide-react';
 import { toast } from 'sonner';
@@ -64,7 +67,7 @@ export function AdminPassword({onSignOut,preview}:{onSignOut:()=>void;preview:bo
         return formError('Phiên đã hết hạn. Vui lòng đăng nhập lại.');
       }
       if (response.status===403) return invalid('currentPassword','Mật khẩu hiện tại không đúng.');
-      if (response.status===429) return formError('Thử lại sau 5 phút.');
+      if (response.status===429) return formError(rateLimitMessage(response));
       if (!response.ok || (await response.json()).ok!==true) throw Error();
       form.reset();
       setOpen(false);
@@ -82,11 +85,11 @@ export function AdminPassword({onSignOut,preview}:{onSignOut:()=>void;preview:bo
         <DialogDescription>Sau khi đổi, tài khoản admin sẽ đăng xuất trên mọi thiết bị.</DialogDescription>
       </DialogHeader>
       <form onSubmit={save} onInput={()=>{setInvalidField('');clearFormError()}}>
-        <input type="hidden" name="username" autoComplete="username" value="admin"/>
-        <fieldset disabled={busy} className="m-0 grid min-w-0 gap-4 p-0">
+        <Input type="hidden" hidden name="username" autoComplete="username" value="admin"/>
+        <FieldSet disabled={busy} className="m-0 grid min-w-0 gap-4 p-0">
           {fields.map(([name,label])=><PasswordField key={name} name={name} label={label} invalid={invalidField===name}/>)}
           <Button className="mt-1 h-11" type="submit">{busy&&<Spinner/>}Lưu mật khẩu</Button>
-        </fieldset>
+        </FieldSet>
       </form>
     </DialogContent>
   </Dialog>;

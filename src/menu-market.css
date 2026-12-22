@@ -1,8 +1,8 @@
 .order-menu {
   --om-accent: var(--primary);
-  --om-rule: #e6e5e2;
+  --om-rule: #ebe7e1;
   --om-muted: #686766;
-  background: white;
+  background: #f8f8f6;
   min-height: 100dvh;
   color: #211f1c;
   font: 500 15px/1.5 "Be Vietnam Pro", sans-serif;
@@ -15,12 +15,12 @@
 .om-wrap { width: min(1180px,92%); margin: auto; }
 .om-cover {
   color: white;
-  background: linear-gradient(90deg,#151310ec, #15131096 40%, #15131015 85%), url('/restaurant/landing/kopf-speisekarte.webp') center 51%/cover;
+  background: linear-gradient(90deg,#112d2def, #122d2aaa 35%, #172a2410 85%), url('/restaurant/landing/kopf-speisekarte.webp') center 51%/cover;
 }
-.om-cover .om-wrap { padding: 20px 0 32px; }
+.om-cover .om-wrap { padding: 18px 0 26px; }
 .om-tools, .om-total, .om-saving { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .om-tools a { display: grid; place-items: center; color: #201e1d; background: white; width: 38px; height: 38px; border-radius: 50%; }
-.om-cover h1 { color: white; font-size: clamp(25px,3vw,34px); margin: 34px 0 6px; }
+.om-cover h1 { color: white; font-size: clamp(25px,3vw,34px); margin: 22px 0 6px; }
 .om-cover p, .om-promo { display: flex; align-items: center; gap: 7px; }
 .om-cover p svg { flex: none; }
 .om-promo { flex-wrap: wrap; justify-content: center; background: var(--accent); color: var(--accent-foreground); padding: 9px 16px; border: 0; border-radius: 0; font-size: 13px; }
@@ -40,14 +40,24 @@
 .om-navigation button:hover, .om-tabs button[aria-current] { color: var(--om-accent); }
 .om-tabs button { position: relative; }
 .om-indicator { position: absolute; inset: auto 0 0; height: 3px; border-radius: 3px; background: var(--om-accent); }
-.om-layout { display: grid; grid-template-columns: minmax(0,1fr) clamp(270px,27vw,345px); gap: clamp(26px,4vw,64px); padding: 24px 0 100px; }
-.om-catalog section { scroll-margin-top: 86px; margin-bottom: 26px; }
-.om-catalog h2 { overflow-wrap: anywhere; padding-bottom: 6px; }
+.om-layout { display: grid; grid-template-columns: minmax(0,1fr) clamp(270px,27vw,345px); gap: clamp(20px,2vw,32px); padding: 24px 0 100px; }
+.om-catalog section { scroll-margin-top:86px; margin-bottom:20px; background:white; border-radius:18px; border:1px solid var(--om-rule); padding:0 22px 4px; min-width:0; }
+.om-catalog h2 { overflow-wrap:anywhere; letter-spacing:-.02em; }
+.om-section-title { display:flex; align-items:center; gap:10px; padding:18px 0 12px; }
+.om-section-title img { width:66px; height:52px; border-radius:12px; object-fit:cover; }
+.om-section-title [data-slot=badge] { border-radius:20px; font-weight:600; background:var(--secondary);color:var(--muted-foreground) }
+.om-basket [data-slot=card] { border-radius:18px; box-shadow:none; border-color:var(--om-rule) }
+.om-navigation .om-index { background:#f4f2ef; color:var(--foreground); height:34px; width:34px; margin-right:5px;box-shadow:none; }
+.om-category-picker { width:min(92vw,460px); background:white; padding:22px 12px 12px; gap:14px; border-radius:20px; }
+.om-category-picker [data-slot=dialog-title] { margin:0 12px; font-size:17px; }
+.om-category-picker>div { display:grid; overflow:auto; max-height:65dvh; overscroll-behavior:contain; }
+.om-category-picker button[data-slot=button] { text-align:left; justify-content:flex-start; white-space:normal; min-height:42px; height:auto; line-height:1.5; }
+.om-catalog .om-dish:last-child {border-bottom:none}
 .om-dish { display: flex; align-items: center; gap: 14px; padding: 10px 0; border-bottom: 1px solid var(--om-rule); }
 .om-dish img { background: #f6f5f2; width: clamp(76px,7vw,92px); aspect-ratio: 1.15; object-fit: cover; border-radius: 12px; flex: none; }
 .om-copy { flex: 1; min-width: 0; overflow-wrap: anywhere; }
-.om-copy h3 { font-size: 16px; font-weight: 600; line-height: 1.5; }
-.om-copy p { color: var(--om-muted); margin-top: 3px; font-size: 14px; }
+.om-copy h3 { font-size: 15px; font-weight: 600; line-height: 1.5; }
+.om-copy p { color: var(--om-muted); margin-top: 3px; font-size: 13px;line-height:1.55; }
 .om-price { display: grid; justify-items: end; font-size: 16px; line-height: 1.35; gap: 2px; }
 .om-price > * { white-space: nowrap; }
 .om-price del { font-size: 12px; color: var(--om-muted); }
@@ -91,7 +101,8 @@
   .om-copy p { font-size: 13px; }
 }
 @media (max-width: 800px) {
-  .om-layout { display: block; padding-top: 24px; }
+  .om-layout { display: block; padding-top: 14px; }
+  .om-catalog section {padding-inline:14px; margin-bottom:14px}
   .om-basket { display: none; }
   .om-mobile { display: block; position: fixed; inset: auto 0 0; background: white; border-top: 1px solid var(--om-rule); padding: 10px 4% calc(10px + env(safe-area-inset-bottom)); z-index: 30; }
   .om-mobile button { white-space: normal; height: auto; display: flex; align-items: center; gap: 9px; }

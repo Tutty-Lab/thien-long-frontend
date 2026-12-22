@@ -16,7 +16,7 @@ const assert=require('node:assert/strict');
       if(action==='login'){
         const data=route.request().postDataJSON();
         autofillSubmitted=data.username==='admin'&&data.password==='mock-A';
-        return route.fulfill({status:loginStatus,json:loginStatus===200?{authenticated:true}:{error:loginStatus===503?'Admin not configured':'Rejected'}});
+        return route.fulfill({status:loginStatus,headers:loginStatus===429?{'Retry-After':'2'}:{},json:loginStatus===200?{authenticated:true}:{error:loginStatus===503?'Admin not configured':'Rejected'}});
       }
       if(action==='admin-orders'||action==='admin-summary')return route.fulfill({json:[]});
       if(action==='admin-counts')return route.fulfill({json:{forms:0,reservations:0}});
@@ -34,12 +34,12 @@ const assert=require('node:assert/strict');
       await page.setViewportSize({width,height:901});
       for(const [index,selector] of views.entries()){
         if(index===4&&width<=960){await page.locator('.ad-more').click();await page.locator('.ad-extra-pages [data-page=settings]').click()}
-        else await page.locator('.ad-sidebar nav button').nth(index).click();
+        else await page.locator('.ad-sidebar [data-page='+['overview','orders','menu','promotions','settings'][index]+']').click();
         await page.locator(selector).first().waitFor();
         assert.equal(await page.locator('.ad-error').count(),0);
         assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth),0);
         if(index===0){
-          assert.equal(await page.locator('.ad-metric strong').nth(1).innerText(),'4');
+          assert.equal(await page.locator('.ad-total strong').nth(1).innerText(),'4');
           if(width===1044) await page.screenshot({path:'output/admin-local-preview.png'});
         }
       }
@@ -51,11 +51,15 @@ const assert=require('node:assert/strict');
     await page.locator('.ad-login-card').waitFor();
     const password=page.locator('input[name=password]');
     const submit=page.getByRole('button',{name:'Đăng nhập',exact:true});
-    for(const [status,expected] of [[401,'Mật khẩu không đúng'],[403,'từ chối'],[429,'5 phút'],[503,'chưa cấu hình'],[502,'gặp lỗi']]){
+    for(const [status,expected] of [[401,'Mật khẩu không đúng'],[403,'từ chối'],[429,'2 giây'],[503,'chưa cấu hình'],[502,'gặp lỗi']]){
       loginStatus=status;
       await password.fill('mock-B');
       await submit.click();
       await page.locator('[data-sonner-toast][data-type=error] [data-title]').filter({hasText:expected}).waitFor();
+      if(status===429){
+        assert(await submit.page().locator('.ad-login-card .ad-primary').isDisabled());
+        await page.getByRole('button',{name:'Đăng nhập',exact:true}).waitFor();
+      }
       if(status===401)assert.equal(await page.locator('[data-sonner-toast][data-type=error] [data-title]').innerText(),'Mật khẩu không đúng. Vui lòng nhập lại.');
     }
     loginStatus=200;

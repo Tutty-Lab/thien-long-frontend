@@ -1,0 +1,149 @@
+.live-article {
+  font:
+    400 17px/1.75 'Be Vietnam Pro',
+    sans-serif;
+  color: #291b14;
+  width: min(100%, 840px);
+  padding: clamp(24px, 4vw, 56px) clamp(18px, 4vw, 48px);
+  margin: auto;
+  overflow-wrap: anywhere;
+}
+.live-article > a {
+  color: #855428;
+  font-size: 14px;
+  font-weight: 600;
+  border-bottom: 2px solid #f2c46d;
+}
+.live-article > img {
+  width: 100%;
+  aspect-ratio: 2/1;
+  object-fit: cover;
+  border-radius: 16px;
+  margin: 26px 0;
+}
+article.live-article > h1 {
+  font-size: clamp(26px, 3.4vw, 42px);
+  line-height: 1.25;
+  text-transform: none;
+  letter-spacing: -0.035em;
+  font-weight: 700;
+  margin: 16px 0;
+}
+.live-article .article-intro {
+  color: #6d554b;
+  margin: 0;
+  font-size: 1.05em;
+}
+.article-copy {
+  font-family: 'Be Vietnam Pro', sans-serif;
+  font-weight: 400;
+  line-height: 1.75;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+.article-copy :is(p, ul, ol, blockquote, pre) {
+  margin: 0 0 1em;
+}
+:is(.article-editor, .live-article) .article-copy :is(h1, h2, h3, h4, h5, h6) {
+  font-size: 1.25em;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  text-wrap: pretty;
+  line-height: 1.38;
+  text-transform: none;
+  margin: 1.5em 0 0.55em;
+}
+:is(.article-editor, .live-article) .article-copy :is(h1, h2) {
+  font-size: 1.5em;
+}
+.article-copy > :first-child {
+  margin-top: 0;
+}
+.article-copy > :last-child,
+.article-copy li p {
+  margin-bottom: 0;
+}
+.article-copy ul {
+  list-style: disc;
+}
+.article-copy ol {
+  list-style: decimal;
+}
+.article-copy :is(ul, ol) {
+  padding-left: 1.45em;
+}
+.article-copy li + li {
+  margin-top: 0.35em;
+}
+.article-copy blockquote {
+  border-left: 3px solid #e7b86a;
+  padding-left: 1em;
+  font-style: italic;
+}
+.article-copy pre {
+  white-space: pre-wrap;
+}
+.article-copy a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  color: #925024;
+}
+.article-copy img {
+  max-width: 100%;
+  height: auto;
+}
+.article-editor {
+  border: 1px solid var(--input);
+  border-radius: 14px;
+  background: white;
+}
+.article-editor:focus-within {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 2px var(--accent);
+}
+.article-editor .article-tools {
+  padding: 6px 8px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  background: #f7faf9;
+  border-radius: 14px 14px 0 0;
+  border-bottom: 1px solid var(--border);
+}
+.article-editor .article-tools button {
+  border-radius: 8px;
+  min-height: 32px;
+}
+.article-editor .article-tools button[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--primary);
+}
+.article-editor .article-link {
+  padding: 8px;
+}
+.article-editor .article-copy {
+  white-space: pre-wrap;
+  outline: none;
+  min-height: 280px;
+  padding: 18px;
+  font-size: 16px;
+}
+.article-editor .article-copy > p {
+  margin-bottom: 0.75em;
+}
+.article-editor .article-copy > p:only-child:has(> br:only-child)::before {
+  content: 'Viết hoặc dán nội dung từ Claude, Word…';
+  color: var(--muted-foreground);
+  pointer-events: none;
+  float: left;
+  height: 0;
+}
+@media (max-width: 560px) {
+  .article-editor .article-copy {
+    padding: 12px;
+    min-height: 210px;
+  }
+  .live-article {
+    font-size: 16px;
+  }
+}

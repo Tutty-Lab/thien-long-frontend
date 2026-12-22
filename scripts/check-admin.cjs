@@ -34,12 +34,12 @@ const fixtures={
         await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));
         const problems=await page.evaluate(()=>{
           const failures=[];
-          for(const el of document.querySelectorAll('.ad-app h1,.ad-app h2,.ad-metric strong,.ad-login-card h1')){
+          for(const el of document.querySelectorAll('.ad-app h1,.ad-app h2,.ad-total strong,.ad-login-card h1')){
             const style=getComputedStyle(el);
             if(!style.fontFamily.includes('Be Vietnam Pro')||Number(style.fontWeight)>700) failures.push('font '+el.tagName);
           }
           if(document.documentElement.scrollWidth>innerWidth) failures.push('overflow '+(document.documentElement.scrollWidth-innerWidth));
-          for(const el of document.querySelectorAll('.ad-sidebar nav button,.ad-action-row button,.ad-metric,.ad-search,.ad-accept-win,.ad-date-toolbar input,.ad-login-card')){
+          for(const el of document.querySelectorAll('.ad-sidebar nav button,.ad-action-row button,.ad-total,.ad-search,.ad-accept-win,.ad-calendar input,.ad-login-card')){
             const rect=el.getBoundingClientRect();
             if(rect.right>innerWidth+1||rect.left<0||el.scrollWidth>el.clientWidth+2) failures.push(el.className.slice(-35));
             if(el.closest('.ad-sidebar')&&rect.bottom>innerHeight+1) failures.push('navigation');
@@ -58,7 +58,7 @@ const fixtures={
     const selectors=['.ad-pending','.ad-order','.ad-menu-table tbody td','.ad-promo-table tbody td','.ad-accept-win'];
     for(const [i,name] of names.entries()){
       if(i===4&&page.viewportSize().width<=960){await page.locator('.ad-more').click();await page.locator('.ad-extra-pages [data-page=settings]').click()}
-      else await page.locator('.ad-sidebar nav button').nth(i).click();
+      else await page.locator('.ad-sidebar [data-page='+['overview','orders','menu','promotions','settings'][i]+']').click();
       await check(name,selectors[i]);
       const action={orders:'.ad-order',catalog:'.ad-action-row button:last-child',promotions:'.ad-action-row button:last-child'}[name];
       if(action){

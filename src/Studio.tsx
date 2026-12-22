@@ -1,17 +1,19 @@
+import {rateLimitMessage} from '@/lib/feedback';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Input } from '@/components/ui/input';
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, lazy, Suspense } from 'react';
 import { toast } from 'sonner';
 import { translate, type Localized } from './domain/media-contract';
 import './studio.css';
+export const ArticleBody = lazy(() => import('./ArticleBody'));
 export async function api<T = unknown>(action: string, method = 'GET', body?: unknown): Promise<T> {
   const r = await fetch('/api/index?action=' + action, {
     method,
     ...(body ? { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {}),
   });
   const data = await r.json();
-  if (!r.ok) throw Error(r.status === 401 ? 'Phiên đăng nhập hết hạn' : data?.error || 'Không thể tải dữ liệu');
+  if (!r.ok) throw Error(r.status === 429 ? rateLimitMessage(r) : r.status === 401 ? 'Phiên đăng nhập hết hạn' : data?.error || 'Không thể tải dữ liệu');
   return data;
 }
 export function useResource<T>(action: string, preview: boolean, initial: T) {
@@ -61,19 +63,6 @@ export function Translated({
   long?: boolean;
 }) {
   const [lang, setLang] = useState<keyof Localized>('de');
-  const field = useRef<HTMLTextAreaElement | null>(null);
-  function wrap(prefix: string, suffix: string) {
-    const el = field.current;
-    if (!el) return;
-    const from = el.selectionStart,
-      to = el.selectionEnd;
-    const next = el.value.slice(0, from) + prefix + el.value.slice(from, to) + suffix + el.value.slice(to);
-    change({ ...value, [lang]: next });
-    requestAnimationFrame(() => {
-      el.focus();
-      el.setSelectionRange(from + prefix.length, to + prefix.length);
-    });
-  }
   const props = {
     'aria-label': label + ' ' + lang,
     value: value[lang] || '',
@@ -92,21 +81,12 @@ export function Translated({
           ))}
         </div>
       </div>
-      {markdown && (
-        <div className="tools">
-          {[
-            ['Đậm', '**', '**'],
-            ['Nghiêng', '*', '*'],
-            ['Tiêu đề', '## ', ''],
-            ['Liên kết', '[', '](https://)'],
-          ].map(([name, p, s]) => (
-            <Button variant="outline" type="button" key={name} onClick={() => wrap(p, s)}>
-              {name}
-            </Button>
-          ))}
-        </div>
-      )}
-      {long ? <Textarea ref={field} {...props} /> : <Input {...props} />}{' '}
+      {markdown ? (
+        <Suspense fallback={<p>Đang tải trình soạn thảo…</p>}>
+          <ArticleBody key={lang} label={props['aria-label']} value={props.value}
+            onChange={body => change({ ...value, [lang]: body })}/>
+        </Suspense>
+      ) : long ? <Textarea {...props} /> : <Input {...props} />}
     </div>
   );
 }

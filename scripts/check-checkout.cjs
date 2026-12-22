@@ -14,7 +14,7 @@ const assert = require('node:assert/strict');
     await page.route('**/api/**',route=>{
       if (new URL(route.request().url()).searchParams.get('action')==='restaurant')
         return route.fulfill({json:{name:'Thiên Long',address:'Olgastraße 5, 89518 Heidenheim',acceptingNow:true}});
-      if(route.request().method()==='GET') return route.continue();
+      if(route.request().method()==='GET')return route.fulfill({json:new URL(route.request().url()).searchParams.get('action')==='menu'?require('./menu-fixture.cjs'):[]});
       order=route.request().postDataJSON();
       return route.fulfill({json:{id:'00000000-0000-0000-0000-000000000001',total:33.9}});
     });

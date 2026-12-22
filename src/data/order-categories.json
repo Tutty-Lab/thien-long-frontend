@@ -1,0 +1,192 @@
+[
+  {
+    "de": "Vorspeisen",
+    "vi": "Khai vị",
+    "en": "Starters"
+  },
+  {
+    "de": "Große Vorspeisen (für 2 Personen)",
+    "vi": "Khai vị lớn (cho 2 người)",
+    "en": "Large Starters (for 2 persons)"
+  },
+  {
+    "de": "Thailändische Suppen",
+    "vi": "Súp Thái",
+    "en": "Thai Soups"
+  },
+  {
+    "de": "Vietnamesische Gerichte",
+    "vi": "Món Việt Nam",
+    "en": "Vietnamese Dishes"
+  },
+  {
+    "de": "Nudel / Reis Gerichte",
+    "vi": "Món mì / cơm",
+    "en": "Noodle / Rice Dishes"
+  },
+  {
+    "de": "Hühnerfleisch Gerichte",
+    "vi": "Món thịt gà",
+    "en": "Chicken Dishes"
+  },
+  {
+    "de": "Rindfleisch Gerichte",
+    "vi": "Món thịt bò",
+    "en": "Beef Dishes"
+  },
+  {
+    "de": "Meeresfrüchte",
+    "vi": "Hải sản",
+    "en": "Seafood"
+  },
+  {
+    "de": "Knusprige Ente",
+    "vi": "Vịt quay giòn",
+    "en": "Crispy Duck"
+  },
+  {
+    "de": "Vegetarische Gerichte",
+    "vi": "Món chay",
+    "en": "Vegetarian Dishes"
+  },
+  {
+    "de": "Thailändische Gerichte",
+    "vi": "Món Thái",
+    "en": "Thai Dishes"
+  },
+  {
+    "de": "Mangosoße-Gerichte",
+    "vi": "Món sốt xoài",
+    "en": "Mango Sauce Dishes"
+  },
+  {
+    "de": "Menüs ab 2 Personen (inkl. Reis)",
+    "vi": "Set ăn từ 2 người (kèm cơm)",
+    "en": "Set Menus from 2 persons (incl. rice)"
+  },
+  {
+    "de": "Desserts",
+    "vi": "Tráng miệng",
+    "en": "Desserts"
+  },
+  {
+    "de": "Nigiri (je 2 Stk.)",
+    "vi": "Nigiri (mỗi loại 2 miếng)",
+    "en": "Nigiri (2 pcs. each)"
+  },
+  {
+    "de": "Maki (aufgeschnitten in 6 Stk.)",
+    "vi": "Maki (cắt 6 miếng)",
+    "en": "Maki (cut into 6 pcs.)"
+  },
+  {
+    "de": "Temaki",
+    "vi": "Temaki",
+    "en": "Temaki"
+  },
+  {
+    "de": "Sandwiches (jew. 4 Stk.)",
+    "vi": "Sandwich (mỗi loại 4 miếng)",
+    "en": "Sandwiches (4 pcs. each)"
+  },
+  {
+    "de": "Inside-Out-Maki (aufgeschnitten in 8 Stk.)",
+    "vi": "Inside-Out-Maki (cắt 8 miếng)",
+    "en": "Inside-Out-Maki (cut into 8 pcs.)"
+  },
+  {
+    "de": "Gegrillte I.O-Maki (8 Stk.)",
+    "vi": "I.O-Maki nướng (8 miếng)",
+    "en": "Grilled I.O-Maki (8 pcs.)"
+  },
+  {
+    "de": "Tempura Big Roll / Panierte Roll",
+    "vi": "Tempura Big Roll / Roll tẩm bột chiên",
+    "en": "Tempura Big Roll / Breaded Roll"
+  },
+  {
+    "de": "Futo Roll",
+    "vi": "Futo Roll",
+    "en": "Futo Roll"
+  },
+  {
+    "de": "Tempura Maki (6 Stk., panierte Rolls mit Spezial-Unagi-Soße)",
+    "vi": "Tempura Maki (6 miếng, roll tẩm bột chiên với sốt Unagi đặc biệt)",
+    "en": "Tempura Maki (6 pcs., breaded rolls with special unagi sauce)"
+  },
+  {
+    "de": "Sashimi",
+    "vi": "Sashimi",
+    "en": "Sashimi"
+  },
+  {
+    "de": "Thien Long Rolls (8 Stk.)",
+    "vi": "Thien Long Rolls (8 miếng)",
+    "en": "Thien Long Rolls (8 pcs.)"
+  },
+  {
+    "de": "Supreme Roll",
+    "vi": "Supreme Roll",
+    "en": "Supreme Roll"
+  },
+  {
+    "de": "Sommerrolle Roll (Maki gerollt mit Reispapier, 8 Stk.)",
+    "vi": "Summer Roll (Maki cuốn bánh tráng, 8 miếng)",
+    "en": "Summer Roll (Maki rolled in rice paper, 8 pcs.)"
+  },
+  {
+    "de": "Special-Menü (des Sushi-Kochs)",
+    "vi": "Set đặc biệt (của đầu bếp sushi)",
+    "en": "Special Menu (by the sushi chef)"
+  },
+  {
+    "de": "Sushi Menü (Platten)",
+    "vi": "Set Sushi (đĩa)",
+    "en": "Sushi Menu (Platters)"
+  },
+  {
+    "de": "Sushi Bowl",
+    "vi": "Sushi Bowl",
+    "en": "Sushi Bowl"
+  },
+  {
+    "de": "Alkoholfreie Getränke",
+    "vi": "Đồ uống không cồn",
+    "en": "Non-alcoholic Drinks"
+  },
+  {
+    "de": "Säfte",
+    "vi": "Nước ép",
+    "en": "Juices"
+  },
+  {
+    "de": "Kaffee",
+    "vi": "Cà phê",
+    "en": "Coffee"
+  },
+  {
+    "de": "Tee",
+    "vi": "Trà",
+    "en": "Tea"
+  },
+  {
+    "de": "Erfrischende Limonade",
+    "vi": "Nước giải khát tươi mát",
+    "en": "Refreshing Lemonade"
+  },
+  {
+    "de": "Biere",
+    "vi": "Bia",
+    "en": "Beers"
+  },
+  {
+    "de": "Homemade Alcoholic (Cocktails)",
+    "vi": "Cocktail tự pha",
+    "en": "Homemade Alcoholic (Cocktails)"
+  },
+  {
+    "de": "Weine & Spirituosen",
+    "vi": "Rượu vang & rượu mạnh",
+    "en": "Wines & Spirits"
+  }
+]

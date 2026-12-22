@@ -1,3 +1,4 @@
+import {FieldSet,FieldLegend} from '@/components/ui/field';
 import { Label } from '@/components/ui/label';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Button } from '@/components/ui/button';
@@ -44,12 +45,12 @@ export function CookieConsent() {
     <div>
       <h2 id="rh-consent-title">{t.title}</h2>
       <p>{t.text} <a href={paths.privacy}>{t.privacy}</a> <a href={paths.imprint}>{t.imprint}</a></p>
-      {details && <fieldset>
-        <legend className="sr-only">{t.settings}</legend>
+      {details && <FieldSet>
+        <FieldLegend className="sr-only">{t.settings}</FieldLegend>
         <Label><Checkbox checked disabled/>{t.required}</Label>
         <Label><Checkbox checked={choice.statistics} onCheckedChange={checked => setChoice({...choice, statistics: (checked === true)})}/>{t.statistics}</Label>
         <Label><Checkbox checked={choice.marketing} onCheckedChange={checked => setChoice({...choice, marketing: (checked === true)})}/>{t.marketing}</Label>
-      </fieldset>}
+      </FieldSet>}
     </div>
     <div className="rh-consent-actions">
       <Button variant="outline" type="button" onClick={() => decide({statistics: true, marketing: true})}>{t.accept}</Button>

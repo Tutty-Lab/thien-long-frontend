@@ -6,6 +6,7 @@ import menuData from './data/speisekarte.json';
 import { mediaUrl, translate, type Localized } from './domain/media-contract';
 import type { SitePage } from './domain/pages-contract';
 import './public-blocks.css';
+import './article-body.css';
 export { translate };
 export function seo(title: string, description: string) {
   if (title) document.title = title;
@@ -78,7 +79,7 @@ export function PublicBlocks({
               <div>
                 {title && <h2>{title}</h2>}
                 {type === 'richtext' ? (
-                  <Markdown skipHtml>{body}</Markdown>
+                  <div className="article-copy"><Markdown skipHtml>{body}</Markdown></div>
                 ) : type === 'cards' ? (
                   <div className="block-cards">
                     {body

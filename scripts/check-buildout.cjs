@@ -60,7 +60,8 @@ const assert = require('node:assert/strict');
     for (const width of widths) {
       await page.setViewportSize({ width, height: 901 });
       for (let i = 5; i < 12; i++) {
-        const nav = page.locator('.ad-sidebar nav button').nth(i);
+        const key = ['media','reservations','pages','posts','forms','reports','announcements'][i-5];
+        const nav = page.locator('.ad-sidebar [data-page='+key+']');
         if (width <= 960) {
           await page.locator('.ad-more').click();
           await page
@@ -90,7 +91,7 @@ const assert = require('node:assert/strict');
           await page.locator('[aria-label="Thêm khối"]').selectOption('hero');
           await page.locator('[aria-label="Tiêu đề de"]').fill('Willkommen');
         }
-        if (i === 8) await page.getByText('+ Viết bài').click();
+        if (i === 8) await page.getByRole('button',{name:'Viết bài'}).click();
         if (i === 11) await page.getByText('+ Tạo thông báo').click();
         if (i === 10) {
           await page.getByText('30 ngày').click();

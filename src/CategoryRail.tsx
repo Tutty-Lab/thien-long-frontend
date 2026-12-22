@@ -1,7 +1,8 @@
+import {Dialog,DialogTrigger,DialogContent,DialogTitle} from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import {useEffect, useRef, useState} from 'react';
 import {useTranslation} from 'react-i18next';
-import {ChevronLeft, ChevronRight, Tag} from 'lucide-react';
+import {ChevronLeft, ChevronRight, Tag, ListFilter} from 'lucide-react';
 import {motion, useReducedMotion} from 'motion/react';
 import {useMotionTokens} from '@animate-ui/react/utils/motion';
 
@@ -12,6 +13,7 @@ export function CategoryRail({sections,label}:{sections:Category[];label:(name:s
   const {spring}=useMotionTokens();
   const reduced=useReducedMotion();
   const behavior=reduced?'instant':'smooth';
+  const [open,setOpen]=useState(false);
   const rail=useRef<HTMLElement>(null);
   const [current,setCurrent]=useState(sections[0].name);
   const target=useRef<HTMLElement|null>(null);
@@ -71,6 +73,14 @@ export function CategoryRail({sections,label}:{sections:Category[];label:(name:s
     if(nav) nav.scrollBy({left:direction*nav.clientWidth*.75,behavior});
   };
   return <div className="om-navigation">
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger asChild><Button variant="outline" size="icon" className="om-index" aria-label={t('categories')}><ListFilter/></Button></DialogTrigger>
+      <DialogContent aria-describedby={undefined} className="om-category-picker">
+        <DialogTitle>{t('categories')}</DialogTitle>
+        <div>{sections.map(section=><Button key={section.name} variant={current===section.name?'secondary':'ghost'}
+          onClick={()=>{setOpen(false);jump(section)}}>{label(section.name)}</Button>)}</div>
+      </DialogContent>
+    </Dialog>
     <Button variant="ghost" onClick={()=>slide(-1)} aria-label={t('previousCategories')}><ChevronLeft size={19}/></Button>
     <motion.nav ref={rail} layoutScroll aria-label={t('categories')} className="om-tabs">
       {sections.map(section=><Button variant="ghost" key={section.name} aria-current={current===section.name?'true':undefined}

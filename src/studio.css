@@ -1,25 +1,3 @@
-.ad-app .ad-sidebar nav {
-  flex-shrink: 0;
-}
-.ad-app .ad-sidebar nav button {
-  flex-shrink: 0;
-}
-.ad-app .ad-sidebar {
-  overflow-y: auto;
-}
-@media (max-width: 960px) {
-  .ad-app .ad-sidebar nav button[data-page]:nth-child(n + 5) {
-    display: none;
-  }
-  .ad-app .ad-sidebar nav button[aria-current='page']::before {
-    top: 1px;
-  }
-}
-@media (min-width: 961px) {
-  .ad-app .ad-sidebar nav .ad-more {
-    display: none;
-  }
-}
 .ad-extra-pages {
   font-family: 'Be Vietnam Pro', sans-serif;
   max-height: 90dvh;
@@ -38,8 +16,8 @@
   white-space: normal;
 }
 .ad-extra-pages > div button[aria-current='page'] {
-  background: #ffebe3;
-  color: #97360f;
+  background: var(--accent);
+  color: var(--accent-foreground);
 }
 .studio {
   --st-ink: #193b32;

@@ -1,3 +1,4 @@
+import {Badge} from '@/components/ui/badge';
 import { NativeSelect } from '@/components/ui/native-select';
 import { NativeSelectOption } from '@/components/ui/native-select';
 import { Button } from '@/components/ui/button';
@@ -14,7 +15,7 @@ import { PublicBlocks } from './PublicBlocks';
 import { blockInput, pageInput, slugs, blockTypes, type SitePage, type Block } from './domain/pages-contract';
 import type { Language } from './landing-content';
 const names = {
-  home: 'Trang chủ',
+  home: 'Trang chủ (landing page)',
   speisekarte: 'Thực đơn',
   kontakt: 'Liên hệ',
   impressum: 'Impressum',
@@ -38,7 +39,10 @@ export function PageEditor({ preview }: { preview: boolean }) {
   return (
     <section className="studio">
       <div className="studio-row">
-        <h1>Trang web</h1>
+        <div>
+          <h1>Nội dung trang</h1>
+          <small>Chỉnh từng phần của trang chủ, thực đơn, liên hệ và các trang pháp lý.</small>
+        </div>
         <NativeSelect aria-label="Chọn trang" value={slug} onChange={(e) => select(e.target.value)}>
           {slugs.options.map((s) => (
             <NativeSelectOption key={s} value={s}>
@@ -97,18 +101,17 @@ function Editor({ preview, slug }: { preview: boolean; slug: string }) {
   return (
     <>
       <div className="studio-row">
-        <span className="pill">{p.status === 'draft' ? 'Bản nháp' : 'Đã xuất bản'}</span>
+        <Badge variant="secondary" className="whitespace-normal">{p.status === 'draft' ? 'Bản nháp' : 'Đã xuất bản'}</Badge>
         <div className="tools">
           <Button variant="outline" onClick={() => show(!view)}>{view ? 'Chỉnh sửa' : 'Xem trước'}</Button>
           {!preview && (
-            <a
-              className="btn"
+            <Button asChild variant="outline"><a
               href={(slug === 'home' ? '/' : '/' + slug + '/') + '?preview=1'}
               target="_blank"
               rel="noopener noreferrer"
             >
               Xem bản đã lưu
-            </a>
+            </a></Button>
           )}
           <Button variant="outline" disabled={busy} onClick={() => save('draft')}>
             Lưu nháp

@@ -27,3 +27,17 @@ export function handleInvalid(event: Event) {
   input.focus();
   formError(label ? label + ' · ' + reason : reason);
 }
+
+export function retrySeconds(response:Response) {
+  const seconds=Number(response.headers.get('Retry-After'));
+  return Number.isFinite(seconds)&&seconds>0?Math.ceil(seconds):300;
+}
+
+export function rateLimitMessage(response:Response) {
+  const seconds=retrySeconds(response);
+  const time=seconds%60===0 ? seconds/60 : seconds;
+  const language=document.documentElement.lang.slice(0,2);
+  if(language==='de') return 'Zu viele Anfragen. Bitte in '+time+(seconds%60?' Sek.':' Min.')+' erneut versuchen.';
+  if(language==='en') return 'Too many requests. Try again in '+time+(seconds%60?' sec.':' min.');
+  return 'Quá nhiều yêu cầu. Thử lại sau '+time+(seconds%60?' giây.':' phút.');
+}

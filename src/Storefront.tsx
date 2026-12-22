@@ -1,4 +1,5 @@
-import {clearFormError,formError} from '@/lib/feedback';
+import {FieldSet,FieldLegend} from '@/components/ui/field';
+import {rateLimitMessage,clearFormError,formError} from '@/lib/feedback';
 import { SearchField } from '@/components/SearchField';
 // Order app: /online-bestellen/ and /checkout. Loaded only there, so the public pages stay small.
 import {track} from './consent';
@@ -23,7 +24,8 @@ import { Clock3, ArrowLeft, ChevronDown, NotebookPen, Store, Utensils, PencilLin
 
 import {parseOrderReceipt,type OrderReceipt} from './lib/order-receipt';
 import {OrderSuccess} from './OrderSuccess';
-import {parsePublicMenu} from './lib/menu';
+import categoryNames from './data/order-categories.json';
+import {parsePublicMenu,type PublicMenuItem} from './lib/menu';
 import {pickAutoPromotion,isWithinWindow,berlinParts,type Promotion} from './domain/promotions';
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Search, ShoppingBag, Soup, Tag, MapPin } from 'lucide-react';
@@ -33,28 +35,34 @@ import { useTranslation } from 'react-i18next';
 import './menu-market.css';
 import './pickup-checkout.css';
 import {paths} from './landing-content';
-type Item={id:string;name:string;category:string;price:number;image:string;description:string};
+type Item=PublicMenuItem;
+const categoryOrder=new Map(categoryNames.map((item,index)=>[item.de,index]));
+function localize(item:Item,key:'name'|'description',language:string){
+ return item.i18n?.[key]?.[language]||translateMenuText(item[key],language);
+}
+const normalize=(s:string)=>s.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replaceAll('đ','d');
 const defaultCategories=['Ưu đãi','Khai vị','Món chính','Mì & cơm','Đồ uống','Tráng miệng'];
 
 const MotionButton=motion.create(Button);
 const money=(v:number)=>v.toLocaleString('de-DE',{style:'currency',currency:'EUR'});
 
 const legacyBunChaPhoto = 'https://lh3.googleusercontent.com/aida-public/AB6AXuAmokGNT9dkPess-4dSlQej0nOknAkaF13hr9iALpUT98CrgwbaF7_ef8m5sc4rr3dcuySZTnnK6BbTLNadP9ettsuqAFm6Hq4wLFiLxrXZmEYgmSTnJ8eU-LBzttrR6ODS69lfFEYtxJ-VPqL5O180mq5Rx-UPKkYdFmWKtkWVBiY-CYtQnK-l_ruqtNzN0IVYbUkhrxMKzgroX5JjRILSDvcwVKxb8BHCcEdF-_d1';
-const offers:Record<string,number>={};
+
 const hasPhoto=(item:Item)=>item.image && !item.image.includes('logo_thien_long');
-const price=(x:Item)=>offers[x.id]??x.price;
+const price=(x:Item)=>x.sale??x.price;
 type QuantityChange=(id:string,delta:number,quantity:number)=>void;
-const MenuDish=memo(function MenuDish({item,quantity,eager,onChange}:{
-  item:Item;quantity:number;eager:boolean;onChange:QuantityChange
+const MenuDish=memo(function MenuDish({item,quantity,eager,onChange,showImage}:{
+  item:Item;quantity:number;eager:boolean;onChange:QuantityChange;showImage:boolean
 }){
   const {i18n}=useTranslation();
-  const text=(value:string)=>translateMenuText(value,i18n.resolvedLanguage||'vi');
-  const name=text(item.name);
+  const language=i18n.resolvedLanguage||'vi';
+  const name=localize(item,'name',language);
+  const description=localize(item,'description',language);
   return <article className="om-dish" data-selected={quantity>0 || undefined}>
-    {hasPhoto(item) && <img src={item.image} alt="" loading={eager?'eager':'lazy'} onError={event=>{event.currentTarget.hidden=true}}/>}
+    {showImage && hasPhoto(item) && <img src={item.image} alt="" loading={eager?'eager':'lazy'} onError={event=>{event.currentTarget.hidden=true}}/>}
     <div className="om-copy">
       <h3>{name}</h3>
-      {item.description && <p>{text(item.description)}</p>}
+      {description && <p>{description}</p>}
     </div>
     <div className="om-price"><strong>{money(price(item))}</strong>
       {price(item)<item.price && <del>{money(item.price)}</del>}
@@ -75,8 +83,8 @@ export function Storefront(){
  const [liveItems,setLiveItems]=useState<Item[]>([]),[menuError,setMenuError]=useState(''),[ready,setReady]=useState(false),[sending,setSending]=useState(false);
  const [promos,setPromos]=useState<Promotion[]>([]);
  useEffect(()=>{fetch('/api/index?action=promotions').then(r=>r.ok?r.json():[]).then(d=>setPromos(Array.isArray(d)?d as Promotion[]:[])).catch(()=>{})},[]);
- const menuCategories=useMemo(()=>['Ưu đãi',...new Set(liveItems.map(x=>x.category))],[liveItems]);
- const categories=menuCategories;
+ const categories=useMemo(()=>['Ưu đãi',...Array.from(new Set(liveItems.map(x=>x.category)))
+   .sort((a,b)=>(categoryOrder.get(a)??Infinity)-(categoryOrder.get(b)??Infinity))],[liveItems]);
  const [receipt,setReceipt]=useState<OrderReceipt|null>(null);
  const [customer,setCustomer]=useState({name:'',phone:'',note:''});
  const [mode,setMode]=useState<'pickup'|'table'>(()=>{
@@ -94,7 +102,7 @@ export function Storefront(){
  const atTable=mode==='table';
 
  const requestKey=useRef(crypto.randomUUID());
- useEffect(()=>{fetch('/api/index?action=menu').then(r=>{if(!r.ok)throw Error();return r.json()}).then(raw=>{const data=parsePublicMenu(raw);setLiveItems(data.map(item => item.image === legacyBunChaPhoto ? {...item, image: '/restaurant/bun-cha.jpg'} : item));Object.keys(offers).forEach(k=>delete offers[k]);data.forEach((x:Item&{sale:number|null})=>{if(x.sale!==null)offers[x.id]=x.sale});setReady(true)}).catch(()=>{setReady(false);setMenuError('menuError')})},[]);
+ useEffect(()=>{fetch('/api/index?action=menu').then(r=>{if(!r.ok)throw Error();return r.json()}).then(raw=>{const data=parsePublicMenu(raw);setLiveItems(data.map(item => item.image === legacyBunChaPhoto ? {...item, image: '/restaurant/bun-cha.jpg'} : item));setReady(true)}).catch(()=>{setReady(false);setMenuError('menuError')})},[]);
  const submit=async()=>{
    if(sending||receipt||paused)return;
    setSending(true);
@@ -105,10 +113,11 @@ export function Storefront(){
      const response=await fetch('/api/index?action=orders',{method:'POST',headers:{'Content-Type':'application/json'},
        body:JSON.stringify({...contact,mode,key:requestKey.current,items})});
      const data=await response.json();
+     if(response.status===429)return formError(rateLimitMessage(response));
      if(!response.ok)throw Error(data.error);
      const paid=parseOrderReceipt(data);
      track('order',{value:paid.total,currency:'EUR',transaction_id:paid.id});
-     setReceipt({...paid,items:items.map((item,i)=>({...item,name:lines[i].name})),
+     setReceipt({...paid,items:items.map((item,i)=>({...item,name:displayName(lines[i])})),
        tableNumber:atTable?tableNumber.trim():undefined, customer:atTable?{name:'',phone:'',note:customer.note}:customer});
      setCart({});
      setNotes({});
@@ -119,7 +128,8 @@ export function Storefront(){
 
  const {t,i18n}=useTranslation();
  useEffect(()=>{document.title=t('pageTitle')},[t]);
- const menuText=(value:string)=>translateMenuText(value,i18n.resolvedLanguage||'vi');
+ const language=i18n.resolvedLanguage||'vi';
+ const displayName=(item:Item)=>localize(item,'name',language);
  const reduced=useReducedMotion();
  const [query,setQuery]=useState(''),[cart,setCart]=useState<Record<string,number>>(() => {
    try {
@@ -134,9 +144,29 @@ export function Storefront(){
      sessionStorage.setItem('dish-notes',JSON.stringify(notes));
    } catch { /* Storage can be unavailable in private browsing. */ }
  },[cart,mode,notes]);
- const sections=useMemo(()=>categories.map((name,index)=>({name,index,foods:liveItems.filter(x=>(name==='Ưu đãi'?offers[x.id]!==undefined:x.category===name)&&(x.name+' '+menuText(x.name)).toLocaleLowerCase().includes(query.toLocaleLowerCase()))})),[query,liveItems,categories,i18n.resolvedLanguage]);
- const categoryLabel=(name:string)=>defaultCategories.includes(name)?t('category'+defaultCategories.indexOf(name)):name;
- const visibleSections=useMemo(()=>sections.filter(section=>section.foods.length),[sections]);
+ const categoryLabel=(name:string)=>{
+   if(defaultCategories.includes(name))return t('category'+defaultCategories.indexOf(name));
+   const index=categoryOrder.get(name);
+   return index===undefined?name:categoryNames[index][language as 'vi'|'de'|'en']||name;
+ };
+ const visibleSections=useMemo(()=>{
+   const grouped=new Map<string,Item[]>();
+   const search=normalize(query.trim());
+   for(const item of liveItems){
+     if(search&&!normalize([item.name,localize(item,'name',language),item.id].join(' ')).includes(search))continue;
+     for(const key of item.sale!==null&&item.category!=='Ưu đãi'?[item.category,'Ưu đãi']:[item.category]){
+       let group=grouped.get(key);
+       if(!group){group=[];grouped.set(key,group)}
+       group.push(item);
+     }
+   }
+   return categories.flatMap((name,index)=>{
+     const foods=grouped.get(name);
+     if(!foods)return [];
+     const photo=foods.length>1&&hasPhoto(foods[0])&&foods.every(item=>item.image===foods[0].image)?foods[0].image:null;
+     return [{name,index,foods,photo}];
+   });
+ },[query,liveItems,categories,language]);
  const count=Object.values(cart).reduce((a,b)=>a+b,0),total=liveItems.reduce((sum,x)=>sum+price(x)*(cart[x.id]??0),0);
  const now=berlinParts();
  const promoPick=promos.length?pickAutoPromotion(promos,{day:now.day,time:now.time,subtotalCents:Math.round(total*100),orderMode:mode}):null;
@@ -189,11 +219,11 @@ export function Storefront(){
            event.preventDefault();
            if (validContact && !sending) void submit();
          }}>
-           <fieldset disabled={sending}>
-             <legend className="sr-only">{t('cart')}</legend>
+           <FieldSet className="block gap-0" disabled={sending}>
+             <FieldLegend className="sr-only">{t('cart')}</FieldLegend>
              <AnimatePresence initial={false}>
              {lines.map(item=>{
-               const name=menuText(item.name);
+               const name=displayName(item);
                return <motion.article className="pc-dish" key={item.id}
                  exit={{opacity:0,height:0,paddingBlock:0,transition:transition.collapse}}>
 
@@ -257,7 +287,7 @@ export function Storefront(){
                    onChange={e=>setCustomer({...customer,note:e.target.value})}/>
                </CollapsibleContent>
              </Collapsible>
-           </fieldset>
+           </FieldSet>
            <aside className="pc-summary"><Card className="gap-0 py-0"><CardContent>
              {!atTable && <div className="pc-location">
                <Store size={16} aria-hidden/>
@@ -315,9 +345,12 @@ export function Storefront(){
            {[1,2,3,4].map(i=><Skeleton key={i} className="h-20 rounded-xl"/>)}
          </div> : <Empty role="status"><EmptyMedia variant="icon"><Search/></EmptyMedia><EmptyTitle>{t(liveItems.length?'empty':'menuUnavailable')}</EmptyTitle></Empty> :
          visibleSections.map(section=><section id={'category-'+section.index} data-category={section.name} key={section.name}>
-           <h2>{categoryLabel(section.name)}</h2>
+           <div className="om-section-title">
+             {section.photo&&<img alt="" loading={section===visibleSections[0]?'eager':'lazy'} src={section.photo} onError={event=>{event.currentTarget.hidden=true}}/>}
+             <h2>{categoryLabel(section.name)}</h2><Badge variant="secondary">{section.foods.length}</Badge>
+           </div>
            {section.foods.map(item=><MenuDish key={item.id} item={item} quantity={cart[item.id]??0}
-             eager={section.index===0} onChange={qty}/>)}
+             showImage={!section.photo} eager={section===visibleSections[0]} onChange={qty}/>)}
          </section>)}
      </main>
      <aside className="om-basket"><Card className="gap-0 py-5"><CardContent className="px-5">
@@ -332,8 +365,8 @@ export function Storefront(){
            {lines.map(item=><motion.div className="om-line" key={item.id} layout={reduced?false:'position'}
              initial={reduced?false:{opacity:0,y:10}} animate={{opacity:1,y:0}}
              exit={{opacity:0,x:reduced?0:12}} transition={reduced?transition.instant:{layout:spring.reflow,y:spring.pop,opacity:transition.fade}}>
-           <strong>{menuText(item.name)}</strong><b><span className="order-amount" key={cart[item.id]}>{money(price(item)*cart[item.id])}</span></b>
-           <QuantityControl name={menuText(item.name)} quantity={cart[item.id]} onChange={delta=>qty(item.id,delta,cart[item.id])}/>
+           <strong>{displayName(item)}</strong><b><span className="order-amount" key={cart[item.id]}>{money(price(item)*cart[item.id])}</span></b>
+           <QuantityControl name={displayName(item)} quantity={cart[item.id]} onChange={delta=>qty(item.id,delta,cart[item.id])}/>
          </motion.div>)}
            </AnimatePresence>
          </motion.div>}

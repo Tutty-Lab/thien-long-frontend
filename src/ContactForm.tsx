@@ -1,3 +1,4 @@
+import {rateLimitMessage} from '@/lib/feedback';
 import { clearFormError, formError } from '@/lib/feedback';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
@@ -65,7 +66,7 @@ export function ContactForm({ c, language }: PageProps) {
                   body: JSON.stringify(x.data),
                 });
                 set(r.ok ? 'ok' : '');
-                if (!r.ok) formError(r.status === 503 ? {de:'Das Kontaktformular ist vorübergehend nicht verfügbar.',vi:'Nhà hàng tạm ngừng nhận liên hệ qua biểu mẫu.',en:'The contact form is temporarily unavailable.'}[language] : error);
+                if (!r.ok) formError(r.status === 429 ? rateLimitMessage(r) : r.status === 503 ? {de:'Das Kontaktformular ist vorübergehend nicht verfügbar.',vi:'Nhà hàng tạm ngừng nhận liên hệ qua biểu mẫu.',en:'The contact form is temporarily unavailable.'}[language] : error);
               } catch {
                 set('');
                 formError(error);
@@ -85,7 +86,7 @@ export function ContactForm({ c, language }: PageProps) {
               <Input name="phone" type="tel" maxLength={30} autoComplete="tel" />
             </Label>
             <p className="is-wide">{contactHint}</p>
-            <input tabIndex={-1} autoComplete="off" name="website" hidden aria-hidden />
+            <Input tabIndex={-1} autoComplete="off" name="website" hidden aria-hidden />
             <Label className="is-wide">
               {message}
               <Textarea name="message" required minLength={2} maxLength={4000} />
