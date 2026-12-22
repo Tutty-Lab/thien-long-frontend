@@ -11,3 +11,7 @@ output/
 .wrangler
 .dev.vars*
 !.dev.vars.example
+
+# agent task evidence (kept on disk, not versioned)
+evidence/
+dev-server.log
