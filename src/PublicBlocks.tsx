@@ -1,3 +1,4 @@
+import { apiUrl } from './lib/tenant';
 import Markdown from 'react-markdown';
 import { useEffect, useState } from 'react';
 import { dishCards, copy, paths, restaurant, type Language } from './landing-content';
@@ -25,7 +26,7 @@ export function usePublic<T>(action: string, initial?: T) {
   useEffect(() => {
     if (!action) return;
     const controller = new AbortController();
-    fetch('/api/index?action=' + action, { signal: controller.signal })
+    fetch(apiUrl(action), { signal: controller.signal })
       .then((r) => {
         if (r.status === 404) return undefined;
         if (!r.ok) throw Error();

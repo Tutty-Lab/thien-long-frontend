@@ -4,7 +4,8 @@ const widths = [1280,390,320];
 const fixtures = {
   'admin-orders':[], 'admin-summary':[], 'admin-counts':{reservations:0,forms:0},
   'admin-reservation-settings':{reservations_enabled:false,slot_minutes:30,max_party:10,lead_minutes:60,window_days:30,capacity_per_slot:null,schedule:Array.from({length:7},()=>[])},
-  'admin-settings':{name:'Thiên Long',address:'Test',phone:'0123456789',preparation_minutes:20,accepting:false,acceptSchedule:null}
+  'admin-settings':{name:'Thiên Long',address:'Test',phone:'0123456789',preparation_minutes:20,accepting:false,acceptSchedule:null,holidays:[],orderAhead:0,autoAccept:false,logo:'',accent:''},
+  restaurant:{name:'Thiên Long',acceptingNow:false,closedReason:'off',holidays:[],preparation_minutes:20}
 };
 (async()=>{
   const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH});
@@ -26,9 +27,7 @@ const fixtures = {
         const ok=data.currentPassword==='mock-A';
         return route.fulfill({status:ok?200:403,json:{ok}});
       });
-      await page.goto('/admin');
-      if(width<=900)await page.locator('.ad-more').click();
-      await page.locator('[data-page=settings]:visible').first().click();
+      await page.goto('/admin#settings');
       await page.getByRole('button',{name:'Đổi mật khẩu'}).click();
       const dialog=page.getByRole('dialog');
       await dialog.waitFor();

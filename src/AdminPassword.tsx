@@ -10,6 +10,7 @@ import { Field, FieldLabel } from '@/components/ui/field';
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from '@/components/ui/input-group';
 import { Spinner } from '@/components/ui/spinner';
 import { clearFormError, formError } from '@/lib/feedback';
+import { apiUrl } from '@/lib/tenant';
 
 const fields = [
   ['currentPassword','Mật khẩu hiện tại'],
@@ -57,7 +58,7 @@ export function AdminPassword({onSignOut,preview}:{onSignOut:()=>void;preview:bo
       return invalid('confirmation','Mật khẩu nhập lại chưa khớp.');
     setBusy(true);
     try {
-      const response=await fetch('/api/index?action=admin-password',{
+      const response=await fetch(apiUrl('admin-password'),{
         method:'POST',headers:{'Content-Type':'application/json'},
         body:JSON.stringify({currentPassword,newPassword}),
       });

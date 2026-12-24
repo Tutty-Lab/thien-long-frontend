@@ -106,7 +106,7 @@ article.live-article > h1 {
   display: flex;
   flex-wrap: wrap;
   gap: 2px;
-  background: #f7faf9;
+  background: #fbf9f7;
   border-radius: 14px 14px 0 0;
   border-bottom: 1px solid var(--border);
 }

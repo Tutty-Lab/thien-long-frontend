@@ -8,7 +8,8 @@ import {Alert,AlertDescription} from '@/components/ui/alert';
 import {Skeleton} from '@/components/ui/skeleton';
 import {Empty,EmptyHeader,EmptyMedia,EmptyTitle,EmptyDescription} from '@/components/ui/empty';
 import {ArrowRight,ChartColumn,ChevronRight,Clock3,ReceiptText,RefreshCw,ShoppingBag,CircleX,Utensils,Inbox,CalendarDays,Mail} from 'lucide-react';
-import {orderLabel,money,statusLabels,type Order} from './admin-data';
+import {apiUrl} from '@/lib/tenant';
+import {orderLabel,orderNo,money,statusLabels,type Order} from './admin-data';
 import {Table,TableHeader,TableHead,TableBody,TableRow,TableCell} from '@/components/ui/table';
 import {Badge} from '@/components/ui/badge';
 
@@ -43,7 +44,7 @@ export function AdminDashboard({badges,onTask,orders,onOpen,preview,onReports,on
      fetching=true;
      clearTimeout(timer);
      try{
-       const r=await fetch('/api/index?action=admin-summary&date='+encodeURIComponent(date),{signal:controller.signal});
+       const r=await fetch(apiUrl('admin-summary&date='+encodeURIComponent(date)),{signal:controller.signal});
        if(!r.ok)throw Error();
        const data=await r.json();
        if(!controller.signal.aborted){setRows(data);setError(false)}
@@ -99,10 +100,10 @@ export function AdminDashboard({badges,onTask,orders,onOpen,preview,onReports,on
          <TableBody>{pending.slice(0,6).map(o=>{
            const Icon=o.tableNumber?Utensils:ShoppingBag;
            return <TableRow key={o.id} onClick={()=>onOpen(o.id)}>
-             <TableCell><div className="ad-queue-guest"><Icon size={17}/><div><b>{o.customer_name||orderLabel(o)}</b><small>#{o.id.slice(0,8)} · {clock.format(new Date(o.created_at))}</small></div></div></TableCell>
+             <TableCell><div className="ad-queue-guest"><Icon size={17}/><div><b>{o.customer_name||orderLabel(o)}</b><small>{orderNo(o)} · {clock.format(new Date(o.created_at))}</small></div></div></TableCell>
              <TableCell><Badge variant="secondary" className={'ad-badge ad-'+o.status.toLowerCase()}><i/>{statusLabels[o.status]}</Badge></TableCell>
              <TableCell className="text-right font-semibold">{money(o.total_cents)}</TableCell>
-             <TableCell><Button variant="ghost" size="icon-sm" aria-label={'Xem đơn '+o.id.slice(0,8)}><ChevronRight/></Button></TableCell>
+             <TableCell><Button variant="ghost" size="icon-sm" aria-label={'Xem đơn '+orderNo(o)}><ChevronRight/></Button></TableCell>
            </TableRow>
          })}</TableBody>
        </Table>}

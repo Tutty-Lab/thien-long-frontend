@@ -15,10 +15,10 @@ const routes = [
   ['/admin', '.ad-login-card'],
 ];
 (async () => {
-  const browser = await chromium.launch();
+  const browser = await chromium.launch({executablePath:process.env.CHROMIUM_PATH});
   const issues = [];
   try {
-    for (const language of locales) {
+    await Promise.all(locales.map(async language => {
       const page = await browser.newPage({baseURL:'http://127.0.0.1:5174',reducedMotion:'reduce'});
       page.on('pageerror', e=>issues.push(e.message));
       page.setDefaultTimeout(10000);
@@ -73,23 +73,21 @@ const routes = [
       await page.locator('.om-dish .add').first().click();
       await page.locator('.om-dish .add').first().click();
       await page.locator('.om-basket .om-pay').click();
-      const mode = page.locator('.pc-modes button');
-      await mode.first().focus();
-      await page.keyboard.press('ArrowRight');
-      await page.locator('.pc-modes button:nth-child(2):focus').waitFor();
-      await page.keyboard.press('Space');
+      // Pickup or table, with the keyboard alone.
+      await page.locator('input[value=pickup]').focus();
+      await page.keyboard.press('ArrowDown');
       await page.locator('#pc-table').waitFor();
-      await mode.first().click();
+      await page.keyboard.press('ArrowUp');
       await page.locator('#pc-phone').waitFor();
       await page.evaluate(()=>document.fonts.ready);
       for(const width of widths) {
         await page.setViewportSize({width,height:850});
-        const clipped = await page.evaluate(()=>[...document.querySelectorAll('.pc-modes button,.pc-primary')]
+        const clipped = await page.evaluate(()=>[...document.querySelectorAll('.pc-option,.pc-submit')]
           .some(el=>el.scrollWidth>el.clientWidth+1||el.scrollHeight>el.clientHeight+1));
         if (clipped) issues.push({language,width,path:'checkout buttons'});
       }
       await page.close();
-    }
+    }));
     console.log(JSON.stringify({task_id:'TL-SHADCN',specification:'Shared shadcn controls for restaurant and admin',acceptance:'Responsive routes, cookie choice and password keyboard controls, search field',locales,widths,routes:routes.map(x=>x[0]),issues},null,2));
     assert.deepEqual(issues,[]);
   } finally { await browser.close(); }

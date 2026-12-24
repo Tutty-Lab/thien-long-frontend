@@ -1,0 +1,124 @@
+// What became of an order, live: waiting for the shop, being made, ready, handed over or refused.
+import {useEffect, useState} from 'react';
+import {ChefHat, CircleCheck, Clock3, PackageCheck, XCircle} from 'lucide-react';
+import {clockTime, moment, type Lang} from './lib/guest-time';
+import {phoneHref} from './lib/shop';
+import {apiUrl} from './lib/tenant';
+
+/** The `order` action. */
+export type LiveOrder = {
+  id: string; number: number | null; status: string; totalCents: number; discountCents: number; tableNumber: string | null;
+  createdAt: string; requestedAt: string | null; dueAt: string | null; cancelReason: string;
+  items: {name: string; quantity: number; options: string[]}[];
+};
+export const isOver = (status: string) => status === 'DONE' || status === 'CANCELLED';
+
+/** Orders by id, asked for again until each of them is finished. Null for one the shop does not know. */
+export function useOrders(ids: string[], every = 15_000): Record<string, LiveOrder | null> {
+  const [orders, setOrders] = useState<Record<string, LiveOrder | null>>({});
+  const key = ids.join();
+  useEffect(() => {
+    let current = true;
+    let open = key ? key.split(',') : [];
+    const load = async () => {
+      if (!open.length) return;
+      const answers = await Promise.all(open.map(async id => {
+        const response = await fetch(apiUrl('order&id=' + encodeURIComponent(id))).catch(() => null);
+        if (response?.status === 404) return [id, null] as const;
+        const order = response?.ok ? await response.json().catch(() => null) as LiveOrder | null : null;
+        return order && [id, order] as const;
+      }));
+      if (!current) return;
+      const known = answers.filter(answer => !!answer);
+      open = open.filter(id => !known.some(([done, order]) => done === id && (!order || isOver(order.status))));
+      if (known.length) setOrders(previous => ({...previous, ...Object.fromEntries(known)}));
+    };
+    void load();
+    const timer = setInterval(() => void load(), every);
+    const wake = () => { if (!document.hidden) void load(); };
+    document.addEventListener('visibilitychange', wake);
+    return () => { current = false; clearInterval(timer); document.removeEventListener('visibilitychange', wake); };
+  }, [key, every]);
+  return orders;
+}
+
+type Said = {title: string; text: string};
+type Copy = {
+  waiting: Said; accepted: (at: string) => Said; table: Said; ready: Said; readyTable: Said; done: Said; refused: string; cancelled: string;
+  reasons: Record<string, string>; noReason: string; call: string; requested: string;
+};
+const COPY: Record<Lang, Copy> = {
+  de: {
+    waiting: {title: 'Warten auf Bestätigung', text: 'Das Restaurant bestätigt deine Bestellung gleich. Du siehst es hier.'},
+    accepted: at => ({title: at ? `Fertig: ${at}` : 'Wird zubereitet', text: 'Das Restaurant hat deine Bestellung angenommen.'}),
+    table: {title: 'Wird zubereitet', text: 'Wir bringen dir alles an den Tisch.'},
+    ready: {title: 'Abholbereit', text: 'Deine Bestellung ist fertig. Du kannst sie jetzt abholen.'},
+    readyTable: {title: 'Fertig', text: 'Deine Bestellung kommt gleich an den Tisch.'},
+    done: {title: 'Abgeschlossen', text: 'Guten Appetit!'},
+    refused: 'Leider nicht angenommen', cancelled: 'Storniert',
+    reasons: {'sold-out': 'Ein Gericht ist leider ausverkauft.', busy: 'In der Küche ist gerade zu viel los.', closing: 'Das Restaurant schließt gleich.'},
+    noReason: 'Das Restaurant kann diese Bestellung nicht annehmen.', call: 'Noch keine Antwort? Ruf kurz an:', requested: 'Gewünscht:',
+  },
+  vi: {
+    waiting: {title: 'Đang chờ nhà hàng xác nhận', text: 'Nhà hàng sẽ xác nhận ngay. Bạn xem kết quả tại đây.'},
+    accepted: at => ({title: at ? `Món xong lúc ${at}` : 'Đang chuẩn bị', text: 'Nhà hàng đã nhận đơn của bạn.'}),
+    table: {title: 'Đang chuẩn bị', text: 'Món sẽ được mang ra bàn cho bạn.'},
+    ready: {title: 'Món đã xong', text: 'Bạn có thể đến lấy ngay.'},
+    readyTable: {title: 'Món đã xong', text: 'Món sắp được mang ra bàn.'},
+    done: {title: 'Hoàn tất', text: 'Chúc bạn ngon miệng!'},
+    refused: 'Nhà hàng không nhận được đơn này', cancelled: 'Đơn đã hủy',
+    reasons: {'sold-out': 'Rất tiếc, có món đã hết.', busy: 'Bếp đang quá đông khách.', closing: 'Nhà hàng sắp đóng cửa.'},
+    noReason: 'Nhà hàng không thể nhận đơn này.', call: 'Chưa thấy trả lời? Gọi cho nhà hàng:', requested: 'Giờ hẹn:',
+  },
+  en: {
+    waiting: {title: 'Waiting for confirmation', text: 'The restaurant will confirm your order in a moment. You’ll see it here.'},
+    accepted: at => ({title: at ? `Ready: ${at}` : 'Being prepared', text: 'The restaurant has accepted your order.'}),
+    table: {title: 'Being prepared', text: 'We’ll bring everything to your table.'},
+    ready: {title: 'Ready for pickup', text: 'Your order is ready. You can collect it now.'},
+    readyTable: {title: 'Ready', text: 'Your order is on its way to your table.'},
+    done: {title: 'Completed', text: 'Enjoy your meal!'},
+    refused: 'Unfortunately not accepted', cancelled: 'Cancelled',
+    reasons: {'sold-out': 'One of the dishes is sold out.', busy: 'The kitchen is too busy right now.', closing: 'The restaurant is about to close.'},
+    noReason: 'The restaurant can’t accept this order.', call: 'No answer yet? Give them a call:', requested: 'Requested:',
+  },
+};
+
+type Stand = Pick<LiveOrder, 'status' | 'tableNumber' | 'requestedAt' | 'dueAt' | 'cancelReason'>;
+export function orderStatus({status, tableNumber, requestedAt, dueAt, cancelReason}: Stand, lang: Lang): Said {
+  const T = COPY[lang];
+  if (status === 'PREPARING') return tableNumber ? T.table : T.accepted(dueAt ? moment(dueAt, lang) : '');
+  if (status === 'READY') return tableNumber ? T.readyTable : T.ready;
+  if (status === 'DONE') return T.done;
+  // An accepted order that fell through was cancelled, not refused.
+  if (status === 'CANCELLED') return {title: dueAt ? T.cancelled : T.refused, text: T.reasons[cancelReason] ?? (cancelReason || T.noReason)};
+  return requestedAt ? {...T.waiting, text: `${T.waiting.text} ${T.requested} ${moment(requestedAt, lang)}.`} : T.waiting;
+}
+
+const ICON: Record<string, typeof Clock3> = {NEW: Clock3, PREPARING: ChefHat, READY: PackageCheck, DONE: CircleCheck, CANCELLED: XCircle};
+/** After this long without an answer the guest is better off calling. */
+const PATIENCE = 5 * 60_000;
+
+export function OrderStatus({order, phone, lang}: {order: Stand & {createdAt: string}; phone: string; lang: Lang}) {
+  const [now, setNow] = useState(() => Date.now());
+  const waiting = order.status === 'NEW';
+  useEffect(() => {
+    if (!waiting) return;
+    const timer = setInterval(() => setNow(Date.now()), 20_000);
+    return () => clearInterval(timer);
+  }, [waiting]);
+  const {title, text} = orderStatus(order, lang);
+  const Icon = ICON[order.status] ?? Clock3;
+  const late = waiting && now - Date.parse(order.createdAt) > PATIENCE;
+  return <section className="pc-box pc-status" data-status={order.status.toLowerCase()} role="status">
+    <Icon aria-hidden/>
+    <div>
+      <h2>{title}</h2>
+      <p>{text}</p>
+      {phone && (late || order.status === 'CANCELLED') && <p>{late && COPY[lang].call + ' '}<a className="pc-link" href={phoneHref(phone)}>{phone}</a></p>}
+    </div>
+  </section>;
+}
+
+/** The status in a few characters for the browser tab, so a guest in another tab notices the answer. */
+export const statusTitle = (order: Stand, number: number | null, lang: Lang) =>
+  `${number ? '#' + number + ' · ' : ''}${order.status === 'PREPARING' && order.dueAt && !order.tableNumber ? clockTime(order.dueAt, lang) : orderStatus(order, lang).title}`;

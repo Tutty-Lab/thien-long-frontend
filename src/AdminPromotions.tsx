@@ -1,5 +1,6 @@
 import {Empty,EmptyTitle,EmptyDescription} from '@/components/ui/empty';
-import {rateLimitMessage,clearFormError,formError} from '@/lib/feedback';
+import {clearFormError,formError} from '@/lib/feedback';
+import {api} from '@/lib/api';
 import { SearchField } from '@/components/SearchField';
 import { ConfirmDelete } from '@/components/ConfirmDelete';
 import {useEffect,useState} from 'react';
@@ -39,6 +40,8 @@ const TYPE_LABELS:Record<PromoType,string>={
  bogo:'Mua 1 tặng 1',
  free_item:'Tặng món kèm',
 };
+// What the order calculation knows today. The other types stay readable, but nobody can pick one that never applies.
+const USABLE:PromoType[]=['cart_percent','cart_amount'];
 const TYPE_HINTS:Record<PromoType,string>={
  cart_percent:'Giảm % trên tổng giá trị giỏ hàng, thường kèm điều kiện đơn tối thiểu.',
  item_percent:'Ví dụ: giảm 30% cho mọi món tráng miệng hoặc đồ uống.',
@@ -56,7 +59,7 @@ const DAYS=['T2','T3','T4','T5','T6','T7','CN'];
 
 const SEED:Promo[]=[
  {id:'promo-lunch',name:'Giảm giá buổi trưa',description:'Ưu đãi giờ vàng cho khách tự đến lấy.',type:'cart_percent',percent:15,amount_cents:0,min_order_cents:1500,orderMode:'pickup',customer:'any',oncePerCustomer:false,exclusive:false,display:'limited',days:[0,1,2,3,4],fromTime:'10:00',toTime:'15:00',coupon:'',active:true,used:128},
- {id:'promo-freeship',name:'Miễn phí giao từ 30 €',description:'',type:'free_delivery',percent:0,amount_cents:0,min_order_cents:3000,orderMode:'delivery',customer:'any',oncePerCustomer:false,exclusive:false,display:'always',days:[0,1,2,3,4,5,6],fromTime:'10:00',toTime:'22:00',coupon:'',active:true,used:54},
+ {id:'promo-five',name:'Giảm 5 € từ 40 €',description:'',type:'cart_amount',percent:0,amount_cents:500,min_order_cents:4000,orderMode:'any',customer:'any',oncePerCustomer:false,exclusive:false,display:'always',days:[0,1,2,3,4,5,6],fromTime:'10:00',toTime:'22:00',coupon:'',active:true,used:54},
  {id:'promo-welcome',name:'Chào khách mới -10%',description:'',type:'cart_percent',percent:10,amount_cents:0,min_order_cents:2000,orderMode:'any',customer:'new',oncePerCustomer:true,exclusive:false,display:'coupon_only',days:[0,1,2,3,4,5,6],fromTime:'10:00',toTime:'22:00',coupon:'WILLKOMMEN',active:false,used:9},
 ];
 
@@ -76,11 +79,7 @@ function Modal({title,children,close}:{title:string;children:ReactNode;close:()=
  return <Dialog open onOpenChange={open=>{if(!open)close()}}><DialogContent className="ad-editor p-0 gap-0 overflow-hidden" aria-describedby={undefined} showCloseButton={true}><DialogHeader className="ad-editor-header"><DialogTitle>{title}</DialogTitle></DialogHeader>{children}</DialogContent></Dialog>;
 }
 
-async function request(action:string,method='GET',body?:unknown){
- const r=await fetch('/api/index?action='+action,{method,...(body?{headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{})});
- if(!r.ok)throw Error(r.status===429?rateLimitMessage(r):r.status===401?'Phiên đăng nhập hết hạn. Đăng nhập lại.':r.status===409?'Ưu đãi đã tồn tại.':'Chưa lưu được. Kiểm tra API và migration 003.');
- return r.json();
-}
+const request=(action:string,method='GET',body?:unknown)=>api<any>(action,method,body);
 
 export function AdminPromotions({preview}:{preview:boolean}){
  const [items,setItems]=useState<Promo[]>(preview?SEED:[]);
@@ -147,10 +146,10 @@ export function AdminPromotions({preview}:{preview:boolean}){
   {loading?<p role="status" className="ad-muted">Đang tải ưu đãi…</p>:<div className="ad-table-wrap"><Table className="ad-menu-table ad-promo-table">
    <TableHeader><TableRow><TableHead>Ưu đãi</TableHead><TableHead>Mã giảm</TableHead><TableHead>Khung hiển thị</TableHead><TableHead>Lượt dùng</TableHead><TableHead>Trạng thái</TableHead><TableHead><span className="sr-only">Thao tác</span></TableHead></TableRow></TableHeader>
    <TableBody>{visible.map(p=><TableRow key={p.id}>
-    <TableCell><div><span className="ad-promo-icon"><Ticket size={18}/></span><span><b>{p.name}</b><small>{TYPE_LABELS[p.type]}{isPercent(p.type)?` · −${p.percent}%`:isAmount(p.type)?` · −${money(p.amount_cents)}`:''}{p.min_order_cents?` · đơn từ ${money(p.min_order_cents)}`:''}</small></span></div></TableCell>
+    <TableCell><div><span className="ad-promo-icon"><Ticket size={18}/></span><span><b>{p.name}</b><small>{!USABLE.includes(p.type)&&<strong>Chưa áp dụng được · </strong>}{TYPE_LABELS[p.type]}{isPercent(p.type)?` · −${p.percent}%`:isAmount(p.type)?` · −${money(p.amount_cents)}`:''}{p.min_order_cents?` · đơn từ ${money(p.min_order_cents)}`:''}</small></span></div></TableCell>
     <TableCell data-label="Mã giảm">{p.coupon?<StatusBadge variant="secondary" className="ad-category-badge">{p.coupon}</StatusBadge>:<span className="ad-muted">—</span>}</TableCell>
     <TableCell data-label="Khung hiển thị"><span className="ad-promo-window">{p.display==='limited'&&<Clock size={13}/>}{windowLabel(p)}</span></TableCell>
-    <TableCell data-label="Lượt dùng"><b>{p.used}</b></TableCell>
+    <TableCell data-label="Lượt dùng"><b>{p.used}</b><span className="ad-used"> lượt</span></TableCell>
     <TableCell data-label="Trạng thái"><div className="ad-sale-toggle"><Switch aria-label={'Bật ưu đãi '+p.name} checked={p.active} disabled={busy} onCheckedChange={active=>void toggleActive(p,active)}/><span>{p.active?'Đang chạy':'Tạm dừng'}</span></div></TableCell>
     <TableCell><Button variant="ghost" size="icon" className="ad-edit-button" aria-label={'Sửa '+p.name} onClick={()=>{clearFormError();setIsNew(false);setEditor({...p});}}><Pencil size={16}/></Button></TableCell>
    </TableRow>)}</TableBody>
@@ -161,7 +160,7 @@ export function AdminPromotions({preview}:{preview:boolean}){
   {editor&&<Modal title={isNew?'Thêm ưu đãi mới':'Chỉnh sửa ưu đãi'} close={()=>setEditor(null)}>
    <form onSubmit={e=>{e.preventDefault();void save();}}><div className="ad-editor-body">
     <Label>Loại ưu đãi *
-     <Select value={editor.type} onValueChange={type=>setEditor({...editor,type:type as PromoType})}><SelectTrigger className="w-full"><SelectValue/></SelectTrigger><SelectContent>{(Object.keys(TYPE_LABELS) as PromoType[]).map(t=><SelectItem key={t} value={t}>{TYPE_LABELS[t]}</SelectItem>)}</SelectContent></Select>
+     <Select value={editor.type} onValueChange={type=>setEditor({...editor,type:type as PromoType})}><SelectTrigger className="w-full"><SelectValue/></SelectTrigger><SelectContent>{(Object.keys(TYPE_LABELS) as PromoType[]).filter(t=>USABLE.includes(t)||t===editor.type).map(t=><SelectItem key={t} value={t}>{TYPE_LABELS[t]}</SelectItem>)}</SelectContent></Select>
     </Label>
     <p className="ad-promo-hint">{TYPE_HINTS[editor.type]}</p>
 
@@ -175,7 +174,7 @@ export function AdminPromotions({preview}:{preview:boolean}){
     </div>
 
     <div className="ad-form-grid">
-     <Label>Hình thức đặt<Select value={editor.orderMode} onValueChange={v=>setEditor({...editor,orderMode:v as OrderMode})}><SelectTrigger className="w-full"><SelectValue/></SelectTrigger><SelectContent><SelectItem value="any">Mọi hình thức</SelectItem><SelectItem value="pickup">Tự đến lấy</SelectItem><SelectItem value="delivery">Giao hàng</SelectItem></SelectContent></Select></Label>
+     <Label>Hình thức đặt<Select value={editor.orderMode} onValueChange={v=>setEditor({...editor,orderMode:v as OrderMode})}><SelectTrigger className="w-full"><SelectValue/></SelectTrigger><SelectContent><SelectItem value="any">Mọi hình thức</SelectItem><SelectItem value="pickup">Tự đến lấy</SelectItem>{editor.orderMode==='delivery'&&<SelectItem value="delivery">Giao hàng</SelectItem>}</SelectContent></Select></Label>
      <Label>Đối tượng khách<Select value={editor.customer} onValueChange={v=>setEditor({...editor,customer:v as Customer})}><SelectTrigger className="w-full"><SelectValue/></SelectTrigger><SelectContent><SelectItem value="any">Mọi khách</SelectItem><SelectItem value="new">Khách mới</SelectItem><SelectItem value="returning">Khách quay lại</SelectItem></SelectContent></Select></Label>
     </div>
 

@@ -1,7 +1,7 @@
 const { chromium } = require('playwright');
 const assert = require('node:assert/strict');
 (async () => {
-  const browser = await chromium.launch();
+  const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
   try {
     const page = await browser.newPage({ baseURL: 'http://127.0.0.1:5174', reducedMotion: 'reduce' });
     page.setDefaultTimeout(8000);
@@ -61,16 +61,15 @@ const assert = require('node:assert/strict');
       await page.setViewportSize({ width, height: 901 });
       for (let i = 5; i < 12; i++) {
         const key = ['media','reservations','pages','posts','forms','reports','announcements'][i-5];
-        const nav = page.locator('.ad-sidebar [data-page='+key+']');
         if (width <= 960) {
-          await page.locator('.ad-more').click();
-          await page
-            .locator('.ad-extra-pages [data-page="' + (await nav.getAttribute('data-page')) + '"]')
-            .click();
-          await page.locator('.ad-extra-pages').waitFor({ state: 'detached' });
-        } else await nav.click();
-        const title = page.locator('.studio h1').first();
+          await page.locator('.ow-manage').click();
+          await page.locator('.ow-more [data-page=' + key + ']').click();
+          await page.locator('.ow-more').waitFor({ state: 'detached' });
+        } else await page.locator('.ad-sidebar [data-page=' + key + ']').click();
+        // Phones show the page's name in the top bar instead of a heading.
+        const title = page.locator(width <= 960 ? '.ow-bar b' : 'main h1').first();
         await title.waitFor();
+        await page.locator(key === 'reservations' ? '.ow-booking' : '.studio').first().waitFor();
         if (i === 5 && width === 1489) {
           const fixture = 'public/restaurant/bun-cha.jpg';
           await page.locator('.studio input[type=file]').setInputFiles([fixture, fixture]);
@@ -100,19 +99,17 @@ const assert = require('node:assert/strict');
             await page.getByText('Xuất CSV').click();
             const file = await download;
             assert.match(file.suggestedFilename(), /^bao-cao-/);
-            assert.match(await require('node:fs/promises').readFile(await file.path(), 'utf8'), /1300/);
+            assert.match(await require('node:fs/promises').readFile(await file.path(), 'utf8'), /1090/);
           }
         }
         if (i === 6) {
-          await page.getByText('Lịch tuần').click();
-          assert.equal(await page.locator('.booking-week button').count(), 7);
-          const trigger = page.locator('.studio [data-slot=collapsible-trigger]').first();
-          await trigger.click();
-          assert.equal(await trigger.getAttribute('aria-expanded'), 'true');
-          const bounds = await trigger.boundingBox();
-          const content = await page.locator('.studio [data-slot=collapsible-content]').first().boundingBox();
-          assert(content && bounds && content.y >= bounds.y + bounds.height - 1);
-          assert(await trigger.evaluate(el=>el.scrollHeight<=el.clientHeight+1),'Reservation heading clipped');
+          assert.equal(await page.locator('.ow-week button[aria-pressed]').count(), 7);
+          await page.getByRole('button', { name: 'Cài đặt', exact: true }).last().click();
+          const sheet = page.getByRole('dialog');
+          await sheet.getByLabel('Tối đa mấy khách mỗi lượt đặt').waitFor();
+          assert(await sheet.evaluate((el) => el.scrollWidth <= el.clientWidth + 1), 'Reservation settings overflow');
+          await page.keyboard.press('Escape');
+          await sheet.waitFor({ state: 'detached' });
         }
         await page.waitForTimeout(120);
         if ([390, 1044].includes(width))

@@ -1,3 +1,4 @@
+import { isFlagship, withTenant } from './lib/tenant';
 import {Badge} from '@/components/ui/badge';
 import { NativeSelect } from '@/components/ui/native-select';
 import { NativeSelectOption } from '@/components/ui/native-select';
@@ -34,43 +35,94 @@ const labels = {
   spacer: 'Khoảng cách',
 };
 const samples: Record<string, SitePage> = {};
+// A shop without a website still needs its legal pages.
+const pages = isFlagship ? slugs.options : (['impressum', 'datenschutz'] as const);
 export function PageEditor({ preview }: { preview: boolean }) {
-  const [slug, select] = useState<string>('home');
+  const [slug, select] = useState<string>(pages[0]);
   return (
     <section className="studio">
       <div className="studio-row">
         <div>
           <h1>Nội dung trang</h1>
-          <small>Chỉnh từng phần của trang chủ, thực đơn, liên hệ và các trang pháp lý.</small>
+          <small>{isFlagship ? 'Chỉnh từng phần của trang chủ, thực đơn, liên hệ và các trang pháp lý.' : 'Ở Đức, trang bán hàng nào cũng phải có Impressum và Datenschutz.'}</small>
         </div>
         <NativeSelect aria-label="Chọn trang" value={slug} onChange={(e) => select(e.target.value)}>
-          {slugs.options.map((s) => (
+          {pages.map((s) => (
             <NativeSelectOption key={s} value={s}>
               {names[s]}
             </NativeSelectOption>
           ))}
         </NativeSelect>
       </div>
-      <Editor key={slug} preview={preview} slug={slug} />
+      {isFlagship ? <Editor key={slug} preview={preview} slug={slug} /> : <LegalText key={slug} preview={preview} slug={slug} />}
     </section>
   );
 }
-function Editor({ preview, slug }: { preview: boolean; slug: string }) {
-  const {
-    data: p,
-    set,
-    loading,
-    error,
-    refresh,
-  } = useResource<SitePage>(
+/** One page with its unsaved changes. */
+function usePage(slug: string, preview: boolean) {
+  const { data: page, set, loading, error, refresh } = useResource<SitePage>(
     'admin-pages&slug=' + slug,
     preview,
     samples[slug] ?? { slug, title: {}, seo_title: {}, seo_description: {}, status: 'draft', blocks: [] },
   );
+  const { busy, run } = useAction();
+  const save = (status: SitePage['status']) =>
+    run(
+      async () => {
+        const value = { ...page, status, blocks: page.blocks.map((x, sort) => ({ ...x, sort })) };
+        if (!pageInput.safeParse(value).success)
+          throw Error('Kiểm tra nội dung, kích thước và liên kết HTTPS hoặc đường dẫn nội bộ.');
+        if (preview) {
+          samples[slug] = value;
+          set(value);
+        } else set(await api<SitePage>('admin-page&slug=' + slug, 'PUT', value));
+      },
+      preview ? 'Đã cập nhật bản xem thử' : status === 'draft' ? 'Đã lưu nháp' : 'Đã xuất bản',
+    );
+  return { page, set, save, busy, loading, error, refresh };
+}
+const newBlock = (type: string, sort = 0) => blockInput.parse({ id: crypto.randomUUID(), type, sort, visible: true, data: {} });
+const needed: Record<string, string> = {
+  impressum: 'Cần có: tên và địa chỉ tiệm, tên chủ hoặc người đại diện, số điện thoại, email, mã số thuế USt-IdNr. (nếu có).',
+  datenschutz: 'Cần có: ai chịu trách nhiệm, dữ liệu nào được lưu khi khách đặt món hoặc đặt bàn, dùng làm gì, giữ bao lâu và quyền của khách.',
+};
+/** The imprint or privacy page of a shop without a website: one text and nothing else to set. */
+function LegalText({ preview, slug }: { preview: boolean; slug: string }) {
+  const { page, set, save, busy, loading, error, refresh } = usePage(slug, preview);
+  if (error) return <Button variant="outline" onClick={refresh}>Tải lại nội dung trang</Button>;
+  if (loading) return <p>Đang tải…</p>;
+  const block = page.blocks.find((x) => x.type === 'richtext');
+  const body = block?.data.body ?? {};
+  const empty = !Object.values(body).some((x) => x?.trim());
+  const write = (next: Block['data']['body']) => {
+    const base = block ?? newBlock('richtext');
+    const changed = { ...base, visible: true, data: { ...base.data, body: next } };
+    set({ ...page, blocks: block ? page.blocks.map((x) => (x === block ? changed : x)) : [...page.blocks, changed] });
+  };
+  return (
+    <>
+      <Card className="panel">
+        <small>{needed[slug]}</small>
+        <Translated markdown long label="Nội dung" value={body} change={write} />
+      </Card>
+      <div className="studio-row">
+        <Badge variant="secondary">{page.status === 'draft' ? 'Bản nháp' : 'Đã xuất bản'}</Badge>
+        <div className="tools">
+          {!preview && page.status === 'published' && <Button asChild variant="outline">
+            <a href={withTenant('/' + slug + '/')} target="_blank" rel="noopener noreferrer">Xem trang</a>
+          </Button>}
+          <Button variant="outline" disabled={busy} onClick={() => save('draft')}>Lưu nháp</Button>
+          <Button disabled={busy || empty} onClick={() => save('published')}>Xuất bản</Button>
+        </div>
+      </div>
+    </>
+  );
+}
+function Editor({ preview, slug }: { preview: boolean; slug: string }) {
+  const { page: p, set, save, busy, loading, error, refresh } = usePage(slug, preview);
   const [selected, select] = useState(''),
     [view, show] = useState(false),
     [lang, language] = useState<Language>('vi');
-  const { busy, run } = useAction();
   const b = p.blocks.find((x) => x.id === selected);
   const change = (patch: Partial<Block>) =>
     set({ ...p, blocks: p.blocks.map((x) => (x === b ? { ...x, ...patch } : x)) });
@@ -83,19 +135,6 @@ function Editor({ preview, slug }: { preview: boolean; slug: string }) {
     blocks.splice(to, 0, ...blocks.splice(from, 1));
     set({ ...p, blocks });
   };
-  const save = (status: SitePage['status']) =>
-    run(
-      async () => {
-        const value = { ...p, status, blocks: p.blocks.map((x, sort) => ({ ...x, sort })) };
-        if (!pageInput.safeParse(value).success)
-          throw Error('Kiểm tra nội dung, kích thước và liên kết HTTPS hoặc đường dẫn nội bộ.');
-        if (preview) {
-          samples[slug] = value;
-          set(value);
-        } else set(await api<SitePage>('admin-page&slug=' + slug, 'PUT', value));
-      },
-      preview ? 'Đã cập nhật bản xem thử' : status === 'draft' ? 'Đã lưu nháp' : 'Đã xuất bản',
-    );
   if (error) return <Button variant="outline" onClick={refresh}>Tải lại nội dung trang</Button>;
   if (loading) return <p>Đang tải…</p>;
   return (
@@ -106,7 +145,7 @@ function Editor({ preview, slug }: { preview: boolean; slug: string }) {
           <Button variant="outline" onClick={() => show(!view)}>{view ? 'Chỉnh sửa' : 'Xem trước'}</Button>
           {!preview && (
             <Button asChild variant="outline"><a
-              href={(slug === 'home' ? '/' : '/' + slug + '/') + '?preview=1'}
+              href={withTenant((slug === 'home' ? '/' : '/' + slug + '/') + '?preview=1')}
               target="_blank"
               rel="noopener noreferrer"
             >
@@ -203,13 +242,7 @@ function Editor({ preview, slug }: { preview: boolean; slug: string }) {
                 value=""
                 aria-label="Thêm khối"
                 onChange={(e) => {
-                  const v = blockInput.parse({
-                    id: crypto.randomUUID(),
-                    type: e.target.value,
-                    sort: p.blocks.length,
-                    visible: true,
-                    data: {},
-                  });
+                  const v = newBlock(e.target.value, p.blocks.length);
                   set({ ...p, blocks: [...p.blocks, v] });
                   select(v.id);
                 }}

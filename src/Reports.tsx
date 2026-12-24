@@ -43,7 +43,7 @@ function csv(report: Report, from: string, to: string) {
 }
 function Bars({ data, revenue = false }: { data: { label: string; value: number }[]; revenue?: boolean }) {
   return (
-    <ChartContainer className="aspect-auto h-[202px] w-full" config={{value:{label:revenue?"Doanh thu":"Đơn hàng",color:revenue?"var(--primary)":"#ae7121"}}}>
+    <ChartContainer className="aspect-auto h-[202px] w-full" config={{value:{label:revenue?"Doanh thu":"Đơn hàng",color:revenue?"var(--primary)":"#8c6b5c"}}}>
       <BarChart data={data} margin={{ left: 0, right: 12, top: 10 }}>
         <CartesianGrid vertical={false} strokeDasharray="4 4" />
         <XAxis dataKey="label" fontSize={11} minTickGap={22} axisLine={false} tickLine={false} />

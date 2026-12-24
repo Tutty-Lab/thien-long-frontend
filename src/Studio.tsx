@@ -1,4 +1,4 @@
-import {rateLimitMessage} from '@/lib/feedback';
+import { api } from '@/lib/api';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Input } from '@/components/ui/input';
@@ -7,15 +7,7 @@ import { toast } from 'sonner';
 import { translate, type Localized } from './domain/media-contract';
 import './studio.css';
 export const ArticleBody = lazy(() => import('./ArticleBody'));
-export async function api<T = unknown>(action: string, method = 'GET', body?: unknown): Promise<T> {
-  const r = await fetch('/api/index?action=' + action, {
-    method,
-    ...(body ? { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {}),
-  });
-  const data = await r.json();
-  if (!r.ok) throw Error(r.status === 429 ? rateLimitMessage(r) : r.status === 401 ? 'Phiên đăng nhập hết hạn' : data?.error || 'Không thể tải dữ liệu');
-  return data;
-}
+export { api };
 export function useResource<T>(action: string, preview: boolean, initial: T) {
   const [data, set] = useState<T>(initial),
     [revision, reload] = useState(0),

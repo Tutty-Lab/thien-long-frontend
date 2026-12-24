@@ -1,87 +1,372 @@
+// The owner's pages and the kitchen screen, phone first: layout on sample data, then every button that changes something, with a mocked API.
 const {chromium} = require('playwright');
 const assert = require('node:assert/strict');
-const widths=[1366,1024,961,901,812,691,641,390,320];
-const item={id:'1',name:'Phở bò tái lăn đặc biệt',description:'',category:'Món chính',image:'/restaurant/bun-cha.jpg',price_cents:1150,sale_cents:null,available:true,quantity:2,unitCents:1150};
-const fixtures={
-  'admin-orders':[{id:'abcd1234',customer_name:'',tableNumber:'A2',address:'',note:'',phone:'',items:[{...item,note:'Không hành'}],created_at:new Date().toISOString(),total_cents:2300,status:'NEW'}],
-  'admin-summary':[1,4,6,5,2,3,6,4,7,3,2,1].map((count,i)=>({hour:i+10,count,status:'DONE',total_cents:count*1150})),
-  'admin-menu':[item], 'admin-categories':[{name:'Món chính'},{name:'SUSHI - SANDWICHES (je 4 Stück)'}],
-  'admin-option-groups':[],
-  'admin-promotions':[{id:'example',name:'Giảm giá cuối tuần',description:'',type:'cart_percent',percent:10,amount_cents:0,min_order_cents:0,orderMode:'pickup',customer:'any',oncePerCustomer:false,exclusive:false,display:'always',days:[],fromTime:'10:00',toTime:'15:00',coupon:'',active:true,used:1}],
-  'admin-counts':{reservations:1,forms:1},
-  'admin-reservation-settings':{reservations_enabled:false,slot_minutes:30,max_party:10,lead_minutes:60,window_days:30,capacity_per_slot:null,schedule:Array.from({length:7},()=>[])},
-  'admin-settings':{name:'Thiên Long',address:'Test',phone:'0123456789',preparation_minutes:20,accepting:true,acceptSchedule:Array.from({length:7},()=>[['10:00','20:00']])}
+const base = process.env.SITE ?? 'http://127.0.0.1:5174';
+const widths = [320, 375, 390, 768, 960, 961, 1366];
+const pages = ['orders', 'kitchen', 'soldout', 'menu', 'promotions', 'reservations', 'overview', 'reports', 'qr', 'settings', 'pages', 'posts', 'media', 'announcements', 'forms'];
+const at = minutes => new Date(Date.now() + minutes * 60_000).toISOString();
+const dish = {name: 'Sommerrollen', quantity: 2, unitCents: 650, options: [{id: 'b', name: 'mit Tofu', price_cents: 0}], note: 'Không hành'};
+const order = extra => ({customer_name: 'Lan', phone: '0151 1', address: '', note: '', tableNumber: null, items: [dish], total_cents: 1300, discount_cents: 0,
+  created_at: at(-1), requested_at: null, accepted_at: null, due_at: null, cancel_reason: '', ...extra});
+const shop = {slug: 'thien-long', name: 'Thiên Long', address: 'Test 1', phone: '07321 1', logo: '', accent: '', language: 'de', preparation_minutes: 20, acceptSchedule: null, holidays: [],
+  acceptingNow: true, closedReason: null, closedMessage: '', opensAt: null, orderAhead: 2, phoneVerification: false, coupons: false, tableOrders: true, reservations: false};
+const dishes = [
+  {id: 'd1', name: 'Phở bò', description: '', category: 'Món chính', image: '', price_cents: 1150, sale_cents: null, available: true, hidden: false, back_at: null, spice: 0, i18n: null, optionGroupIds: []},
+  {id: 'd2', name: 'Bún chả', description: '', category: 'Món chính', image: '', price_cents: 1250, sale_cents: null, available: true, hidden: false, back_at: null, spice: 0, i18n: null, optionGroupIds: []},
+];
+
+const categories = ['Vorspeisen', 'Món chính'].map(name => ({name, hidden: false, scheduleEnabled: false, days: [], fromTime: null, toTime: null}));
+
+/** Stands in for the browser's notices: the real push service is not part of this check. */
+const fakePush = () => {
+  let registered = false, subscription = null;
+  const registration = {scope: location.origin + '/admin/', active: {state: 'activated'}, getNotifications: async () => [], pushManager: {
+    getSubscription: async () => subscription,
+    subscribe: async ({applicationServerKey}) => subscription = {endpoint: 'https://fcm.googleapis.com/fcm/send/test', options: {applicationServerKey: applicationServerKey.buffer},
+      getKey: name => new Uint8Array(name === 'auth' ? 16 : 65).buffer, unsubscribe: async () => { subscription = null; return true; }},
+  }};
+  Object.defineProperty(navigator, 'serviceWorker', {value: Object.assign(new EventTarget(), {getRegistration: async () => registered ? registration : undefined,
+    register: async (script, {scope}) => { window.worker = [script, scope]; registered = true; return registration; }})});
+  window.Notification = {permission: 'default', requestPermission: async () => window.Notification.permission = 'granted'};
+  window.PushManager ??= class {};
 };
-(async()=>{
-  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH});
-  try{
-    const page=await browser.newPage({baseURL:'http://127.0.0.1:5174',reducedMotion:'reduce'});
+
+(async () => {
+  const browser = await chromium.launch({executablePath: process.env.CHROMIUM_PATH});
+  const issues = [];
+  const open = async (width, height, answer) => {
+    const context = await browser.newContext({baseURL: base, viewport: {width, height}, reducedMotion: 'reduce', serviceWorkers: 'block'});
+    const page = await context.newPage();
     page.setDefaultTimeout(5000);
-    const issues=[];
-    let authenticated=false;
-    page.on('pageerror',err=>issues.push(err.message));
-    await page.route('**/api/**',route=>{
-      const key=new URL(route.request().url()).searchParams.get('action');
-      if(route.request().method()!=='GET') return route.abort();
-      return route.fulfill({json:key==='session'?{authenticated}:fixtures[key]??[]});
+    page.on('pageerror', error => issues.push(width + ' ' + error.message));
+    await page.route('**/api/**', route => {
+      const request = route.request();
+      const action = new URL(request.url()).searchParams.get('action');
+      const result = answer(action, request.method(), request.method() === 'GET' ? null : request.postDataJSON());
+      return result === undefined ? route.abort() : route.fulfill({status: result?.status ?? 200, json: result?.status ? result.json : result});
     });
-    async function check(view,selector){
-      await page.locator(selector).first().waitFor();
-      await page.mouse.move(0,0);
-      await page.evaluate(()=>document.fonts.ready);
-      for(const width of widths){
-        await page.setViewportSize({width,height:901});
-        await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));
-        const problems=await page.evaluate(()=>{
-          const failures=[];
-          for(const el of document.querySelectorAll('.ad-app h1,.ad-app h2,.ad-total strong,.ad-login-card h1')){
-            const style=getComputedStyle(el);
-            if(!style.fontFamily.includes('Be Vietnam Pro')||Number(style.fontWeight)>700) failures.push('font '+el.tagName);
-          }
-          if(document.documentElement.scrollWidth>innerWidth) failures.push('overflow '+(document.documentElement.scrollWidth-innerWidth));
-          for(const el of document.querySelectorAll('.ad-sidebar nav button,.ad-action-row button,.ad-total,.ad-search,.ad-accept-win,.ad-calendar input,.ad-login-card')){
-            const rect=el.getBoundingClientRect();
-            if(rect.right>innerWidth+1||rect.left<0||el.scrollWidth>el.clientWidth+2) failures.push(el.className.slice(-35));
-            if(el.closest('.ad-sidebar')&&rect.bottom>innerHeight+1) failures.push('navigation');
-          }
-          return failures;
-        });
-        if(problems.length) issues.push({view,width,problems});
-        if([1366,691,320,390].includes(width)) await page.screenshot({path:'node_modules/'+view+'-'+width+'.png'});
-      }
-    }
-    await page.goto('/admin');
-    await check('login','.ad-login-card');
-    authenticated=true;
-    await page.reload();
-    const names=['dashboard','orders','catalog','promotions','settings'];
-    const selectors=['.ad-pending','.ad-order','.ad-menu-table tbody td','.ad-promo-table tbody td','.ad-accept-win'];
-    for(const [i,name] of names.entries()){
-      if(i===4&&page.viewportSize().width<=960){await page.locator('.ad-more').click();await page.locator('.ad-extra-pages [data-page=settings]').click()}
-      else await page.locator('.ad-sidebar [data-page='+['overview','orders','menu','promotions','settings'][i]+']').click();
-      await check(name,selectors[i]);
-      const action={orders:'.ad-order',catalog:'.ad-action-row button:last-child',promotions:'.ad-action-row button:last-child'}[name];
-      if(action){
-        await page.locator(action).first().click();
-        const dialog=page.locator('[role=dialog]');
-        await dialog.waitFor();
-        if(name==='orders'){
-          assert.match(await dialog.innerText(),/Bàn A2/);
-          assert.match(await dialog.innerText(),/Không hành/);
+    return page;
+  };
+
+  // Every page at every width, on sample data that must never touch the API.
+  const layout = async width => {
+    const page = await open(width, 812, action => { issues.push('preview called ' + action); });
+    await page.goto('/admin/preview');
+    for (const id of pages) {
+      await page.evaluate(hash => { location.hash = hash; }, id);
+      const current = page.locator(`.ow-nav [data-page=${id}][aria-current], .ow-manage[aria-current], .ad-sidebar [data-page=${id}][aria-current]`);
+      await current.waitFor();
+      await page.waitForFunction(() => document.querySelector('main').innerText.trim().length > 80 && !document.querySelector('main [data-slot=skeleton]'));
+      await page.evaluate(() => document.fonts.ready);
+      const wrong = await page.evaluate(() => {
+        const found = [];
+        const over = document.documentElement.scrollWidth - innerWidth;
+        if (over > 0) found.push('overflow ' + over);
+        for (const el of document.querySelectorAll('.ow-nav button, .ad-sidebar nav button, .ow-decide [data-slot=button], .ow-chips button, .ow-card, .ow-bon')) {
+          const box = el.getBoundingClientRect();
+          if (box.width && (box.left < -1 || box.right > innerWidth + 1 || el.scrollWidth > el.clientWidth + 2)) found.push('clipped ' + el.innerText.slice(0, 30));
         }
-        for(const width of [320,390,691]){
-          await page.setViewportSize({width,height:725});
-          await dialog.evaluate(d=>Promise.all(d.getAnimations().map(a=>a.finished.catch(()=>{}))));
-          if(await dialog.evaluate(d=>[d,...d.querySelectorAll('form,.ad-editor-body')].some(el=>el.scrollWidth>el.clientWidth+1))) issues.push({name,width,internalOverflow:true});
-          const bounds=await dialog.boundingBox();
-          if(bounds.x<0||bounds.x+bounds.width>width+1||bounds.y<0) issues.push({name,width,dialog:bounds});
-          await page.screenshot({path:'node_modules/dialog-'+name+'-'+width+'.png'});
-        }
+        // Everything an owner taps during service is at least 44 px high.
+        if (innerWidth <= 960) for (const el of document.querySelectorAll('.ow-nav button, .ow-decide [data-slot=button], .ow-chips button, .ow-bon button'))
+          if (el.getBoundingClientRect().height && el.getBoundingClientRect().height < 43.5) found.push('small ' + el.innerText.slice(0, 30));
+        // iPhones zoom in on a field with smaller text.
+        if (innerWidth <= 760) for (const el of document.querySelectorAll(':is(input,select,textarea):not([type=checkbox],[type=radio])'))
+          if (el.getClientRects().length && parseFloat(getComputedStyle(el).fontSize) < 16) found.push('small text in ' + (el.placeholder || el.tagName));
+        return found;
+      });
+      if (wrong.length) issues.push({id, width, wrong});
+      if (id === 'menu') {
+        await page.getByRole('button', {name: 'Sắp xếp'}).click();
+        const sheet = page.getByRole('dialog');
+        await sheet.locator('.ow-sort li').nth(3).waitFor();
+        const cut = await sheet.evaluate(el => [...el.querySelectorAll('.ow-sort li, .ow-sort button')].filter(x => { const box = x.getBoundingClientRect(); return box.right > innerWidth || box.left < 0 || (x.tagName === 'BUTTON' && box.height < 43.5); }).length);
+        if (cut) issues.push({id: 'menu order', width, cut});
         await page.keyboard.press('Escape');
-        await dialog.waitFor({state:'hidden'});
+        await sheet.waitFor({state: 'detached'});
       }
     }
-    console.log(JSON.stringify({views:['login',...names],widths,issues}));
-    assert.equal(issues.length,0);
-  }finally{await browser.close()}
-})().catch(error=>{console.error(error);process.exitCode=1});
+    await page.context().close();
+  };
+
+  // Taking orders on a phone. `sent` is what the API would have received.
+  const flow = async () => {
+    const sent = [];
+    let orders = [
+      order({id: 'o4', number: 4, tableNumber: '7', customer_name: '', phone: ''}),
+      order({id: 'o3', number: 3, requested_at: at(180)}),
+      order({id: 'o2', number: 2}),
+      order({id: 'o1', number: 1, status: 'DONE', customer_name: '=cmd'}),
+    ].map(o => ({status: 'NEW', ...o}));
+    let state = shop, key = null, menu = dishes;
+    const page = await open(375, 812, (action, method, body) => {
+      if (method !== 'GET') sent.push([action, method, body]);
+      if (action === 'session') return {authenticated: true};
+      if (action === 'restaurant') return state;
+      if (action === 'admin-orders' && method === 'PATCH') {
+        orders = orders.map(o => o.id !== body.id ? o : {...o, status: body.status ?? o.status, cancel_reason: body.reason ?? '', due_at: body.minutes ? at(body.minutes) : o.due_at ?? o.requested_at});
+        return {ok: true};
+      }
+      if (action === 'admin-orders') return orders;
+      if (action === 'admin-settings' && method === 'GET') return {...shop, accepting: true, pausedUntil: null, pauseMessage: '', autoAccept: false, state: shop};
+      if (action === 'admin-settings' && method === 'PUT') return {ok: true};
+      if (action === 'admin-settings' && 'tableOrders' in body) return state = {...shop, ...body};
+      if (action === 'admin-settings') return state = body.pause === 'resume' ? shop : {...shop, acceptingNow: false, closedReason: 'paused', opensAt: at(30)};
+      if (action === 'admin-menu') return method === 'GET' ? menu : {ok: true};
+      if (action === 'admin-menu-order') { menu = body.items.map(id => dishes.find(x => x.id === id)); return {ok: true}; }
+      if (action === 'admin-categories') return categories;
+      if (action === 'admin-push') return method === 'GET' ? {key: 'B'.repeat(87)} : {ok: true};
+      if (action === 'admin-option-groups') return [];
+      if (action === 'admin-counts') return {reservations: 0, forms: 0};
+      if (action === 'admin-kitchen') { if (method === 'POST') key = 'k'.repeat(32); return {key}; }
+      return [];
+    });
+    await page.addInitScript(fakePush);
+    await page.addInitScript(() => { window.print = () => { window.printed = document.querySelector('.ow-paper')?.innerText ?? document.querySelector('.ow-paper')?.textContent; }; });
+    await page.goto('/admin');
+    const card = number => page.locator('.ow-card').filter({hasText: '#' + number});
+    const button = (within, name) => within.getByRole('button', {name});
+    await page.locator('.ow-card').nth(2).waitFor();
+    assert.equal(await page.locator('.ow-card').count(), 3);
+    assert.match(await page.title(), /^\(3\)/);
+    assert.equal(await page.locator('link[rel=manifest]').getAttribute('href'), '/api/index?action=manifest&app=admin');
+    // Orders first: the offer to switch notices on waits until nobody does.
+    assert.equal(await page.locator('.ow-alerts').count(), 0);
+    // The one waiting longest comes first.
+    assert.match(await page.locator('.ow-card').first().innerText(), /#2/);
+    await button(card(2), '45').click();
+    await button(card(2), /^Nhận/).click();
+    await card(2).waitFor({state: 'detached'});
+    assert.match(await card(3).innerText(), /Khách hẹn lấy/);
+    await button(card(3), 'Nhận').click();
+    await card(3).waitFor({state: 'detached'});
+    // One tap on "Từ chối" only asks for the reason.
+    await button(card(4), 'Từ chối').click();
+    assert.equal(sent.length, 2);
+    await button(card(4), 'Quá đông').click();
+    await button(card(4), 'Từ chối đơn').click();
+    await page.getByText('Chưa có đơn mới').waitFor();
+    await page.getByRole('tab', {name: /Đang làm/}).click();
+    await button(card(2), 'Đổi giờ').click();
+    await page.getByRole('dialog').getByRole('button', {name: '10', exact: true}).click();
+    await page.getByRole('dialog').getByRole('button', {name: /^Xong lúc/}).click();
+    await page.getByRole('dialog').waitFor({state: 'detached'});
+    await button(card(2), 'Xong món').click();
+    await button(card(2), 'Khách đã lấy').click();
+    await card(2).waitFor({state: 'detached'});
+    assert.deepEqual(sent.splice(0), [
+      ['admin-orders', 'PATCH', {id: 'o2', from: 'NEW', status: 'PREPARING', minutes: 45}],
+      ['admin-orders', 'PATCH', {id: 'o3', from: 'NEW', status: 'PREPARING'}],
+      ['admin-orders', 'PATCH', {id: 'o4', from: 'NEW', status: 'CANCELLED', reason: 'busy'}],
+      ['admin-orders', 'PATCH', {id: 'o2', from: 'PREPARING', minutes: 10}],
+      ['admin-orders', 'PATCH', {id: 'o2', from: 'PREPARING', status: 'READY'}],
+      ['admin-orders', 'PATCH', {id: 'o2', from: 'READY', status: 'DONE'}],
+    ]);
+
+    await page.locator('.ow-alerts').getByRole('button', {name: 'Bật báo đơn'}).click();
+    await page.locator('.ow-alerts').waitFor({state: 'detached'});
+    assert.deepEqual(await page.evaluate(() => window.worker), ['/sw.js', '/admin/']);
+    const phone = {endpoint: 'https://fcm.googleapis.com/fcm/send/test', p256dh: 'A'.repeat(87), auth: 'A'.repeat(22)};
+    assert.deepEqual(sent.splice(0), [['admin-push', 'POST', {...phone, hello: true}]]);
+
+    await card(3).getByRole('button', {name: /Chi tiết/}).click();
+    await page.getByRole('dialog').getByRole('button', {name: 'In Bon'}).click();
+    const paper = await page.evaluate(() => window.printed);
+    assert.match(paper, /#3 · Tự đến lấy/);
+    assert.match(paper, /2× Sommerrollen/);
+    assert.match(paper, /mit Tofu/);
+    assert.match(paper, /Không hành/);
+    // Phones lay the paper out late, so it stays until the next tap.
+    assert.equal(await page.locator('.ow-paper').count(), 1);
+    await page.keyboard.press('Escape');
+
+    await page.getByRole('tab', {name: 'Đã xong'}).click();
+    assert.equal(await page.locator('.ow-paper').count(), 0);
+    const download = page.waitForEvent('download');
+    await page.getByRole('button', {name: 'Xuất CSV'}).click();
+    const csv = await require('node:fs/promises').readFile(await (await download).path(), 'utf8');
+    assert(csv.includes(`"'=cmd"`), 'a name that looks like a formula stays text');
+
+    await page.getByRole('button', {name: 'Tạm ngưng'}).click();
+    await page.getByRole('dialog').getByRole('button', {name: '30 phút'}).click();
+    await page.getByRole('dialog').locator('input').fill('Küche voll');
+    await page.getByRole('dialog').getByRole('button', {name: 'Tạm ngưng', exact: true}).click();
+    await page.getByText('Đang tạm ngưng').waitFor();
+    await page.getByRole('button', {name: 'Mở lại'}).click();
+    await page.getByText('Đang nhận đơn', {exact: true}).waitFor();
+    assert.deepEqual(sent.splice(0), [
+      ['admin-settings', 'PATCH', {pause: 30, message: 'Küche voll'}],
+      ['admin-settings', 'PATCH', {pause: 'resume'}],
+    ]);
+
+    await page.locator('.ow-nav [data-page=soldout]').click();
+    await page.getByRole('switch', {name: 'Còn Phở bò'}).click();
+    await page.getByRole('button', {name: /mai có lại/}).click();
+    await page.getByRole('heading', {name: /Đang hết/}).waitFor();
+    await page.getByRole('switch', {name: 'Còn Phở bò'}).click();
+    await page.getByRole('heading', {name: /Đang hết/}).waitFor({state: 'detached'});
+    const berlin = days => new Date(Date.now() + days * 86_400_000).toLocaleDateString('sv-SE', {timeZone: 'Europe/Berlin'});
+    assert.deepEqual(sent.splice(0), [
+      ['admin-menu', 'PATCH', {kind: 'item', id: 'd1', available: false, until: berlin(1)}],
+      ['admin-menu', 'PATCH', {kind: 'item', id: 'd1', available: true, until: null}],
+    ]);
+
+    await page.locator('.ow-nav [data-page=kitchen]').click();
+    await page.getByRole('button', {name: 'Mở trên máy của bếp'}).click();
+    await page.getByRole('button', {name: 'Bật màn hình bếp'}).click();
+    await page.getByRole('img', {name: 'Mã QR mở màn hình bếp'}).waitFor();
+    assert.deepEqual(sent.splice(0), [['admin-kitchen', 'POST', null]]);
+    // The back button of the phone goes one page back, not out of the app.
+    await page.keyboard.press('Escape');
+    await page.goBack();
+    await page.locator('.ow-bar b').filter({hasText: 'Hết món'}).waitFor();
+    await page.locator('.ow-manage').click();
+    await page.locator('.ow-more [data-page=settings]').click();
+    await page.getByRole('heading', {name: 'Tài khoản'}).waitFor();
+    // Notices belong to this phone and change at once, not with the shop's settings.
+    const notices = page.getByRole('switch', {name: 'Báo cả khi tắt màn hình'});
+    await notices.click();
+    await page.waitForFunction(() => document.querySelector('[aria-label="Báo cả khi tắt màn hình"]').getAttribute('aria-checked') === 'false');
+    assert.deepEqual(sent.splice(0), [['admin-push', 'DELETE', {endpoint: phone.endpoint}]]);
+    await notices.click();
+    await page.waitForFunction(() => document.querySelector('[aria-label="Báo cả khi tắt màn hình"]').getAttribute('aria-checked') === 'true');
+    sent.length = 0;
+    assert.equal(await page.getByRole('button', {name: 'Lưu cài đặt'}).count(), 0);
+    await page.getByRole('switch', {name: 'Tự nhận đơn'}).click();
+    await page.getByRole('switch', {name: 'Chỉ nhận trong giờ'}).click();
+    await page.getByRole('switch', {name: 'Tự in Bon'}).click();
+    await page.getByRole('switch', {name: 'Gọi món tại bàn'}).click();
+    await page.getByLabel('Ngôn ngữ trang đặt món').selectOption('vi');
+    await page.getByLabel('Thời gian chuẩn bị').fill('25');
+    await page.getByRole('button', {name: 'Thêm ngày nghỉ'}).click();
+    await page.getByLabel('Từ ngày').fill('2027-01-06');
+    state = {...shop, tableOrders: false}; // what the API answers once these settings are stored
+    await page.getByRole('button', {name: 'Lưu cài đặt'}).click();
+    await page.getByRole('button', {name: 'Lưu cài đặt'}).waitFor({state: 'detached'});
+    const day = [['11:00', '15:00'], ['17:00', '22:00']];
+    assert.deepEqual(sent.splice(0), [['admin-settings', 'PUT', {name: shop.name, address: shop.address, phone: shop.phone, preparation_minutes: 25,
+      acceptSchedule: Array(7).fill(day), holidays: [{from: '2027-01-06', to: '2027-01-06', note: ''}], orderAhead: 2, autoAccept: true, logo: '', accent: '', tableOrders: false, language: 'vi'}]]);
+
+    // The way to the ordering page: one code for the counter, one for every table.
+    await page.locator('.ow-manage').click();
+    await page.locator('.ow-more [data-page=qr]').click();
+    assert.equal(await page.locator('.ow-link').getAttribute('href'), base + '/online-bestellen/');
+    await page.locator('.ow-switched-off').getByRole('button', {name: 'Bật'}).click();
+    await page.locator('.ow-switched-off').waitFor({state: 'detached'});
+    assert.deepEqual(sent.splice(0), [['admin-settings', 'PATCH', {tableOrders: true}]]);
+    await page.getByLabel('Các bàn').fill('1-3, A1, Sân 9');
+    await page.getByText('Chưa hiểu “Sân 9”.').waitFor();
+    await page.getByRole('button', {name: 'In 4 mã'}).click();
+    assert.deepEqual(await page.locator('.ow-paper figure b').allTextContents(), ['Tisch 1', 'Tisch 2', 'Tisch 3', 'Tisch A1']);
+    assert.equal(await page.locator('.ow-paper').evaluate(el => getComputedStyle(el).display), 'none');
+    await page.emulateMedia({media: 'print'});
+    assert.deepEqual(await page.evaluate(() => [...document.body.children].filter(el => getComputedStyle(el).display !== 'none' && el.getClientRects().length).map(el => el.className)), ['ow-codes ow-paper']);
+    await page.emulateMedia({media: 'screen'});
+
+    // The menu in the owner's order.
+    await page.locator('.ow-manage').click();
+    await page.locator('.ow-more [data-page=menu]').click();
+    await page.getByRole('button', {name: 'Sắp xếp'}).click();
+    const sheet = page.getByRole('dialog');
+    await sheet.locator('.ow-sort li').nth(1).waitFor();
+    assert.deepEqual(await sheet.locator('.ow-sort b').allInnerTexts(), categories.map(x => x.name));
+    await sheet.getByRole('combobox').selectOption('Món chính');
+    await sheet.getByText('Phở bò').waitFor();
+    assert.equal(await sheet.getByRole('button', {name: 'Lưu thứ tự'}).count(), 0);
+    await sheet.getByRole('button', {name: 'Đưa Bún chả lên'}).click();
+    await sheet.getByRole('button', {name: 'Lưu thứ tự'}).click();
+    await sheet.getByRole('button', {name: 'Lưu thứ tự'}).waitFor({state: 'detached'});
+    assert.deepEqual(await sheet.locator('.ow-sort b').allInnerTexts(), ['Bún chả', 'Phở bò']);
+    assert.deepEqual(sent.splice(0), [['admin-menu-order', 'PUT', {category: 'Món chính', items: ['d2', 'd1']}]]);
+    await page.keyboard.press('Escape');
+    // The device with the printer: only what goes to the kitchen from now on comes out, by itself.
+    await page.evaluate(() => { window.printed = ''; });
+    orders = [order({id: 'o6', number: 6, status: 'PREPARING', due_at: at(20)}), order({id: 'o5', number: 5, status: 'NEW'}), ...orders];
+    await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+    await page.waitForFunction(() => window.printed);
+    assert.match(await page.evaluate(() => window.printed), /^#6[^#]*$/);
+    // Signing out also takes this phone off the list.
+    await page.locator('.ow-manage').click();
+    await page.locator('.ow-more [data-page=settings]').click();
+    await page.getByRole('button', {name: 'Đăng xuất'}).click();
+    await page.locator('#admin-password').waitFor();
+    assert.deepEqual(sent.map(([action, method]) => action + ' ' + method), ['admin-push DELETE', 'logout POST']);
+    await page.context().close();
+  };
+
+  // An iPhone hands out notices only to a page on its home screen: the card explains the way there.
+  const iphone = async () => {
+    const page = await open(375, 812, action => ({session: {authenticated: true}, restaurant: shop, 'admin-counts': {reservations: 0, forms: 0}})[action] ?? []);
+    await page.addInitScript(() => Object.defineProperty(Navigator.prototype, 'standalone', {value: false}));
+    await page.goto('/admin');
+    const card = page.locator('.ow-alerts');
+    await card.getByText('Thêm vào MH chính').waitFor();
+    assert.equal(await card.getByRole('button', {name: 'Bật báo đơn'}).count(), 0);
+    await card.getByRole('button', {name: 'Đã hiểu'}).click();
+    await card.waitFor({state: 'detached'});
+    await page.reload();
+    await page.getByText('Chưa có đơn mới').waitFor();
+    assert.equal(await card.count(), 0);
+    // The kitchen's address carries its key, so it must stay what the phone saves.
+    await page.goto('/bep');
+    await page.getByText('Máy này chưa vào bếp').waitFor();
+    assert.equal(await page.locator('link[rel=manifest]').count(), 0);
+    assert.equal(await page.locator('link[rel=apple-touch-icon]').getAttribute('href'), '/app/bep-180.png');
+    await page.context().close();
+  };
+
+  // Left open while a newer version went online, a page misses its files: the rest stays usable, and a reload helps.
+  const stale = async () => {
+    const page = await open(375, 812, action => ({session: {authenticated: true}, restaurant: shop, 'admin-counts': {reservations: 0, forms: 0}})[action] ?? []);
+    const files = /\/(src\/Announcements\.tsx|assets\/Announcements-[^/]+\.js)/;
+    await page.route(files, route => route.abort());
+    await page.goto('/admin#announcements');
+    await page.getByText('Trang này chưa mở được').waitFor();
+    await page.locator('.ow-nav [data-page=orders]').click();
+    await page.getByText('Chưa có đơn mới').waitFor();
+    await page.goto('/admin#announcements');
+    await page.unroute(files);
+    await page.getByRole('button', {name: 'Tải lại'}).click();
+    await page.getByText('Trang này chưa mở được').waitFor({state: 'detached'});
+    await page.getByRole('button', {name: /Thêm|Tạo/}).first().waitFor();
+    await page.context().close();
+  };
+
+  // The kitchen's own page: opened by its link, no prices, no phone numbers.
+  const kitchen = async () => {
+    const sent = [];
+    let tickets = [{id: 'o2', number: 2, status: 'PREPARING', tableNumber: null, customer: 'Lan', note: 'Thêm đũa', createdAt: at(-3), requestedAt: null, dueAt: at(12),
+      items: [{name: 'Sommerrollen', quantity: 2, options: ['mit Tofu'], note: 'Không hành'}]}];
+    const page = await open(390, 812, (action, method, body) => {
+      if (method !== 'GET') sent.push([action, method, body]);
+      if (action === 'kitchen-login') return body.key === 'good' ? {ok: true} : {status: 401, json: {error: 'Wrong'}};
+      if (action === 'kitchen-session') return {authenticated: sent.at(-1)?.[2].key === 'good', name: 'Thiên Long'};
+      if (action === 'kitchen-orders') { if (method === 'PATCH') tickets = tickets.map(t => ({...t, status: body.status})); return tickets; }
+    });
+    await page.goto('/bep#k=old');
+    await page.getByText('Link bếp không còn dùng được').waitFor();
+    await page.goto('about:blank');
+    await page.goto('/bep#k=good');
+    const bon = page.locator('.ow-bon');
+    await bon.waitFor();
+    const text = await bon.innerText();
+    for (const part of [/#2/, /Lan/, /còn 1[12] phút/, /2×/, /mit Tofu/, /Không hành/, /Thêm đũa/]) assert.match(text, part);
+    assert.doesNotMatch(await page.locator('body').innerText(), /€|0151/);
+    const line = bon.locator('li button');
+    await line.click();
+    assert.equal(await line.getAttribute('aria-pressed'), 'true');
+    await bon.getByRole('button', {name: 'Xong', exact: true}).click();
+    await page.getByText('Chưa có Bon nào').waitFor();
+    await page.getByRole('button', {name: 'Làm lại'}).click();
+    await bon.waitFor();
+    assert.deepEqual(sent.slice(-2), [['kitchen-orders', 'PATCH', {id: 'o2', status: 'READY'}], ['kitchen-orders', 'PATCH', {id: 'o2', status: 'PREPARING'}]]);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0);
+    await page.context().close();
+  };
+
+  try {
+    await Promise.all([flow(), kitchen(), iphone(), stale(), ...widths.slice(0, 3).map(layout)]);
+    await Promise.all(widths.slice(3).map(layout));
+    console.log(JSON.stringify({pages: pages.length, widths, orders: true, pause: true, soldOut: true, settings: true, menuOrder: true, notices: true, codes: true, stale: true, kitchen: true, print: true, autoPrint: true, csv: true, issues}, null, 1));
+    assert.deepEqual(issues, []);
+  } finally { await browser.close(); }
+})().catch(error => { console.error(error); process.exitCode = 1; });

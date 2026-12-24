@@ -100,7 +100,7 @@ export function CategoryRail({sections,label,mode='spy',active,onSelect}:{
     <motion.nav ref={rail} layoutScroll aria-label={t('categories')} className="om-tabs">
       {sections.map(section=><Button variant="ghost" key={section.name} aria-current={current===section.name?'true':undefined}
         onClick={()=>jump(section)}>
-        {section.index===0 && <Tag size={15}/>}{label(section.name)}
+        {section.name==='angebote' && <Tag size={15}/>}{label(section.name)}
         {current===section.name && <motion.span className="om-indicator" aria-hidden
           layoutId={reduced?undefined:'active-category'} transition={spring.selection}/>}
       </Button>)}

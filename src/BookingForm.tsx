@@ -1,3 +1,4 @@
+import { apiUrl } from './lib/tenant';
 import {rateLimitMessage} from '@/lib/feedback';
 import { clearFormError, formError } from '@/lib/feedback';
 import { Label } from '@/components/ui/label';
@@ -10,6 +11,7 @@ import { useEffect, useState, useRef } from 'react';
 import { track } from './consent';
 import type { PageProps } from './site-parts';
 import type { Slots } from './domain/reservations-contract';
+import { uuid } from './lib/uuid';
 export function BookingForm({ c, language }: PageProps) {
   const f = c.form;
   const [date, day] = useState(''),
@@ -40,7 +42,7 @@ export function BookingForm({ c, language }: PageProps) {
   useEffect(() => {
     let current = true;
     choose('');
-    fetch('/api/index?action=reservation-availability&date=' + (date || today))
+    fetch(apiUrl('reservation-availability&date=' + (date || today)))
       .then((r) => (r.ok ? r.json() : undefined))
       .then((x) => {
         if (current) set(x ? { ...x, date: date || today } : undefined);
@@ -67,11 +69,11 @@ export function BookingForm({ c, language }: PageProps) {
         e.preventDefault();
         if (!at || busy) return;
         const fields = Object.fromEntries(new FormData(e.currentTarget));
-        key.current ||= crypto.randomUUID();
+        key.current ||= uuid();
         wait(true);
         clearFormError();
         try {
-          const r = await fetch('/api/index?action=reservations', {
+          const r = await fetch(apiUrl('reservations'), {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({

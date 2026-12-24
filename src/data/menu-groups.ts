@@ -46,27 +46,25 @@ export const menuGroups: MenuGroup[] = [
   },
 ];
 
-const OTHERS = 'sonstiges';
+const groupIds = new Map(menuGroups.flatMap(group => group.categories.map(category => [category, group.id] as const)));
 
-const groupIndex = new Map<string, number>();
-const orderKey = new Map<string, number>();
-menuGroups.forEach((group, gi) =>
-  group.categories.forEach((category, ci) => {
-    groupIndex.set(category, gi);
-    orderKey.set(category, gi * 100 + ci);
-  }),
-);
+/** The macro-group id a fine category belongs to. A category outside these groups, as other shops have them, is a group of its own. */
+export const groupOf = (category: string): string => groupIds.get(category) ?? category;
+export const isMacroGroup = (id: string): boolean => menuGroups.some(group => group.id === id);
 
-/** The macro-group id a fine category belongs to (OTHERS if unmapped, e.g. a new category). */
-export const groupOf = (category: string): string =>
-  groupIndex.has(category) ? menuGroups[groupIndex.get(category)!].id : OTHERS;
+/** Each category once, in the order the shop has given its menu. Those of one macro group stay together, where the first of them is. */
+export function inMenuOrder(categories: Iterable<string>): string[] {
+  const groups = new Map<string, string[]>();
+  for (const category of new Set(categories)) {
+    const group = groups.get(groupOf(category));
+    if (group) group.push(category);
+    else groups.set(groupOf(category), [category]);
+  }
+  return [...groups.values()].flat();
+}
 
-/** Sort key that keeps a group's categories contiguous and in the declared order. */
-export const categorySortKey = (category: string): number => orderKey.get(category) ?? 99999;
-
-/** Localized label for a macro-group id. Unknown ids (e.g. OTHERS) fall back to a generic label. */
+/** Localized label for a macro-group id. */
 export const groupLabel = (id: string, language: string): string => {
-  const group = menuGroups.find(g => g.id === id);
-  if (group) return group.label[language as 'de' | 'vi' | 'en'] || group.label.de;
-  return language === 'vi' ? 'Khác' : language === 'en' ? 'More' : 'Sonstiges';
+  const label = menuGroups.find(group => group.id === id)?.label;
+  return label?.[language as 'de' | 'vi' | 'en'] || label?.de || id;
 };

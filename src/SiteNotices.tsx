@@ -1,3 +1,4 @@
+import { apiUrl, tenantKey } from './lib/tenant';
 import { Button } from '@/components/ui/button';
 import { useEffect, useState } from 'react';
 import { X } from 'lucide-react';
@@ -14,14 +15,14 @@ export function SiteNotices({ language }: { language: Language }) {
     const controller = new AbortController();
     async function load() {
       try {
-        const r = await fetch('/api/index?action=announcements', { signal: controller.signal });
+        const r = await fetch(apiUrl('announcements'), { signal: controller.signal });
         if (!r.ok) return;
         const data: Announcement[] = await r.json();
         if (!controller.signal.aborted)
           set(
             data.filter((v) => {
               try {
-                return !v.dismissible || !localStorage.getItem('ann-dismissed:' + v.id);
+                return !v.dismissible || !localStorage.getItem(tenantKey('ann-dismissed:' + v.id));
               } catch {
                 return true;
               }
@@ -59,7 +60,7 @@ export function SiteNotices({ language }: { language: Language }) {
     hide((list) => [...list, a.id]);
     if (a.dismissible)
       try {
-        localStorage.setItem('ann-dismissed:' + a.id, '1');
+        localStorage.setItem(tenantKey('ann-dismissed:' + a.id), '1');
       } catch {
         /* Private browsing */
       }

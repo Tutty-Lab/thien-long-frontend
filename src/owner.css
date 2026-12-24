@@ -1,0 +1,404 @@
+/* Screens for owners and kitchens, made for a phone in one hand: the layout follows Timmo HRM (floating pill
+   navigation, large cards, bottom sheets), the colours come from admin-workspace.css. */
+.ow-app{-webkit-tap-highlight-color:transparent;font-size:15px}
+.ow-app :where(button:not([data-slot])),.ow-sheet :where(button:not([data-slot])){margin:0;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:inherit;cursor:pointer;touch-action:manipulation}
+.ow-app :where(button,a,input,label):focus-visible,.ow-sheet :where(button,a):focus-visible{outline:2px solid var(--ring);outline-offset:2px}
+.ow-app :where(p,ul,dl,dd,h1,h2),.ow-sheet :where(p,ul,dl,dd,h2){margin:0;padding:0}
+.ow-app :where(ul),.ow-sheet :where(ul){list-style:none}
+.ow-app :where(small),.ow-sheet :where(small){font-size:13px;color:var(--muted-foreground)}
+
+/* Shell */
+.ow-app.compact .ad-workspace{margin:0;padding:0 0 calc(6.25rem + env(safe-area-inset-bottom))}
+.ow-app.compact .ad-content{padding:0 1rem;max-width:44rem}
+.ow-head{display:flex;align-items:center;gap:.625rem;padding:calc(1rem + env(safe-area-inset-top)) 1rem .875rem;max-width:44rem;margin:auto}
+.ow-head>div{flex:1;min-width:0}
+.ow-head small{display:block;line-height:1.4}
+.ow-app .ow-head h1{font-size:1.3rem;line-height:1.3;letter-spacing:-.02em;overflow-wrap:anywhere;margin:0}
+.ow-app :is(.ow-head,.ow-bar) [data-slot=button]{width:2.75rem;height:2.75rem;flex:none;background:#fff;border-color:transparent;box-shadow:0 1px 2px rgb(43 27 21/.06),0 4px 14px rgb(43 27 21/.07)}
+.ow-app .ow-head [aria-pressed=false]{color:var(--destructive)}
+.ow-bar{position:sticky;top:0;z-index:20;display:grid;grid-template-columns:2.75rem 1fr 2.75rem;align-items:center;gap:.5rem;padding:calc(.5rem + env(safe-area-inset-top)) 1rem .5rem;margin-bottom:.75rem;background:rgb(248 246 243/.92);backdrop-filter:blur(14px)}
+.ow-bar b{text-align:center;font-size:1rem;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ow-operator{display:inline-flex;align-items:center;gap:2px;margin-bottom:.625rem;font-size:13px;font-weight:600;color:var(--primary);text-decoration:none}
+.ow-operator svg{width:16px;height:16px}
+
+/* Navigation */
+.ow-nav{position:fixed;z-index:42;bottom:calc(.75rem + env(safe-area-inset-bottom));left:50%;translate:-50% 0;width:min(calc(100% - 2rem),23rem);height:4.25rem;padding:.375rem .5rem;display:flex;gap:2px;border-radius:1.5rem;background:rgb(255 255 255/.94);backdrop-filter:blur(20px) saturate(180%);border:1px solid rgb(255 255 255/.8);box-shadow:0 10px 30px rgb(43 27 21/.16),0 2px 6px rgb(43 27 21/.07)}
+.ow-nav button{flex:1;min-width:0;display:grid;justify-items:center;align-content:center;gap:3px;border-radius:1.1rem;font-size:11.5px;font-weight:600;line-height:1.2;color:var(--muted-foreground);text-align:center}
+.ow-nav i{position:relative;display:grid;place-items:center;width:3.25rem;height:1.9rem;border-radius:999px;transition:background-color .15s}
+.ow-nav svg{width:22px;height:22px}
+.ow-nav [aria-current=page]{color:var(--primary)}
+.ow-nav [aria-current=page] i{background:var(--accent)}
+.ow-nav i b,.ow-more button b{position:absolute;top:-3px;right:4px;min-width:19px;height:19px;padding:0 5px;border-radius:999px;background:var(--secondary-foreground);color:#fff;font:700 11px/19px 'Be Vietnam Pro',sans-serif;text-align:center;box-shadow:0 0 0 2px #fff}
+.ow-nav [data-page=orders] i b{background:#d92d20}
+.ow-scrim{position:fixed;inset:0;z-index:40;background:rgb(28 25 23/.28);animation:ow-fade .18s}
+.ow-more{position:fixed;z-index:41;bottom:calc(5.75rem + env(safe-area-inset-bottom));left:50%;translate:-50% 0;width:min(calc(100% - 2rem),23rem);max-height:calc(100dvh - 8rem);overflow-y:auto;padding:1rem;display:grid;gap:1rem;border-radius:1.75rem;background:#fff;box-shadow:0 18px 50px rgb(43 27 21/.24);animation:ow-pop .22s cubic-bezier(.32,.72,0,1)}
+.ow-app .ow-more h2{font-size:12px;font-weight:600;color:var(--muted-foreground);margin:0 0 .5rem .25rem}
+.ow-more section>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem}
+.ow-more button{position:relative;display:grid;justify-items:center;align-content:center;gap:.4rem;min-height:4.75rem;padding:.5rem .25rem;border-radius:1rem;background:var(--ui-muted);font-size:13px;font-weight:600;text-align:center}
+.ow-more button svg{width:22px;height:22px;color:var(--primary)}
+.ow-more button[aria-current=page]{background:var(--accent);color:var(--accent-foreground)}
+.ow-more .site button{min-height:3.5rem;font-size:12px;font-weight:500}
+.ow-more .site button svg{width:18px;height:18px;color:var(--muted-foreground)}
+
+/* State of the shop, today's numbers */
+.ow-orders{display:grid;gap:.75rem}
+.ow-state,.ow-today{display:flex;align-items:center;gap:.75rem;padding:.875rem 1rem;border-radius:1.25rem;background:#fff;box-shadow:0 1px 2px rgb(43 27 21/.04),0 6px 20px rgb(43 27 21/.05)}
+.ow-state>i{width:11px;height:11px;flex:none;border-radius:50%;background:#98a2b3;box-shadow:0 0 0 4px rgb(152 162 179/.2)}
+.ow-state.open>i{background:#12a150;box-shadow:0 0 0 4px rgb(18 161 80/.18)}
+.ow-state:is(.paused,.holiday)>i{background:#e08a00;box-shadow:0 0 0 4px rgb(224 138 0/.2)}
+.ow-state.paused{background:#fff7e6}
+.ow-state>div{flex:1;min-width:0}
+.ow-state b{display:block;font-size:1rem;line-height:1.35}
+.ow-state small{display:block}
+.ow-app .ow-state [data-slot=button]{height:2.75rem;padding-inline:1rem}
+.ow-app .ow-today{padding-block:.75rem;width:100%;font-size:14px}
+.ow-today span{flex:1;color:var(--muted-foreground)}
+.ow-today b{font-weight:600}
+.ow-today b+b{padding-left:.75rem;border-left:1px solid var(--border)}
+.ow-today svg{width:18px;height:18px;color:var(--muted-foreground)}
+
+/* How this phone announces orders */
+.ow-alerts{display:grid;grid-template-columns:2.75rem minmax(0,1fr);gap:.25rem .75rem;padding:1rem;border-radius:1.25rem;background:#fff;box-shadow:0 0 0 1.5px rgb(192 83 46/.3),0 6px 20px rgb(43 27 21/.05)}
+.ow-alerts>i{display:grid;place-items:center;width:2.75rem;height:2.75rem;border-radius:.95rem;background:var(--accent);color:var(--primary)}
+.ow-alerts>i svg{width:22px;height:22px}
+.ow-alerts>div>b{display:block;line-height:1.35}
+.ow-alerts small{display:block}
+.ow-alerts footer{grid-column:1/-1;display:flex;justify-content:flex-end;gap:.5rem;margin-top:.375rem}
+.ow-app .ow-alerts [data-slot=button]{height:2.75rem;padding-inline:1.1rem;border-radius:.9rem;font-size:15px;font-weight:600}
+.ow-steps{display:grid;gap:.45rem;margin:.625rem 0 0;padding:0;list-style:none;counter-reset:step;font-size:14px;line-height:1.45}
+.ow-steps li{position:relative;padding-left:1.9rem;counter-increment:step}
+.ow-steps li::before{content:counter(step);position:absolute;left:0;top:0;width:1.35rem;height:1.35rem;border-radius:50%;background:var(--accent);color:var(--accent-foreground);font:700 12px/1.35rem 'Be Vietnam Pro',sans-serif;text-align:center}
+.ow-steps svg{display:inline;width:17px;height:17px;vertical-align:-3px;color:#0a7aff}
+.ow-device{margin-bottom:.875rem}
+.ow-device .ow-steps{margin-top:-.5rem}
+
+/* Notices */
+.ow-offline,.ow-tap{display:flex;align-items:center;gap:.5rem;padding:.625rem .875rem;margin-bottom:.75rem!important;border-radius:1rem;font-size:14px;font-weight:600;background:#fdecea;color:#9b1c14}
+.ow-tap{background:#fff4dc;color:#704517}
+:is(.ow-offline,.ow-tap) svg{width:18px;height:18px;flex:none}
+.ow-loading{display:flex;align-items:center;justify-content:center;gap:.5rem;padding:2.5rem 1rem;color:var(--muted-foreground)}
+.ow-hint{font-size:13px;line-height:1.5;color:var(--muted-foreground)}
+.ow-hint.warn{color:#8a4b00}
+.ow-app .ow-none{padding:2.5rem 1.25rem;gap:1rem;background:#fff;border-radius:1.25rem}
+.ow-none [data-slot=empty-icon]{width:3.25rem;height:3.25rem;border-radius:50%;background:var(--accent);color:var(--primary)}
+.ow-none [data-slot=empty-title]{font-size:1.05rem;font-weight:600}
+.ow-none [data-slot=empty-description]{font-size:14px}
+
+/* Segments */
+.ow-app .ow-tabs{gap:0}
+.ow-app .ow-tabs [data-slot=tabs-list]{display:flex;width:100%;height:3rem;padding:4px;border-radius:1rem;background:#ebe4dd}
+.ow-app .ow-tabs [data-slot=tabs-trigger]{height:100%;border-radius:.8rem;font-size:14px;font-weight:600;color:var(--muted-foreground);gap:.4rem}
+.ow-app .ow-tabs [data-state=active]{background:#fff;color:var(--foreground);box-shadow:0 1px 3px rgb(43 27 21/.12)}
+.ow-tabs [data-slot=tabs-trigger] b{min-width:20px;padding:0 6px;border-radius:999px;font-size:12px;line-height:20px;background:rgb(43 27 21/.09)}
+.ow-tabs [data-slot=tabs-trigger] b.hot{background:#d92d20;color:#fff}
+
+/* Orders */
+.ow-cards{display:grid;gap:.75rem;grid-template-columns:repeat(auto-fill,minmax(min(100%,21.5rem),1fr));align-items:start}
+.ow-card{display:grid;gap:.75rem;padding:1rem;border-radius:1.25rem;background:#fff;box-shadow:0 1px 2px rgb(43 27 21/.04),0 6px 20px rgb(43 27 21/.06)}
+.ow-card.new{box-shadow:0 0 0 1.5px rgb(192 83 46/.45),0 8px 24px rgb(192 83 46/.1)}
+.ow-app .ow-card-head{display:flex;align-items:center;gap:.75rem;width:100%;min-width:0}
+.ow-card-head>span{flex:1;min-width:0}
+.ow-card-head b{display:block;font-size:1rem;line-height:1.35;overflow-wrap:anywhere}
+.ow-card-head small{display:block}
+.ow-card-head small.late{color:#c4320a;font-weight:600}
+.ow-card-head>.ow-sum{flex:none}
+.ow-card-head>svg{width:18px;height:18px;flex:none;margin:0 -4px;color:#b8ada4}
+.ow-sum{text-align:right}
+.ow-number{display:grid;place-items:center;min-width:3rem;height:2.9rem;padding:0 .5rem;border-radius:.95rem;background:var(--secondary);color:var(--secondary-foreground);font-size:1.1rem;font-weight:700;letter-spacing:-.02em}
+.ow-card.new .ow-number{background:var(--primary);color:#fff}
+.ow-card.ready .ow-number{background:#12a150;color:#fff}
+.ow-card.late .ow-number{background:#d92d20;color:#fff}
+.ow-wish{display:flex;align-items:center;gap:.5rem;padding:.6rem .75rem!important;border-radius:.8rem;background:var(--ui-muted);font-size:14px;font-weight:600}
+.ow-wish svg{width:18px;height:18px;flex:none;color:var(--primary)}
+.ow-wish.planned{background:#fff1d6;color:#704517}
+.ow-wish.done{background:#e6f6ec;color:#14613a}
+.ow-wish.done svg{color:#12a150}
+.ow-wish.late{background:#fdecea;color:#9b1c14}
+.ow-wish.late svg{color:#d92d20}
+.ow-dishes{display:grid;gap:.5rem}
+.ow-dishes li{display:flex;gap:.5rem;line-height:1.4}
+.ow-dishes li>b{min-width:1.9rem;color:var(--primary)}
+.ow-dishes li>div{flex:1;min-width:0;font-weight:500;overflow-wrap:anywhere}
+.ow-dishes li>span{font-weight:600}
+.ow-dishes small{display:block;font-weight:400}
+.ow-dishes em,.ow-bon li em{display:block;font-style:normal;font-size:14px;font-weight:600;color:#a33b12}
+.ow-note{padding:.6rem .75rem!important;border-radius:.8rem;background:#fff4dc;color:#704517;font-size:14px;line-height:1.45;overflow-wrap:anywhere}
+.ow-ready{display:grid;gap:.4rem}
+.ow-ready>span{font-size:13px;color:var(--muted-foreground)}
+.ow-chips{display:grid;grid-template-columns:repeat(auto-fit,minmax(3.1rem,1fr));gap:.4rem}
+.ow-chips-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.ow-chips-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.ow-app .ow-chips button,.ow-sheet .ow-chips button{min-height:2.75rem;padding:.25rem;border:1px solid var(--input);border-radius:.8rem;background:#fff;font-size:15px;font-weight:600;text-align:center}
+.ow-app .ow-chips-3 button,.ow-sheet .ow-chips-3 button{font-size:13.5px;line-height:1.25}
+.ow-app .ow-chips [aria-pressed=true],.ow-sheet .ow-chips [aria-pressed=true]{background:var(--accent);border-color:var(--primary);color:var(--accent-foreground);box-shadow:inset 0 0 0 1px var(--primary)}
+.ow-decide{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:.5rem}
+.ow-decide>:first-child:nth-last-child(2){max-width:none}
+.ow-card .ow-decide:has(>:nth-child(2)){grid-template-columns:minmax(0,2fr) minmax(0,3fr);grid-auto-flow:row}
+.ad-document .ow-app .ow-decide [data-slot=button],.ad-document .ow-sheet .ow-decide [data-slot=button],.ad-document :is(.ow-app,.ow-sheet) .ow-wide{height:3rem;border-radius:.95rem;font-size:15px;font-weight:600}
+.ow-wide{width:100%}
+.ow-refuse{display:grid;gap:.6rem}
+.ow-refuse [data-slot=input]{height:2.9rem;border-radius:.8rem;font-size:16px}
+.ow-app .danger,.ow-sheet .danger{color:var(--destructive)}
+.ow-tools{display:flex;gap:.5rem;align-items:center}
+.ow-app .ow-search{height:3rem;border-radius:1rem;background:#fff;border-color:transparent;box-shadow:0 1px 2px rgb(43 27 21/.05),0 4px 14px rgb(43 27 21/.05)}
+.ow-app .ow-search input{font-size:16px;height:100%;border:0;box-shadow:none;background:transparent}
+.ow-app .ow-tools>[data-slot=button]{width:3rem;height:3rem;border-radius:1rem;border-color:transparent}
+.ow-rows{border-radius:1.25rem;background:#fff;overflow:hidden;box-shadow:0 1px 2px rgb(43 27 21/.04),0 6px 20px rgb(43 27 21/.05)}
+.ow-rows li+li{border-top:1px solid var(--border)}
+.ow-app .ow-rows li>button:only-child,.ow-rows li:not(:has(>button:only-child)){display:flex;align-items:center;gap:.75rem;width:100%;min-height:3.75rem;padding:.625rem 1rem}
+.ow-rows strong{min-width:2.5rem;font-size:15px}
+.ow-rows span:not([data-slot]){flex:1;min-width:0}
+.ow-rows [data-slot=badge]{flex:none}
+.ow-rows span b{display:block;font-weight:600;overflow-wrap:anywhere}
+.ow-rows small{display:block;overflow:hidden;text-overflow:ellipsis}
+.ow-rows .ow-sum{flex:none;display:grid;justify-items:end;gap:3px}
+
+/* Bottom sheets */
+.ad-document .ow-sheet[data-slot=dialog-content]{display:flex;flex-direction:column;gap:0;padding:0;max-width:27rem;max-height:min(92dvh,48rem);border:0;border-radius:1.5rem;background:#fff;overflow:hidden;font-size:15px}
+.ow-sheet header{padding:1.25rem 3.25rem .25rem 1.25rem}
+.ad-document .ow-sheet [data-slot=dialog-title]{font-size:1.1rem;font-weight:700;line-height:1.35;margin:0}
+.ow-sheet [data-slot=dialog-description]{margin:.35rem 0 0;font-size:14px;line-height:1.45}
+.ow-sheet-body{display:grid;gap:.875rem;padding:.875rem 1.25rem 1.25rem;overflow-y:auto;overscroll-behavior:contain}
+.ow-sheet [data-slot=dialog-close]{top:.875rem;right:.875rem;width:2.5rem;height:2.5rem;display:grid;place-items:center;border-radius:50%;background:var(--ui-muted);opacity:1}
+@media(max-width:640px){
+ .ad-document .ow-sheet[data-slot=dialog-content]{inset:auto 0 0;translate:none;width:100%;max-width:none;max-height:92dvh;border-radius:1.5rem 1.5rem 0 0;padding-bottom:env(safe-area-inset-bottom);animation:ow-rise .32s cubic-bezier(.32,.72,0,1)}
+ .ow-sheet::before{content:'';flex:none;width:40px;height:4px;margin:8px auto -6px;border-radius:4px;background:#dcd3cb}
+}
+.ow-detail-top{display:flex;align-items:center;justify-content:space-between;gap:.75rem}
+.ow-detail-top b{display:block;font-size:1.05rem}
+.ow-facts{display:grid;gap:.45rem;padding-top:.75rem!important;border-top:1px solid var(--border)}
+.ow-facts>div{display:flex;justify-content:space-between;gap:1rem;font-size:14px}
+.ow-facts dt{color:var(--muted-foreground)}
+.ow-facts dd{text-align:right}
+.ow-facts .total{font-size:1.05rem;font-weight:700}
+.ow-facts .total dt{color:inherit}
+.ow-choices{display:grid;gap:.5rem}
+.ad-document .ow-sheet .ow-choices [data-slot=button]{height:3.1rem;border-radius:.95rem;font-size:15px;font-weight:600}
+.ow-quiet{display:flex;justify-content:center;flex-wrap:wrap;gap:.25rem}
+.ow-quiet [data-slot=button]{color:var(--muted-foreground);min-height:2.75rem}
+.ow-qr{display:block;width:min(100%,15rem);margin:auto;border-radius:1rem}
+.ow-sheet .ow-hint{text-align:center}
+
+/* Fields */
+.ow-field small{font-weight:400}
+.ad-document .ow-field{display:grid;gap:.4rem;font-size:14px;font-weight:600;line-height:1.4}
+.ow-field :is([data-slot=input],[data-slot=native-select]){width:100%;height:2.9rem;border-radius:.8rem;font-size:16px;font-weight:400;background:#fff}
+.ow-field [data-slot=native-select-wrapper]{width:100%}
+.ow-panel{display:grid;gap:1rem;padding:1.125rem 1rem;border-radius:1.25rem;background:#fff;box-shadow:0 1px 2px rgb(43 27 21/.04),0 6px 20px rgb(43 27 21/.05)}
+.ow-app .ow-panel h2{font-size:1.05rem;font-weight:700}
+.ow-panel h2+.ow-hint{margin-top:-.75rem}
+.ow-settings,.ow-soldout,.ow-booking{display:grid;gap:.875rem}
+.ow-account{margin-top:.875rem}
+.ow-toggle{display:flex;align-items:center;justify-content:space-between;gap:1rem;cursor:pointer}
+.ow-toggle b{display:block;font-weight:600}
+.ow-toggle small{display:block}
+.ow-hours li+li{border-top:1px solid var(--border)}
+.ow-app .ow-hours button,.ow-sheet .ow-hours button{display:flex;align-items:center;gap:.75rem;width:100%;min-height:3.25rem;padding:.4rem 0}
+.ow-hours b{width:5rem;flex:none;font-weight:600}
+.ow-hours span{flex:1;min-width:0;text-align:right;font-size:14px}
+.ow-hours .none{color:var(--muted-foreground)}
+.ow-hours svg{width:18px;height:18px;flex:none;color:#b8ada4}
+.ow-window{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 2.75rem;gap:.5rem}
+.ow-window [data-slot=input]{position:relative;height:3rem;font-size:17px;font-weight:600;text-align:center;border-radius:.85rem}
+/* The whole field opens the clock, not only its small icon. */
+.ow-window [type=time]::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.ow-window [data-slot=button]{width:2.75rem;height:3rem}
+.ow-holiday{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 2.5rem;gap:.5rem;align-items:end}
+.ow-holiday [data-slot=input]{padding-inline:.5rem}
+.ow-holiday ::-webkit-calendar-picker-indicator{margin-inline-start:2px}
+.ow-holiday [data-slot=button]{height:2.9rem;width:2.5rem}
+.ow-brand-row{display:flex;align-items:center;gap:.75rem;min-height:3.25rem}
+.ow-logo,.ow-color{display:flex;align-items:center;gap:.75rem;cursor:pointer;font-weight:600}
+.ow-logo img,.ow-logo>svg{width:3.25rem;height:3.25rem;border-radius:.9rem;object-fit:contain;background:var(--ui-muted)}
+.ow-logo>svg{padding:.9rem;color:var(--primary)}
+.ow-logo [type=file]{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+.ow-color input{width:3.25rem;height:3.25rem;padding:0;border:0;border-radius:.9rem;background:none;cursor:pointer}
+.ow-color input::-webkit-color-swatch-wrapper{padding:0}
+.ow-color input::-webkit-color-swatch{border:0;border-radius:.9rem}
+.ow-save{position:sticky;bottom:1rem;z-index:10}
+.ow-app.compact .ow-save{bottom:calc(5.5rem + env(safe-area-inset-bottom))}
+.ad-document .ow-app .ow-save [data-slot=button]{width:100%;height:3.1rem;border-radius:1rem;font-size:16px;font-weight:600;box-shadow:0 8px 24px rgb(192 83 46/.28)}
+.ad-document .ow-app .ow-account [data-slot=button]{width:100%;height:3rem;border-radius:.95rem;font-size:15px}
+.ow-app .ow-account .ad-settings-logout{margin:0;padding:0;border:0}
+.ow-remember{display:flex;align-items:center;gap:.625rem;min-height:2.5rem;font-size:14px;font-weight:500;cursor:pointer}
+
+/* Sold out */
+.ow-page-title p{margin-top:.25rem;color:var(--muted-foreground);font-size:14px}
+.ow-app.compact .ow-page-title h1{display:none}
+.ow-app .ow-soldout h2{display:flex;align-items:center;gap:.5rem;margin:.25rem 0 .5rem;font-size:14px;font-weight:600}
+.ow-soldout h2 b{min-width:22px;padding:0 6px;border-radius:999px;font-size:12px;line-height:22px;text-align:center;background:#fdecea;color:#9b1c14}
+.ow-switches{border-radius:1.25rem;background:#fff;overflow:hidden;box-shadow:0 1px 2px rgb(43 27 21/.04),0 6px 20px rgb(43 27 21/.05)}
+.ow-switches li+li{border-top:1px solid var(--border)}
+.ow-switches label{display:flex;align-items:center;gap:1rem;min-height:3.75rem;padding:.6rem 1rem;cursor:pointer}
+.ow-switches label>span{flex:1;min-width:0}
+.ow-switches b{display:block;font-weight:600;line-height:1.35;overflow-wrap:anywhere}
+.ow-switches small{display:block}
+.ow-switches .out b{color:var(--muted-foreground);text-decoration:line-through}
+.ow-switches .out small{color:#b42318;font-weight:600}
+.ow-app .ow-switches [data-slot=switch]{scale:1.15;margin-right:.2rem}
+.ow-scroll-chips{display:flex;gap:.4rem;overflow-x:auto;scrollbar-width:none;margin:0 -1rem;padding:0 1rem}
+.ow-app .ow-scroll-chips button{flex:none;height:2.5rem;padding:0 .95rem;border-radius:999px;background:#fff;font-size:13.5px;font-weight:600;color:var(--muted-foreground);box-shadow:0 1px 2px rgb(43 27 21/.06)}
+.ow-app .ow-scroll-chips [aria-pressed=true]{background:var(--primary);color:#fff}
+
+/* The way to the ordering page: link, codes, button */
+.ow-share{display:grid;gap:.875rem;align-items:start}
+@media(min-width:961px){.ow-share{grid-template-columns:repeat(2,minmax(0,26rem))}}
+.ow-share .ow-qr{border:1px solid var(--border)}
+.ow-share .ow-decide{grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr))}
+.ow-link{margin-top:-.375rem;color:var(--primary);font-weight:600;text-align:center;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all}
+.ow-switched-off{display:flex;align-items:center;gap:.75rem;padding:.75rem .75rem .75rem .875rem;border-radius:.95rem;background:#fff3d6;color:#6b4a07;font-size:14px;line-height:1.4}
+.ow-switched-off span{flex:1}
+.ow-app .ow-switched-off [data-slot=button]{height:2.75rem;border-radius:.8rem;font-weight:600}
+.ow-share summary{display:flex;align-items:center;gap:.5rem;min-height:1.75rem;list-style:none;cursor:pointer}
+.ow-share summary::-webkit-details-marker{display:none}
+.ow-share summary h2{flex:1}
+.ow-share summary svg{width:20px;height:20px;color:var(--muted-foreground);transition:transform .2s}
+.ow-share details:not([open]){gap:0}
+.ow-share details[open] summary svg{transform:rotate(180deg)}
+.ow-sample{text-align:center}
+.ow-share pre{padding:.75rem .875rem;border-radius:.8rem;background:#f7f4f0;font:12px/1.5 ui-monospace,Menlo,monospace;white-space:pre-wrap;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all}
+
+/* Arranging the menu */
+.ow-short{display:none}
+.ow-sort{display:grid;gap:.375rem;user-select:none;-webkit-user-select:none}
+.ow-sort li{display:flex;align-items:center;gap:.125rem;min-height:3.25rem;border:1px solid var(--border);border-radius:.95rem;background:#fff}
+.ow-sort li:focus-visible{outline:2px solid var(--ring);outline-offset:1px}
+.ow-sort b{flex:1;min-width:0;padding-block:.4rem;font-size:14.5px;font-weight:600;line-height:1.35;overflow-wrap:anywhere}
+.ow-grip{display:grid;place-items:center;align-self:stretch;width:2.75rem;color:#a89c92;cursor:grab;touch-action:none}
+.ow-grip svg{width:20px;height:20px}
+.ow-sheet .ow-sort button{display:grid;place-items:center;width:2.75rem;height:2.75rem;flex:none;border-radius:.8rem;color:var(--primary)}
+.ow-sort button+button{margin-right:.25rem}
+.ow-sort button:disabled{opacity:.25;cursor:default}
+.ow-sort button svg{width:20px;height:20px}
+.ow-sort-save{position:sticky;bottom:-1.25rem;margin:0 -1.25rem -1.25rem;padding:.75rem 1.25rem 1.25rem;background:linear-gradient(rgb(255 255 255/0),#fff .75rem)}
+
+/* Table bookings */
+.ow-week{padding:.5rem .625rem .75rem;border-radius:1.25rem;background:#fff;box-shadow:0 1px 2px rgb(43 27 21/.04),0 6px 20px rgb(43 27 21/.05)}
+.ow-week header{display:flex;align-items:center;justify-content:space-between}
+.ow-week header [data-slot=button]{width:2.75rem;height:2.75rem}
+.ow-week label{position:relative;padding:.5rem 1rem;cursor:pointer}
+.ow-week label input{position:absolute;inset:0;width:100%;opacity:0;cursor:pointer}
+.ow-week label input::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;cursor:pointer}
+.ow-week>div{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px}
+.ow-app .ow-week>div button{display:grid;justify-items:center;gap:2px;padding:.45rem 0 .5rem;border-radius:.9rem;text-align:center}
+.ow-week>div b{font-size:1.05rem;font-weight:600;line-height:1.3}
+.ow-week .today b{color:var(--primary)}
+.ow-week>div i{width:6px;height:6px;border-radius:50%}
+.ow-week>div i.some{background:var(--primary)}
+.ow-app .ow-week>div [aria-pressed=true]{background:var(--primary);color:#fff}
+.ow-week [aria-pressed=true] :is(b,small){color:#fff}
+.ow-week [aria-pressed=true] i.some{background:#fff}
+.ow-tag{background:var(--ui-muted);color:var(--muted-foreground);font-weight:600}
+.ow-tag.pending{background:#fff1d6;color:#704517}
+.ow-tag.confirmed{background:#e6f6ec;color:#14613a}
+.ow-tag.cancelled{background:#fdecea;color:#9b1c14}
+
+/* Editors slide up like the sheets do. */
+@media(max-width:640px){
+ .ad-document .ad-editor[data-slot=dialog-content]{inset:auto 0 0;translate:none;width:100%;max-width:none;max-height:92dvh;border-radius:1.5rem 1.5rem 0 0;padding-bottom:env(safe-area-inset-bottom);animation:ow-rise .32s cubic-bezier(.32,.72,0,1)}
+ .ad-document .ad-editor footer>*{flex:1 1 8rem;min-height:2.9rem;margin:0}
+}
+@media(max-width:760px){
+ .ad-app .ad-promo-table tr{row-gap:.6rem}
+ .ad-app .ad-promo-table td[data-label="Mã giảm"]{grid-column:1;grid-row:3}
+ .ad-app .ad-promo-table td[data-label="Mã giảm"]:has(.ad-muted){display:none}
+ .ad-app .ad-promo-table td[data-label="Khung hiển thị"]{grid-column:1/-1;grid-row:2;font-size:13px}
+ .ad-app .ad-promo-table td[data-label="Lượt dùng"]{grid-column:1;grid-row:3;justify-self:start}
+ .ad-app .ad-promo-table td[data-label="Mã giảm"]:not(:has(.ad-muted))~td[data-label="Lượt dùng"]{grid-row:4}
+ .ad-app .ad-promo-table :is(td[data-label="Trạng thái"],td:last-child){grid-row:3}
+}
+
+/* Older pages inside the phone shell: the bar already shows the title, and numbers can wait for a larger screen. */
+.ow-app.compact .ad-content h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.ow-app.compact .ad-catalog-heading{display:none}
+.ow-app.compact .ad-page-heading{margin-bottom:.75rem}
+.ow-app.compact .ad-menu-heading .ad-action-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;gap:.5rem}
+.ow-app.compact .ow-long{display:none}
+.ow-app.compact .ow-short{display:inline}
+.ow-app.compact .ad-menu-heading .ad-action-row [data-slot=button]{height:2.75rem;padding-inline:.5rem;font-size:13px}
+.ow-app.compact .ad-menu-heading .ad-action-row .ad-primary{order:-1;grid-column:1/-1;height:3rem;font-size:15px}
+.ad-used{display:none}
+.ow-app.compact .ad-used{display:inline;color:var(--muted-foreground)}
+
+/* Kitchen: read from an arm's length away */
+.ow-bep main{padding:0 1rem calc(1.5rem + env(safe-area-inset-bottom))}
+.ow-bep .ow-head{max-width:none}
+.ow-bep .ow-head>svg{width:2.75rem;height:2.75rem;padding:.65rem;border-radius:1rem;background:var(--primary);color:#fff}
+.ow-kitchen{display:grid;gap:1.25rem}
+.ow-app .ow-kitchen h2{margin-bottom:.625rem;font-size:14px;font-weight:600;color:var(--muted-foreground)}
+.ow-bon{display:grid;border-radius:1.25rem;background:#fff;overflow:hidden;box-shadow:0 1px 2px rgb(43 27 21/.05),0 8px 24px rgb(43 27 21/.08)}
+.ow-bon header{display:flex;align-items:center;gap:.75rem;padding:.75rem 1rem;background:#2b1b15;color:#fff}
+.ow-bon.soon header{background:#b45309}
+.ow-bon.late header{background:#b42318}
+.ow-bon.fresh{outline:3px solid #ffb35c;outline-offset:2px}
+.ow-bon header strong{font-size:1.85rem;line-height:1;letter-spacing:-.03em}
+.ow-bon header span{flex:1;min-width:0}
+.ow-bon header b{display:block;font-size:1.05rem;line-height:1.3}
+.ow-bon header small{display:block;color:rgb(255 255 255/.8);overflow-wrap:anywhere}
+.ow-bon time{text-align:right}
+.ow-bon time b{font-size:1.45rem;line-height:1.15}
+.ow-bon li+li{border-top:1px solid var(--border)}
+.ow-app .ow-bon li button{display:flex;align-items:flex-start;gap:.625rem;width:100%;padding:.8rem 1rem;font-size:1.2rem;font-weight:600;line-height:1.35}
+.ow-bon li button>b{min-width:2.4rem;color:var(--primary);font-weight:700}
+.ow-bon li span{flex:1;min-width:0;overflow-wrap:anywhere}
+.ow-bon li small{display:block;font-size:1rem;font-weight:500;color:var(--foreground)}
+.ow-bon li em{font-size:1.05rem}
+.ow-bon li i{display:grid;place-items:center;width:1.75rem;height:1.75rem;flex:none;border:2px solid var(--input);border-radius:50%;color:transparent}
+.ow-bon li i svg{width:16px;height:16px}
+.ow-bon li [aria-pressed=true]{opacity:.5;text-decoration:line-through}
+.ow-bon li [aria-pressed=true] i{background:#12a150;border-color:#12a150;color:#fff}
+.ow-bon .ow-note{margin:0 1rem .75rem;font-size:1.05rem}
+.ow-bon footer{display:grid;grid-template-columns:3.25rem 1fr;gap:.5rem;padding:.75rem 1rem 1rem;border-top:1px solid var(--border)}
+.ad-document .ow-app .ow-bon footer [data-slot=button]{width:100%;height:3.25rem;border-radius:1rem;font-size:1.1rem;font-weight:700}
+.ad-document .ow-app .ow-bon footer [data-slot=button]:last-child{background:#12a150}
+.ad-document .ow-app .ow-kitchen .ow-rows [data-slot=button]{height:2.5rem}
+
+@media(min-width:961px){
+ .ow-orders{gap:1rem}
+ .ow-orders .ow-state{max-width:none}
+ .ow-app .ow-tabs [data-slot=tabs-list]{width:26rem}
+ .ow-settings,.ow-account,.ow-booking{max-width:44rem}
+ .ow-soldout{max-width:48rem}
+ .ow-switches{display:grid;grid-template-columns:1fr 1fr}
+ .ow-switches li+li{border-top:0}
+ .ow-switches li:nth-child(n+3){border-top:1px solid var(--border)}
+ .ad-topbar>span [data-slot=button]{width:2.25rem;height:2.25rem}
+ .ad-app .ad-topbar [data-slot=button] svg{width:18px;height:18px}
+}
+/* iPhones zoom in on a field whose text is smaller than this, and stay zoomed in. */
+@media(max-width:760px){.ad-document :is(input,select,textarea):not([type=checkbox],[type=radio]){font-size:16px!important}}
+@keyframes ow-rise{from{transform:translateY(100%)}}
+@keyframes ow-pop{from{opacity:0;transform:translateY(14px) scale(.97)}}
+@keyframes ow-fade{from{opacity:0}}
+@media(prefers-reduced-motion:reduce){.ow-more,.ow-scrim,.ad-document .ow-sheet[data-slot=dialog-content]{animation:none}}
+
+/* A single ticket on an 80 mm roll; everything else on the page stays off the paper. */
+.ow-paper{display:none}
+@media print{
+ body:has(>.ow-paper)>:not(.ow-paper){display:none!important}
+ :root:has(.ow-paper),body:has(>.ow-paper){background:#fff!important}
+ .ow-paper{display:block;width:72mm;color:#000;font:15px/1.35 'Be Vietnam Pro',Arial,sans-serif}
+ .ow-paper :is(h1,h2,p,ul){margin:0 0 6px;padding:0}
+ .ow-paper article+article{break-before:page}
+ .ow-paper h1{font-size:24px;line-height:1.2}
+ .ow-paper h2{font-size:19px}
+ .ow-paper ul{list-style:none;border-block:2px dashed #000;padding:6px 0}
+ .ow-paper li{font-size:18px;font-weight:700;margin-bottom:6px}
+ .ow-paper :is(small,em){display:block;font-size:15px;font-weight:600}
+ .ow-paper em{font-style:normal}
+ .ow-paper em::before{content:'» '}
+ /* Codes to cut out, six to a sheet of A4, or a single one across it. */
+ @page codes{size:A4;margin:12mm}
+ .ow-paper.ow-codes{page:codes;display:grid;grid-template-columns:1fr 1fr;width:auto}
+ .ow-codes figure{display:grid;align-content:center;justify-items:center;height:89mm;margin:0;padding:3mm;border:1px dashed #bbb;text-align:center;break-inside:avoid}
+ .ow-codes svg{width:54mm;height:54mm}
+ .ow-codes b{font-size:32px;line-height:1.1}
+ .ow-codes span{font-size:16px;font-weight:600;line-height:1.25}
+ .ow-codes small{margin-top:1mm;font-size:12px;font-weight:400}
+ .ow-paper.ow-codes.one{grid-template-columns:1fr}
+ .ow-codes.one figure{height:268mm;border:0}
+ .ow-codes.one svg{width:140mm;height:140mm}
+ .ow-codes.one b{font-size:44px}
+ .ow-codes.one span{font-size:26px}
+ .ow-codes.one small{margin-top:4mm;font-size:16px}
+}

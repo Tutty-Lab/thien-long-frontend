@@ -1,11 +1,103 @@
-export type Order = {id:string;customer_name:string;tableNumber?:string|null;phone:string;address:string;note:string;status:string;total_cents:number;created_at:string;items:{name:string;quantity:number;unitCents:number;note?:string}[]};
-export const statusLabels:Record<string,string>={NEW:'Chờ xác nhận',PREPARING:'Đang chuẩn bị',READY:'Sẵn sàng lấy',DONE:'Đã lấy',CANCELLED:'Đã hủy'};
-export const money=(cents:number)=>(cents/100).toLocaleString('de-DE',{style:'currency',currency:'EUR'});
-export const previewOrders:Order[]=[
- {id:'demo9082',customer_name:'Khách minh họa 01',phone:'—',address:'Dữ liệu minh họa',note:'Không hành, để nước dùng riêng.',status:'NEW',total_cents:3150,created_at:new Date().toISOString(),items:[{name:'Phở bò tái lăn đặc biệt',quantity:2,unitCents:1150},{name:'Nem cua bể giòn rụm (2 cuốn)',quantity:1,unitCents:850}]},
- {id:'demo9083',customer_name:'Khách minh họa 02',phone:'—',address:'Dữ liệu minh họa',note:'',status:'PREPARING',total_cents:1480,created_at:new Date().toISOString(),items:[{name:'Bún chả nướng than hoa',quantity:1,unitCents:1090},{name:'Trà sen long nhãn',quantity:1,unitCents:390}]},
- {id:'demo9084',customer_name:'Khách minh họa 03',phone:'—',address:'Dữ liệu minh họa',note:'',status:'READY',total_cents:2380,created_at:new Date().toISOString(),items:[{name:'Cơm gà tay cầm Hội An',quantity:2,unitCents:1190}]},
- {id:'demo9085',customer_name:'Khách minh họa 04',phone:'—',address:'Dữ liệu minh họa',note:'',status:'DONE',total_cents:1300,created_at:new Date().toISOString(),items:[{name:'Nem cua bể giòn rụm (2 cuốn)',quantity:1,unitCents:850},{name:'Chè khúc bạch hạt chia',quantity:1,unitCents:450}]},
-];
+export type OrderItem = {
+  name: string;
+  quantity: number;
+  unitCents: number;
+  note?: string;
+  options?: { id: string; name: string; price_cents: number }[];
+};
+export type Order = {
+  id: string;
+  /** Counts up through the day; orders from before this existed have none. */
+  number: number | null;
+  customer_name: string;
+  tableNumber?: string | null;
+  phone: string;
+  address: string;
+  note: string;
+  status: string;
+  total_cents: number;
+  discount_cents: number;
+  created_at: string;
+  /** The pickup time the guest asked for; null means as soon as possible. */
+  requested_at: string | null;
+  accepted_at: string | null;
+  /** When the shop promised it would be ready. */
+  due_at: string | null;
+  cancel_reason: string;
+  items: OrderItem[];
+};
 
-export const orderLabel=(order:Order)=>order.tableNumber?'Bàn '+order.tableNumber:'Tự đến lấy';
+export const statusLabels: Record<string, string> = {
+  NEW: 'Chờ xác nhận',
+  PREPARING: 'Đang chuẩn bị',
+  READY: 'Sẵn sàng lấy',
+  DONE: 'Đã lấy',
+  CANCELLED: 'Đã hủy',
+};
+/** Ready-made reasons for refusing. They are stored as codes, so the guest reads them in their own language. */
+export const refusals: Record<string, string> = {
+  'sold-out': 'Hết món',
+  busy: 'Quá đông',
+  closing: 'Sắp đóng cửa',
+};
+export const refusalText = (reason: string) => refusals[reason] ?? reason;
+
+export const money = (cents: number) => (cents / 100).toLocaleString('de-DE', { style: 'currency', currency: 'EUR' });
+export const orderNo = (order: { id: string; number: number | null }) => '#' + (order.number ?? order.id.slice(0, 8));
+export const orderLabel = (order: { tableNumber?: string | null }) =>
+  order.tableNumber ? 'Bàn ' + order.tableNumber : 'Tự đến lấy';
+export const dishCount = (order: { items: { quantity: number }[] }) =>
+  order.items.reduce((sum, item) => sum + item.quantity, 0);
+
+// Every time on these pages is the shop's: Europe/Berlin, whatever the phone is set to.
+const zone = { timeZone: 'Europe/Berlin' } as const;
+export const dayOf = (at: string | number | Date) => new Date(at).toLocaleDateString('sv-SE', zone);
+export const clock = (at: string | number | Date) =>
+  new Date(at).toLocaleTimeString('de-DE', { ...zone, hour: '2-digit', minute: '2-digit' });
+export const dayAndTime = (at: string | number | Date) =>
+  new Date(at).toLocaleString('de-DE', { ...zone, day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+/** "18:30" today, "26.12., 18:30" on any other day. */
+export const when = (at: string, now = Date.now()) => (dayOf(at) === dayOf(now) ? clock(at) : dayAndTime(at));
+/** "vừa xong", "3 phút", "2 giờ". */
+export function ago(at: string, now: number) {
+  const minutes = Math.floor((now - Date.parse(at)) / 60_000);
+  return minutes < 1 ? 'vừa xong' : minutes < 60 ? minutes + ' phút' : Math.floor(minutes / 60) + ' giờ';
+}
+
+const minutesAgo = (minutes: number) => new Date(Date.now() - minutes * 60_000).toISOString();
+const sample = (order: Partial<Order> & Pick<Order, 'id' | 'number' | 'status' | 'items'>): Order => ({
+  customer_name: 'Khách minh họa',
+  phone: '—',
+  address: '',
+  note: '',
+  total_cents: order.items.reduce((sum, x) => sum + x.quantity * x.unitCents, 0),
+  discount_cents: 0,
+  created_at: minutesAgo(2),
+  requested_at: null,
+  accepted_at: null,
+  due_at: null,
+  cancel_reason: '',
+  ...order,
+});
+export const previewOrders: Order[] = [
+  sample({ id: 'demo9086', number: 6, status: 'NEW', customer_name: 'Lan', note: 'Cho xin thêm đũa.', items: [
+    { name: 'Phở bò tái lăn đặc biệt', quantity: 2, unitCents: 1250, note: 'Không hành', options: [{ id: 'a', name: 'Tô lớn', price_cents: 100 }] },
+    { name: 'Nem cua bể giòn rụm (2 cuốn)', quantity: 1, unitCents: 850 },
+  ] }),
+  sample({ id: 'demo9085', number: 5, status: 'NEW', customer_name: '', tableNumber: '4', created_at: minutesAgo(7), items: [
+    { name: 'Bún chả nướng than hoa', quantity: 1, unitCents: 1090 },
+  ] }),
+  sample({ id: 'demo9084', number: 4, status: 'PREPARING', customer_name: 'Minh', created_at: minutesAgo(18), accepted_at: minutesAgo(17), due_at: minutesAgo(-6), items: [
+    { name: 'Cơm gà tay cầm Hội An', quantity: 2, unitCents: 1190, note: 'Ít cay' },
+    { name: 'Trà sen long nhãn', quantity: 2, unitCents: 390 },
+  ] }),
+  sample({ id: 'demo9083', number: 3, status: 'READY', customer_name: 'Schneider', created_at: minutesAgo(40), accepted_at: minutesAgo(39), due_at: minutesAgo(12), items: [
+    { name: 'Chè khúc bạch hạt chia', quantity: 3, unitCents: 450 },
+  ] }),
+  sample({ id: 'demo9082', number: 2, status: 'DONE', customer_name: 'Weber', created_at: minutesAgo(95), accepted_at: minutesAgo(94), due_at: minutesAgo(70), items: [
+    { name: 'Bún chả nướng than hoa', quantity: 1, unitCents: 1090 },
+  ] }),
+  sample({ id: 'demo9081', number: 1, status: 'CANCELLED', customer_name: 'Becker', created_at: minutesAgo(130), cancel_reason: 'sold-out', items: [
+    { name: 'Nem cua bể giòn rụm (2 cuốn)', quantity: 2, unitCents: 850 },
+  ] }),
+];

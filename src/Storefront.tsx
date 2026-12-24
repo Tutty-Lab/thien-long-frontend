@@ -4,6 +4,16 @@ import { SearchField } from '@/components/SearchField';
 // Order app: /online-bestellen/ and /checkout. Loaded only there, so the public pages stay small.
 import {track} from './consent';
 import {translateMenuText} from './lib/menu-translations';
+import {DishSheet,DISH_TEXT} from './DishSheet';
+import {orderTitle} from './shop-head';
+import {uuid} from './lib/uuid';
+import {PickupTime} from './PickupTime';
+import {CouponField,useCoupon} from './Coupon';
+import {cartLines,hasChoice,lineKey,MAX_QUANTITY,parseLineKey,presetOptions,price,startingPrice,type Cart,type CartLine} from './lib/cart';
+import {hasPhoto,localize,money,spiceLabel,spiceOf} from './lib/dish';
+import {berlinDate,dayLabel,langOf} from './lib/guest-time';
+import {closedOn,closedText,openingsOf,phoneHref,routeHref,usePickupDays,useShop,type Opening} from './lib/shop';
+import {apiUrl,isFlagship,tenantKey,withTenant} from './lib/tenant';
 import {CategoryRail} from './CategoryRail';
 import {QuantityControl} from './QuantityControl';
 import {Select,SelectContent,SelectGroup,SelectItem,SelectLabel,SelectTrigger} from '@/components/ui/select';
@@ -15,18 +25,18 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Field, FieldLabel } from '@/components/ui/field';
 import { Collapsible, CollapsibleTrigger, CollapsibleContent } from '@/components/ui/collapsible';
-import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { Empty, EmptyHeader, EmptyTitle, EmptyDescription, EmptyMedia } from '@/components/ui/empty';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Spinner } from '@/components/ui/spinner';
-import { Clock3, ArrowLeft, ChevronDown, NotebookPen, Store, Utensils, PencilLine, PauseCircle, User, Phone, Globe, X, Plus } from 'lucide-react';
+import { Clock3, ArrowLeft, ChevronDown, NotebookPen, Store, PencilLine, PauseCircle, User, Phone, Globe, X, Plus, UtensilsCrossed} from 'lucide-react';
 
 import {parseOrderReceipt,type OrderReceipt} from './lib/order-receipt';
 import {addMyOrder} from './lib/my-orders';
 import {OrderSuccess} from './OrderSuccess';
+import {SiteNotices} from './SiteNotices';
 import categoryNames from './data/order-categories.json';
-import {categorySortKey, groupOf, groupLabel as macroGroupLabel} from './data/menu-groups';
+import {groupOf, inMenuOrder, isMacroGroup, groupLabel as macroGroupLabel} from './data/menu-groups';
 import {parsePublicMenu,type PublicMenuItem} from './lib/menu';
 import {pickAutoPromotion,isWithinWindow,berlinParts,type Promotion} from './domain/promotions';
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -40,14 +50,10 @@ import './pickup-checkout.css';
 import {paths, photos, restaurant as brand} from './landing-content';
 type Item=PublicMenuItem;
 const categoryOrder=new Map(categoryNames.map((item,index)=>[item.de,index]));
-function localize(item:Item,key:'name'|'description',language:string){
- return item.i18n?.[key]?.[language]||translateMenuText(item[key],language);
-}
 const normalize=(s:string)=>s.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replaceAll('đ','d');
 const defaultCategories=['Ưu đãi','Khai vị','Món chính','Mì & cơm','Đồ uống','Tráng miệng'];
 
 const MotionButton=motion.create(Button);
-const money=(v:number)=>v.toLocaleString('de-DE',{style:'currency',currency:'EUR'});
 
 const legacyBunChaPhoto = 'https://lh3.googleusercontent.com/aida-public/AB6AXuAmokGNT9dkPess-4dSlQej0nOknAkaF13hr9iALpUT98CrgwbaF7_ef8m5sc4rr3dcuySZTnnK6BbTLNadP9ettsuqAFm6Hq4wLFiLxrXZmEYgmSTnJ8eU-LBzttrR6ODS69lfFEYtxJ-VPqL5O180mq5Rx-UPKkYdFmWKtkWVBiY-CYtQnK-l_ruqtNzN0IVYbUkhrxMKzgroX5JjRILSDvcwVKxb8BHCcEdF-_d1';
 
@@ -58,10 +64,10 @@ const PHOTO_TILES:{id:string;img:string}[]=[
   {id:'vorspeisen',img:'/restaurant/landing/karte-suppen.webp'},
 ];
 // Labels for the top-level page tabs (order / address / hours), per language.
-const PAGE_TABS:Record<'de'|'vi'|'en',{order:string;address:string;hours:string;account:string;directions:string}>={
-  de:{order:'Bestellen',address:'Adresse',hours:'Öffnungszeiten',account:'Konto',directions:'Route planen'},
-  vi:{order:'Đặt món',address:'Địa chỉ',hours:'Giờ mở cửa',account:'Tài khoản',directions:'Chỉ đường'},
-  en:{order:'Order',address:'Address',hours:'Opening hours',account:'Account',directions:'Get directions'},
+const PAGE_TABS:Record<'de'|'vi'|'en',{order:string;address:string;hours:string;account:string;reserve:string;directions:string}>={
+  de:{order:'Bestellen',address:'Adresse',hours:'Öffnungszeiten',account:'Konto',reserve:'Tisch reservieren',directions:'Route planen'},
+  vi:{order:'Đặt món',address:'Địa chỉ',hours:'Giờ mở cửa',account:'Tài khoản',reserve:'Đặt bàn',directions:'Chỉ đường'},
+  en:{order:'Order',address:'Address',hours:'Opening hours',account:'Account',reserve:'Reserve a table',directions:'Get directions'},
 };
 // Tablets and desktops (≥744px) open on a photo poster beside the restaurant's info card, as Timmo booking does.
 const POSTER=[photos.sushi,'/restaurant/landing/lust-ente.webp','/restaurant/landing/karte-suppen.webp','/restaurant/landing/lust-nudeln.webp'];
@@ -71,28 +77,13 @@ const INFO_TEXT:Record<'de'|'vi'|'en',{today:string;openNow:string;closedNow:str
   en:{today:'Today',openNow:'Open now',closedNow:'Closed now',closedToday:'Closed',until:'until',opensAt:'opens at',call:'Call',days:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],clock:''},
 };
 /** Today's opening slots in Berlin and whether the restaurant is open right now. */
-function openingStatus(now:Date){
+function openingStatus(now:Date,openings:Opening[],closed:boolean){
   const {day,time}=berlinParts(now);
-  const date=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Berlin'}).format(now);
-  const slots=brand.closedDates.includes(date)?[]:brand.openings.find(o=>o.days.includes(day))?.times??[];
+  const slots=closed?[]:openings.find(o=>o.days.includes(day))?.times??[];
   const current=slots.find(([from,to])=>time>=from&&time<to);
   return {day,slots,open:!!current,until:current?.[1],next:slots.find(([from])=>time<from)?.[0]};
 }
 const LOGO_PLACEHOLDER='/restaurant/logo-thien-long.svg';
-const hasPhoto=(item:Item)=>!!item.image && !item.image.includes('logo_thien_long');
-const price=(x:Item)=>x.sale??x.price;
-// Spice level 0–3. Prefer a restaurant-set `spice` field; until that field exists,
-// fall back to detecting "scharf" in the (German) description so the chilli shows on real data.
-const SPICE:Record<1|2|3,Record<'de'|'vi'|'en',string>>={
-  1:{de:'Leicht scharf',vi:'Hơi cay',en:'Mild'},
-  2:{de:'Scharf',vi:'Cay',en:'Spicy'},
-  3:{de:'Sehr scharf',vi:'Rất cay',en:'Very spicy'},
-};
-const HEAT_NOTE:Record<'de'|'vi'|'en',string>={
-  de:'Schärfegrad vom Restaurant angegeben: 🌶️ leicht · 🌶️🌶️ scharf · 🌶️🌶️🌶️ sehr scharf.',
-  vi:'Độ cay do nhà hàng đặt: 🌶️ hơi cay · 🌶️🌶️ cay · 🌶️🌶️🌶️ rất cay.',
-  en:'Spice level set by the restaurant: 🌶️ mild · 🌶️🌶️ spicy · 🌶️🌶️🌶️ very spicy.',
-};
 const VIEW_CART:Record<'de'|'vi'|'en',string>={de:'Warenkorb ansehen',vi:'Xem giỏ hàng',en:'View cart'};
 /** The code the demo accepts (dev only; real codes come by SMS from the backend). */
 const DEMO_CODE='123456';
@@ -128,41 +119,44 @@ const CHECKOUT_TEXT={
    wrongCode:'Mã không đúng. Vui lòng kiểm tra SMS và thử lại.',sendFail:'Không gửi được mã. Vui lòng kiểm tra lại số.',
    sendingCode:'Đang gửi mã…'},
 };
-const PAUSED_SHORT:Record<'de'|'vi'|'en',string>={de:'Zurzeit nicht bestellbar',vi:'Tạm ngừng nhận đơn',en:'Currently unavailable'};
-const lang3=(language:string)=>(['de','vi','en'].includes(language)?language:'de') as 'de'|'vi'|'en';
-const spiceLabel=(level:number,language:string)=>SPICE[Math.min(Math.max(level,1),3) as 1|2|3][lang3(language)];
-function spiceOf(item:Item):number{
-  // Restaurant-set field wins when > 0; otherwise fall back to detecting "scharf" in the German text.
-  const raw=(item as {spice?:unknown}).spice;
-  if(typeof raw==='number'&&Number.isFinite(raw)&&raw>0)return Math.min(Math.round(raw),3);
-  const text=(item.description+' '+(item.i18n?.description?.de??'')).toLowerCase();
-  if(/extra scharf|sehr scharf/.test(text))return 3;
-  if(/leicht scharf|etwas scharf/.test(text))return 1;
-  if(/scharf/.test(text))return 2;
-  if(/pikant/.test(text))return 1;
-  return 0;
-}
-type QuantityChange=(id:string,delta:number,quantity:number)=>void;
+const GONE:Record<'de'|'vi'|'en',string>={de:'Nicht mehr verfügbar und aus dem Warenkorb entfernt',vi:'Đã hết nên được bỏ khỏi giỏ hàng',en:'No longer available and removed from your cart'};
+const DISHES:Record<'de'|'vi'|'en',string>={de:'Gericht',vi:'Món',en:'Dish'};
+const REFUSED:Record<'de'|'vi'|'en',{time:string;dish:string;table:string;twice:string}>={
+ de:{time:'Diese Abholzeit ist nicht mehr frei. Bitte wähle eine andere.',dish:'Ein Gericht ist nicht mehr verfügbar. Bitte prüfe deinen Warenkorb.',table:'Am Tisch kannst du hier gerade nicht bestellen. Bitte bestelle beim Personal.',twice:'Vielleicht ist deine Bestellung schon angekommen. Schau unter „Bestellungen“ nach oder ruf kurz an, bevor du noch einmal bestellst.'},
+ vi:{time:'Giờ lấy này không còn nữa. Mời bạn chọn giờ khác.',dish:'Có món vừa hết. Mời bạn xem lại giỏ hàng.',table:'Hiện không gọi món tại bàn ở đây được. Mời bạn gọi nhân viên.',twice:'Có thể đơn của bạn đã tới nhà hàng rồi. Hãy xem mục Đơn đã đặt hoặc gọi điện trước khi đặt lại.'},
+ en:{time:'This pickup time is no longer available. Please choose another one.',dish:'A dish is no longer available. Please check your cart.',table:'You can’t order at the table here right now. Please ask our staff.',twice:'Your order may have arrived already. Check “Your orders” or give us a call before ordering again.'},
+};
+const AT_TABLE:Record<'de'|'vi'|'en',(table:string)=>string>={de:table=>`Du bestellst an Tisch ${table}.`,vi:table=>`Bạn đang gọi món ở bàn ${table}.`,en:table=>`You are ordering at table ${table}.`};
+const NO_SHOP:Record<'de'|'vi'|'en',string>={de:'Dieses Restaurant gibt es hier nicht.',vi:'Không tìm thấy nhà hàng này.',en:'We couldn’t find this restaurant.'};
+type QuantityChange=(key:string,delta:number)=>void;
 const MenuDish=memo(function MenuDish({item,quantity,eager,paused,onChange,onOpen,thumbSrc,thumbLogo}:{
   item:Item;quantity:number;eager:boolean;paused:boolean;onChange:QuantityChange;onOpen:(item:Item)=>void;thumbSrc:string;thumbLogo:boolean
 }){
   const {i18n}=useTranslation();
   const language=i18n.resolvedLanguage||'vi';
+  const T=DISH_TEXT[langOf(language)];
   const name=localize(item,'name',language);
   const description=localize(item,'description',language);
   const heat=spiceOf(item);
   const open=()=>onOpen(item);
-  return <article className="om-dish" data-selected={quantity>0 || undefined}>
-    <img className="om-dish-thumb" src={thumbSrc} data-logo={thumbLogo?true:undefined} alt="" loading={eager?'eager':'lazy'} onClick={open} onError={event=>{event.currentTarget.hidden=true}}/>
+  // A dish with something to choose opens its sheet; every other one goes straight into the basket.
+  const choices=hasChoice(item.optionGroups);
+  const start=startingPrice(item);
+  return <article className="om-dish" data-selected={quantity>0 || undefined} data-soldout={item.soldOut || undefined}>
+    {thumbSrc && <img className="om-dish-thumb" src={thumbSrc} data-logo={thumbLogo || undefined} alt="" loading={eager?'eager':'lazy'} onClick={open} onError={event=>{event.currentTarget.hidden=true}}/>}
     <div className="om-copy" role="button" tabIndex={0} onClick={open}
       onKeyDown={event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();open()}}}>
-      <h3>{name}{heat>0 && <span className="om-heat-badge" title={spiceLabel(heat,language)} aria-label={spiceLabel(heat,language)}>{'🌶️'.repeat(Math.min(heat,3))}</span>}</h3>
+      <h3>{name}{heat>0 && <span className="om-heat-badge" title={spiceLabel(heat,language)} aria-label={spiceLabel(heat,language)}>{'🌶️'.repeat(heat)}</span>}</h3>
       {description && <p>{description}</p>}
     </div>
-    <div className="om-price"><strong>{money(price(item))}</strong>
+    <div className="om-price"><strong>{start.varies && <small>{T.from} </small>}{money(start.amount)}</strong>
       {price(item)<item.price && <del>{money(item.price)}</del>}
     </div>
-    <QuantityControl quantity={quantity} name={name} addDisabled={paused} onChange={delta=>onChange(item.id,delta,quantity)}/>
+    {item.soldOut
+      ? <span className="om-soldout">{T.soldOut}{item.backAt && <small>{T.back(dayLabel(berlinDate(new Date(item.backAt)),langOf(language)))}</small>}</span>
+      : choices
+        ? <span className="om-pick">{quantity>0 && <b>{quantity}×</b>}<QuantityControl quantity={0} name={name} addDisabled={paused} onChange={open}/></span>
+        : <QuantityControl quantity={quantity} name={name} addDisabled={paused} onChange={delta=>onChange(lineKey(item.id,presetOptions(item.optionGroups)),delta)}/>}
   </article>;
 });
 
@@ -196,39 +190,77 @@ function orderDemo(){
  if(!import.meta.env.DEV||typeof window==='undefined'||!['127.0.0.1','localhost','[::1]'].includes(location.hostname))return false;
  try {
    const q=new URLSearchParams(location.search);
-   if(q.has('demo'))sessionStorage.setItem('order-demo',q.get('demo')==='0'?'':'1');
-   return sessionStorage.getItem('order-demo')==='1';
+   if(q.has('demo'))sessionStorage.setItem(tenantKey('order-demo'),q.get('demo')==='0'?'':'1');
+   return sessionStorage.getItem(tenantKey('order-demo'))==='1';
  } catch {return false}
 }
+/** The QR code on a table opens the menu with `?tisch=12`, so the guest never has to type the number. */
+function linkedTable(){
+ try {
+   const table=new URLSearchParams(location.search).get('tisch');
+   if(table!==null){
+     sessionStorage.setItem(tenantKey('order-table'),/^[A-Za-z0-9][A-Za-z0-9-]{0,15}$/.test(table)?table:'');
+     sessionStorage.setItem(tenantKey('order-mode'),'table');
+   }
+   return sessionStorage.getItem(tenantKey('order-table'))??'';
+ } catch {return ''}
+}
+/** The shop's logo, or its initial while it has none. */
+const ShopLogo=({src,name}:{src:string;name:string})=>
+ <span className="om-hp-logo">{src?<img src={src} alt=""/>:<b aria-hidden>{name.slice(0,1)}</b>}</span>;
+
 export function Storefront(){
  const [demo]=useState(orderDemo);
- const [restaurant,setRestaurant]=useState<{name:string;address:string;acceptingNow?:boolean}>({name:'Thiên Long',address:'Olgastraße 5, 89518 Heidenheim'});
- const paused=restaurant.acceptingNow===false;
- useEffect(()=>{fetch('/api/index?action=restaurant').then(r=>{if(!r.ok)throw Error();return r.json()}).then(data=>setRestaurant(demo?{...data,acceptingNow:true}:data)).catch(()=>{})},[demo]);
+ const [checkoutPage]=useState(()=>location.pathname.replace(/\/$/,'')==='/checkout');
+ const {t,i18n}=useTranslation();
+ const language=i18n.resolvedLanguage||'vi';
+ const lang=langOf(language);
+ const {shop:restaurant,state:shopState,refresh:refreshShop}=useShop(demo);
+ const {days,refresh:refreshTimes}=usePickupDays(demo?0:restaurant.orderAhead);
+ const open=restaurant.acceptingNow;
+ // Closed for now, but a later pickup time may still be free. While the times load, assume there is one.
+ const ahead=restaurant.orderAhead>0 && (days===null || days.length>0);
+ const paused=!open && !ahead;
+ const closedNotice=open?'':closedText(restaurant,lang,ahead);
  const [liveItems,setLiveItems]=useState<Item[]>([]),[menuError,setMenuError]=useState(''),[ready,setReady]=useState(false),[sending,setSending]=useState(false);
  const [promos,setPromos]=useState<Promotion[]>([]);
- useEffect(()=>{fetch('/api/index?action=promotions').then(r=>r.ok?r.json():[]).then(d=>setPromos(Array.isArray(d)?d as Promotion[]:[])).catch(()=>{})},[]);
- const categories=useMemo(()=>['Ưu đãi',...Array.from(new Set(liveItems.map(x=>x.category)))
-   .sort((a,b)=>(categorySortKey(a)-categorySortKey(b))||((categoryOrder.get(a)??Infinity)-(categoryOrder.get(b)??Infinity)))],[liveItems]);
+ useEffect(()=>{fetch(apiUrl('promotions')).then(r=>r.ok?r.json():[]).then(d=>setPromos(Array.isArray(d)?d as Promotion[]:[])).catch(()=>{})},[]);
+ const categories=useMemo(()=>['Ưu đãi',...inMenuOrder(liveItems.map(x=>x.category))],[liveItems]);
  const [receipt,setReceipt]=useState<OrderReceipt|null>(null);
  const [customer,setCustomer]=useState({name:'',phone:'',note:''});
  const [mode,setMode]=useState<'pickup'|'table'>(()=>{
-   try {return sessionStorage.getItem('order-mode')==='table'?'table':'pickup'} catch {return 'pickup'}
+   try {return linkedTable()||sessionStorage.getItem(tenantKey('order-mode'))==='table'?'table':'pickup'} catch {return 'pickup'}
  });
- const [tableNumber,setTableNumber]=useState('');
+ const [tableNumber,setTableNumber]=useState(linkedTable);
+ const seated=mode==='table' && open && restaurant.tableOrders && /^[A-Za-z0-9][A-Za-z0-9-]{0,15}$/.test(tableNumber);
+ const notice=closedNotice||(seated?AT_TABLE[lang](tableNumber):'');
+ const NoticeIcon=closedNotice?PauseCircle:UtensilsCrossed;
  const [notes,setNotes]=useState<Record<string,string>>(()=>{
    try {
-     const saved=JSON.parse(sessionStorage.getItem('dish-notes')||'{}');
+     const saved=JSON.parse(sessionStorage.getItem(tenantKey('dish-notes'))||'{}');
      return Object.fromEntries(Object.entries(saved).filter((entry):entry is [string,string]=>typeof entry[1]==='string'));
    } catch {return {}}
  });
  const [editing,setEditing]=useState<string|null>(null);
  const {spring,transition}=useMotionTokens();
- const atTable=mode==='table';
+ // Someone at a table orders for right now; that needs an open kitchen.
+ const atTable=mode==='table' && open && restaurant.tableOrders;
 
- const requestKey=useRef(crypto.randomUUID());
- useEffect(()=>{fetch('/api/index?action=menu').then(r=>{if(!r.ok)throw Error();return r.json()}).then(raw=>{const data=parsePublicMenu(raw);setLiveItems(data.map(item => item.image === legacyBunChaPhoto ? {...item, image: '/restaurant/bun-cha.jpg'} : item));setReady(true)}).catch(()=>{setReady(false);setMenuError('menuError')})},[]);
- // Pickup orders need a phone code: requestCode texts one to the guest, submit(code) sends it with the order.
+ const requestKey=useRef(uuid());
+ const loadMenu=useCallback(async()=>{
+   const response=await fetch(apiUrl('menu'));
+   if(!response.ok)throw Error();
+   setLiveItems(parsePublicMenu(await response.json()).map(item=>item.image===legacyBunChaPhoto?{...item,image:'/restaurant/bun-cha.jpg'}:item));
+   setReady(true);
+ },[]);
+ useEffect(()=>{
+   loadMenu().catch(()=>setMenuError('menuError'));
+   // Sold-out dishes change during the evening; a page left open keeps up.
+   const timer=setInterval(()=>{if(!document.hidden)loadMenu().catch(()=>{})},300_000);
+   return ()=>clearInterval(timer);
+ },[loadMenu]);
+ // Where the shop confirms phone numbers, requestCode texts the guest a code and submit(code) sends it with the order.
+ const needsCode=demo||restaurant.phoneVerification;
  const [summaryOpen,setSummaryOpen]=useState(false);
  const [verifyOpen,setVerifyOpen]=useState(false),[code,setCode]=useState(''),[codeError,setCodeError]=useState('');
  const [codeSending,setCodeSending]=useState(false),[resendAt,setResendAt]=useState(0),[tick,setTick]=useState(()=>Date.now());
@@ -244,12 +276,12 @@ export function Storefront(){
  useEffect(()=>{if(receipt)window.scrollTo({top:0})},[receipt]);
  const requestCode=async()=>{
    if(codeSending)return;
-   const CO=CHECKOUT_TEXT[lang3(language)];
+   const CO=CHECKOUT_TEXT[lang];
    setCodeSending(true);setCodeError('');clearFormError();
    try {
      if(demo)await new Promise(resolve=>setTimeout(resolve,500));
      else {
-       const response=await fetch('/api/index?action=phone-code',{method:'POST',headers:{'Content-Type':'application/json'},
+       const response=await fetch(apiUrl('phone-code'),{method:'POST',headers:{'Content-Type':'application/json'},
          body:JSON.stringify({phone:customer.phone.trim()})});
        if(response.status===429){const message=rateLimitMessage(response);verifyOpen?setCodeError(message):formError(message);return}
        if(!response.ok)throw Error();
@@ -257,58 +289,96 @@ export function Storefront(){
      setCode('');setResendAt(Date.now()+30_000);setTick(Date.now());setVerifyOpen(true);
    } catch {verifyOpen?setCodeError(CO.sendFail):formError(CO.sendFail)} finally {setCodeSending(false)}
  };
+ /** The API turned the order down: bring the page up to date and say why. */
+ const refused=async(status:number,reason?:string)=>{
+   setVerifyOpen(false);
+   if(reason==='pickup-time'){formError(REFUSED[lang].time);return refreshTimes()}
+   if(reason==='item-unavailable'||reason==='options'){formError(REFUSED[lang].dish);return loadMenu()}
+   if(reason?.startsWith('coupon-'))return coupon.drop(true);
+   if(reason==='table-off'){formError(REFUSED[lang].table);return refreshShop()}
+   if(reason){
+     const [now]=await Promise.all([refreshShop(),refreshTimes()]);
+     return formError(now&&!now.acceptingNow?closedText(now,lang,now.orderAhead>0):t('orderingPaused'));
+   }
+   if(status===409){
+     // The same order arrived before with other contents, e.g. sent again after the connection dropped.
+     requestKey.current=uuid();
+     return formError(REFUSED[lang].twice);
+   }
+   formError(t('sendError'));
+ };
  const submit=async(phoneCode?:string)=>{
    if(sending||receipt||paused)return;
    setSending(true);
    clearFormError();
-   const CO=CHECKOUT_TEXT[lang3(language)];
+   const CO=CHECKOUT_TEXT[lang];
    const wrongCode=()=>{setCodeError(CO.wrongCode);setCode('')};
-   const items=lines.map(({id})=>({id,quantity:cart[id],note:notes[id]?.trim()||undefined}));
-   const contact=atTable?{tableNumber:tableNumber.trim(),note:customer.note}:customer;
+   const items=lines.map(({key,item,quantity,options})=>({id:item.id,quantity,options:options.map(option=>option.id),note:notes[key]?.trim()||undefined}));
+   const contact=atTable?{mode,tableNumber:tableNumber.trim(),note:customer.note}:{...customer,...(pickupAt?{pickupAt}:{})};
    try {
-     let paid;
+     let paid:OrderReceipt;
      if(demo){
        // Demo: nothing is sent; wait a moment so the sending state shows, then answer like the server would.
        await new Promise(resolve=>setTimeout(resolve,900));
        if(!atTable && phoneCode!==DEMO_CODE)return wrongCode();
-       paid={id:crypto.randomUUID(),total:payable};
+       paid={id:uuid(),number:12,total:payable,discount:discountCents/100};
      } else {
-       const response=await fetch('/api/index?action=orders',{method:'POST',headers:{'Content-Type':'application/json'},
-         body:JSON.stringify({...contact,mode,key:requestKey.current,items,...(phoneCode?{phoneCode}:{})})});
-       const data=await response.json();
+       const response=await fetch(apiUrl('orders'),{method:'POST',headers:{'Content-Type':'application/json'},
+         body:JSON.stringify({...contact,key:requestKey.current,items,...(coupon.discountCents?{coupon:coupon.code}:{}),...(phoneCode?{phoneCode}:{})})});
+       const data=await response.json().catch(()=>null);
        if(response.status===429)return formError(rateLimitMessage(response));
-       if(response.status===401||data.error==='invalid_code')return wrongCode();
-       if(!response.ok)throw Error(data.error);
+       if(response.status===401||data?.error==='invalid_code')return wrongCode();
+       if(!response.ok)return await refused(response.status,data?.reason);
        paid=parseOrderReceipt(data);
-       addMyOrder({id:paid.id,total:paid.total,at:Date.now(),items:items.map((item,i)=>({name:displayName(lines[i]),quantity:item.quantity}))});
+       addMyOrder({id:paid.id,number:paid.number,total:paid.total,at:Date.now(),
+         items:lines.map(({item,quantity,options})=>({name:displayName(item),quantity,options:options.map(option=>optionName(option.name))}))});
        track('order',{value:paid.total,currency:'EUR',transaction_id:paid.id});
+       // Reloading from here on shows the order under /konto/ instead of an empty checkout.
+       history.replaceState(null,'',withTenant('/konto/'));
      }
-     setReceipt({...paid,items:items.map((item,i)=>({...item,name:displayName(lines[i]),total:price(lines[i])*item.quantity,thumb:thumbFor(lines[i])})),
+     setReceipt({...paid,requestedAt:atTable?null:pickupAt,
+       items:lines.map(({key,item,quantity,options,unit})=>({key,name:displayName(item),quantity,options:options.map(option=>optionName(option.name)),
+         note:notes[key]?.trim()||undefined,total:unit*quantity,thumb:thumbFor(item)})),
        tableNumber:atTable?tableNumber.trim():undefined, customer:atTable?{name:'',phone:'',note:customer.note}:customer});
      setVerifyOpen(false);
+     coupon.drop();
      setCart({});
      setNotes({});
-     setMode('pickup');
-     requestKey.current=crypto.randomUUID();
+     if(!linkedTable())setMode('pickup');
+     requestKey.current=uuid();
    } catch {formError(t('sendError'));if(phoneCode)setCodeError(t('sendError'))} finally {setSending(false)}
  };
 
- const {t,i18n}=useTranslation();
- useEffect(()=>{document.title=t('pageTitle')},[t]);
- const language=i18n.resolvedLanguage||'vi';
+ useEffect(()=>{
+   if(receipt)return; // the confirmation shows the state of the order there
+   document.title=isFlagship?t('pageTitle'):orderTitle(restaurant,lang);
+ },[t,lang,restaurant.name,receipt]);
  const displayName=(item:Item)=>localize(item,'name',language);
+ const optionName=(name:string)=>translateMenuText(name,language);
  const reduced=useReducedMotion();
- const [query,setQuery]=useState(''),[cart,setCart]=useState<Record<string,number>>(() => {
+ const [query,setQuery]=useState(''),[cart,setCart]=useState<Cart>(() => {
    try {
-     const saved = JSON.parse(sessionStorage.getItem('pickup-cart') ?? '{}');
+     const saved = JSON.parse(sessionStorage.getItem(tenantKey('pickup-cart')) ?? '{}');
      return Object.fromEntries(Object.entries(saved).filter((entry): entry is [string, number] => typeof entry[1] === 'number' && Number.isSafeInteger(entry[1]) && entry[1] > 0));
    } catch { return {}; }
  });
+ const {lines,gone}=useMemo(()=>cartLines(cart,liveItems),[cart,liveItems]);
+ useEffect(()=>{
+   if(!ready||!gone.length)return;
+   const names=gone.map(key=>{const item=liveItems.find(({id})=>id===parseLineKey(key).id);return item?localize(item,'name',language):DISHES[lang]});
+   setCart(current=>Object.fromEntries(Object.entries(current).filter(([key])=>!gone.includes(key))));
+   formError(GONE[lang]+': '+[...new Set(names)].join(', '));
+ },[ready,gone]);
+ // A note goes with its line.
+ useEffect(()=>setNotes(current=>{
+   const kept=Object.entries(current).filter(([key])=>cart[key]);
+   return kept.length===Object.keys(current).length?current:Object.fromEntries(kept);
+ }),[cart]);
  useEffect(()=>{
    try {
-     sessionStorage.setItem('pickup-cart',JSON.stringify(cart));
-     sessionStorage.setItem('order-mode',mode);
-     sessionStorage.setItem('dish-notes',JSON.stringify(notes));
+     sessionStorage.setItem(tenantKey('pickup-cart'),JSON.stringify(cart));
+     sessionStorage.setItem(tenantKey('order-mode'),mode);
+     sessionStorage.setItem(tenantKey('dish-notes'),JSON.stringify(notes));
    } catch { /* Storage can be unavailable in private browsing. */ }
  },[cart,mode,notes]);
  const categoryLabel=(name:string)=>{
@@ -341,8 +411,11 @@ export function Storefront(){
    return new Set([...counts].filter(([,n])=>n>1).map(([k])=>k));
  },[liveItems]);
  // A dish shows its own photo only when that photo is unique to it; otherwise it falls back to the logo.
- const thumbFor=(item:Item)=>hasPhoto(item)&&!sharedImages.has(item.image)
-   ?{src:item.image,logo:false}:{src:LOGO_PLACEHOLDER,logo:true};
+ const placeholder=isFlagship?LOGO_PLACEHOLDER:restaurant.logo;
+ const thumbFor=(item:Item)=>hasPhoto(item)&&!sharedImages.has(item.image)?{src:item.image,logo:false}:placeholder?{src:placeholder,logo:true}:null;
+ // Thiên Long opens on photos of its own kitchen, every other shop on those of its dishes.
+ const gallery=useMemo(()=>isFlagship?POSTER:[...new Set(liveItems.filter(hasPhoto).map(item=>item.image))].slice(0,4),[liveItems]);
+ const heroPhoto=isFlagship?photos.sushi:gallery[0];
  // Cluster the fine category sections into the macro groups the nav/tabs show.
  const groups=useMemo(()=>{
    const out:{id:string;index:number;sections:typeof visibleSections}[]=[];
@@ -354,19 +427,13 @@ export function Storefront(){
    }
    return out;
  },[visibleSections]);
- const groupTitle=(id:string)=>id==='angebote'?t('category0'):macroGroupLabel(id,language);
+ const groupTitle=(id:string)=>id==='angebote'?t('category0'):isMacroGroup(id)?macroGroupLabel(id,language):categoryLabel(id);
  // On every screen size, show one macro group at a time (tap a tab to switch) instead of one endless scroll
  // of 300+ dishes. A search shows its matches from all groups together.
  const [activeCat,setActiveCat]=useState(0);
  const [view,setView]=useState<'order'|'address'|'hours'>('order');
- const [detail,setDetail]=useState<Item|null>(null);
- useEffect(()=>{
-   if(!detail)return;
-   const onKey=(event:KeyboardEvent)=>{if(event.key==='Escape')setDetail(null)};
-   document.addEventListener('keydown',onKey);
-   const previous=document.body.style.overflow;document.body.style.overflow='hidden';
-   return ()=>{document.removeEventListener('keydown',onKey);document.body.style.overflow=previous};
- },[detail]);
+ const [detail,setDetail]=useState<{item:Item;line?:CartLine}|null>(null);
+ const openDish=useCallback((item:Item)=>setDetail({item}),[]);
  // From 744px the info card shows address and hours beside the poster, so the page tabs go away.
  const [isWide,setIsWide]=useState(false);
  useEffect(()=>{
@@ -383,49 +450,62 @@ export function Storefront(){
  const activeGroup=groups.find(g=>g.index===activeCat)??groups[0];
  const shownGroups=oneGroup&&activeGroup?[activeGroup]:groups;
  const jumpToGroup=(index:number)=>{setActiveCat(index);requestAnimationFrame(()=>document.getElementById('category-'+index)?.scrollIntoView({behavior:'smooth',block:'start'}));};
- const count=Object.values(cart).reduce((a,b)=>a+b,0),total=liveItems.reduce((sum,x)=>sum+price(x)*(cart[x.id]??0),0);
+ const inCart=useMemo(()=>{
+   const counts=new Map<string,number>();
+   for(const {item,quantity} of lines)counts.set(item.id,(counts.get(item.id)??0)+quantity);
+   return counts;
+ },[lines]);
+ const count=lines.reduce((sum,{quantity})=>sum+quantity,0);
+ const subtotalCents=lines.reduce((sum,{unit,quantity})=>sum+Math.round(unit*100)*quantity,0),total=subtotalCents/100;
  const now=berlinParts();
- const promoPick=promos.length?pickAutoPromotion(promos,{day:now.day,time:now.time,subtotalCents:Math.round(total*100),orderMode:mode}):null;
- const promoDiscount=promoPick?promoPick.discountCents/100:0;
- const payable=total-promoDiscount;
+ const promoPick=promos.length?pickAutoPromotion(promos,{day:now.day,time:now.time,subtotalCents,orderMode:mode}):null;
+ const coupon=useCoupon(checkoutPage&&restaurant.coupons,subtotalCents,atTable?'table':'pickup',lang);
+ // One discount per order, the better one, as the API calculates it.
+ const couponWins=coupon.discountCents>0 && coupon.discountCents>=(promoPick?.discountCents??0);
+ const discountCents=couponWins?coupon.discountCents:promoPick?.discountCents??0;
+ const discountName=couponWins?coupon.code:promoPick?.promo.name;
+ const payable=(subtotalCents-discountCents)/100;
  const featuredPromo=promos.find(p=>(p.orderMode==='any'||p.orderMode===mode)&&isWithinWindow(p,now));
- const qty=useCallback<QuantityChange>((id,d,quantity)=>{
+ const qty=useCallback<QuantityChange>((key,delta)=>{
    // While ordering is paused nothing goes into the cart; taking things out still works.
-   if(d>0 && paused)return;
-   if(d<0 && quantity+d<=0){
-     setNotes(prev=>{const next={...prev};delete next[id];return next});
-     setEditing(current=>current===id?null:current);
-   }
-   setCart(c=>({...c,[id]:Math.max(0,(c[id]??0)+d)}));
+   if(delta>0 && paused)return;
+   setCart(current=>{
+     const next={...current,[key]:Math.min(MAX_QUANTITY,(current[key]??0)+delta)};
+     if(next[key]<=0)delete next[key];
+     return next;
+   });
  },[paused]);
- const lines=liveItems.filter(x=>cart[x.id]>0);
+ // The pickup time: as soon as possible unless the guest picked one, or has to because the shop is closed.
+ const [later,setLater]=useState<string|null>(null);
+ const times=days?.flatMap(day=>day.times)??[];
+ const pickupAt=atTable||(open&&!later)?null:later&&times.includes(later)?later:times[0]??null;
  // Phones and iPad portrait have no basket column: the bottom bar opens the basket as a sheet.
  const [cartOpen,setCartOpen]=useState(false);
  useEffect(()=>{if(!lines.length)setCartOpen(false)},[lines.length]);
  useEffect(()=>{
    if(!cartOpen)return;
-   const onKey=(event:KeyboardEvent)=>{if(event.key==='Escape')setCartOpen(false)};
+   const onKey=(event:KeyboardEvent)=>{if(event.key==='Escape'&&!detail)setCartOpen(false)};
    document.addEventListener('keydown',onKey);
    const previous=document.body.style.overflow;document.body.style.overflow='hidden';
    return ()=>{document.removeEventListener('keydown',onKey);document.body.style.overflow=previous};
- },[cartOpen]);
+ },[cartOpen,detail]);
  const [touched,setTouched]=useState<Partial<Record<keyof typeof customer|'table',boolean>>>({});
- if (location.pathname.replace(/\/$/, '') === '/checkout') {
-   const subtotal = lines.reduce((sum, item) => sum + item.price * cart[item.id], 0);
+ if (checkoutPage) {
+   const regular = lines.reduce((sum, line) => sum + Math.round(line.regular * 100) * line.quantity, 0) / 100;
    const fields = [
      {key:'name', label:t('name'), autoComplete:'name', min:2},
      {key:'phone', label:t('phone'), autoComplete:'tel', min:7},
    ] as const;
    const validContact = atTable ? /^[A-Za-z0-9][A-Za-z0-9-]{0,15}$/.test(tableNumber.trim()) : fields.every(({key,min})=>customer[key].trim().length>=min);
-   const CO=CHECKOUT_TEXT[lang3(language)];
+   const CO=CHECKOUT_TEXT[lang];
    const secondsLeft=Math.max(0,Math.ceil((resendAt-tick)/1000));
    const busy=sending||codeSending;
    const header=<header className="pc-header">
      <div className="pc-header-in">
-       <a className="pc-brand" href={paths.order} aria-label={t('backToMenu')} aria-disabled={sending||undefined}
+       <a className="pc-brand" href={withTenant(paths.order)} aria-label={t('backToMenu')} aria-disabled={sending||undefined}
          onClick={event=>{if(sending)event.preventDefault()}}>
          <ArrowLeft className="pc-brand-back" aria-hidden/>
-         <img src="/restaurant/logo-thien-long-tile.svg" alt=""/>
+         {restaurant.logo && <img src={restaurant.logo} alt=""/>}
          <span>{restaurant.name}</span>
        </a>
        <LanguagePicker/>
@@ -433,7 +513,7 @@ export function Storefront(){
    </header>;
    if (receipt) return <ReducedMotionConfig><main className="order-menu pickup-checkout">
      {header}
-     <OrderSuccess receipt={receipt} name={restaurant.name} address={restaurant.address} onClose={()=>location.assign(paths.order)}/>
+     <OrderSuccess receipt={receipt} shop={restaurant} demo={demo} onClose={()=>location.assign(withTenant(paths.order))}/>
    </main></ReducedMotionConfig>;
 
    const fieldError=(key:'name'|'phone')=>key==='name'?CO.nameError:CO.phoneError;
@@ -442,8 +522,6 @@ export function Storefront(){
      const id=atTable?'pc-table':'pc-'+(fields.find(({key,min})=>customer[key].trim().length<min)?.key??'name');
      requestAnimationFrame(()=>document.getElementById(id)?.focus());
    };
-   const itemCount=lines.reduce((sum,item)=>sum+cart[item.id],0);
-
    return <ReducedMotionConfig><main className="order-menu pickup-checkout">
      {header}
      {menuError || !ready || paused || !lines.length ? (
@@ -455,10 +533,10 @@ export function Storefront(){
                : <motion.img src="/restaurant/empty-bag.svg" width="168" height="124" alt=""
                    initial={{opacity:0,scale:.94}} animate={{opacity:1,scale:1}} transition={spring.pop}/>
                : !menuError && <Spinner className="size-6 text-primary"/>}
-             <EmptyTitle role="status">{t(menuError || (!ready?'menuLoading':paused?'orderingPaused':'emptyCheckout'))}</EmptyTitle>
-             {ready && !menuError && <EmptyDescription>{paused ? <>{restaurant.name}<br/>{restaurant.address}</> : t('chooseDishes')}</EmptyDescription>}
+             <EmptyTitle role="status">{menuError || !ready || !paused ? t(menuError || (ready?'emptyCheckout':'menuLoading')) : DISH_TEXT[lang].paused}</EmptyTitle>
+             {ready && !menuError && <EmptyDescription>{paused ? <>{closedNotice}<br/>{restaurant.name}<br/>{restaurant.address}</> : t('chooseDishes')}</EmptyDescription>}
            </EmptyHeader>
-           {(ready || menuError) && <Button asChild size="lg"><a href={paths.order}>{t('backToMenu')}</a></Button>}
+           {(ready || menuError) && <Button asChild size="lg"><a href={withTenant(paths.order)}>{t('backToMenu')}</a></Button>}
          </Empty>
        </Card></div>
      ) : (
@@ -474,48 +552,48 @@ export function Storefront(){
            </button>
            <div className="pc-aside-in" id="pc-summary">
              <div className="pc-summary-head">
-               <h2>{CO.summary} <span>({itemCount})</span></h2>
-               <a className="pc-link" href={paths.order}>{CO.edit}</a>
+               <h2>{CO.summary} <span>({count})</span></h2>
+               <a className="pc-link" href={withTenant(paths.order)}>{CO.edit}</a>
              </div>
              <ul className="pc-items">
                <AnimatePresence initial={false}>
-               {lines.map(item=>{
+               {lines.map(({key,item,quantity,options,unit,regular:full})=>{
                  const name=displayName(item);
                  const th=thumbFor(item);
-                 const unit=price(item);
-                 const note=notes[item.id]?.trim();
-                 return <motion.li className="pc-item" key={item.id} exit={{opacity:0,height:0,transition:transition.collapse}}>
+                 const note=notes[key]?.trim();
+                 return <motion.li className="pc-item" key={key} data-plain={!th||undefined} exit={{opacity:0,height:0,transition:transition.collapse}}>
                    <span className="pc-item-thumb">
-                     <img src={th.src} data-logo={th.logo||undefined} alt=""/>
-                     <b aria-label={`${cart[item.id]} ×`}>{cart[item.id]}</b>
+                     {th && <img src={th.src} data-logo={th.logo||undefined} alt=""/>}
+                     <b aria-label={`${quantity} ×`}>{quantity}</b>
                    </span>
                    <div className="pc-item-copy">
                      <span className="pc-item-name">{name}</span>
-                     <span className="pc-item-meta">{money(unit)}{unit<item.price && <del>{money(item.price)}</del>}</span>
-                     {note && editing!==item.id && <span className="pc-item-note">„{note}“</span>}
-                     <button type="button" className="pc-link pc-item-notebtn" disabled={sending} aria-expanded={editing===item.id}
-                       onClick={()=>setEditing(editing===item.id?null:item.id)}>{note?CO.editItemNote:CO.addItemNote}</button>
+                     {options.length>0 && <span className="pc-item-meta">{options.map(option=>optionName(option.name)).join(', ')}</span>}
+                     <span className="pc-item-meta">{money(unit)}{unit<full && <del>{money(full)}</del>}</span>
+                     {note && editing!==key && <span className="pc-item-note">„{note}“</span>}
+                     <button type="button" className="pc-link pc-item-notebtn" disabled={sending} aria-expanded={editing===key}
+                       onClick={()=>setEditing(editing===key?null:key)}>{note?CO.editItemNote:CO.addItemNote}</button>
                      <AnimatePresence initial={false}>
-                       {editing===item.id && <motion.div className="pc-item-editor"
+                       {editing===key && <motion.div className="pc-item-editor"
                          initial={{height:0,opacity:0}} animate={{height:'auto',opacity:1}} exit={{height:0,opacity:0}}
                          transition={{height:spring.height,opacity:transition.fade}}>
                          <Textarea rows={2} maxLength={300} autoFocus aria-label={t('note')+' · '+name}
-                           placeholder={t('noteExample')} value={notes[item.id]??''}
+                           placeholder={t('noteExample')} value={notes[key]??''}
                            onKeyDown={e=>{if(e.key==='Escape'){setEditing(null)}}}
-                           onBlur={()=>setEditing(current=>current===item.id?null:current)}
-                           onChange={e=>{const value=e.target.value;setNotes(prev=>({...prev,[item.id]:value}))}}/>
+                           onBlur={()=>setEditing(current=>current===key?null:current)}
+                           onChange={e=>{const value=e.target.value;setNotes(prev=>({...prev,[key]:value}))}}/>
                        </motion.div>}
                      </AnimatePresence>
                    </div>
-                   <span className="pc-item-price"><span className="order-amount" key={cart[item.id]}>{money(unit*cart[item.id])}</span></span>
+                   <span className="pc-item-price"><span className="order-amount" key={quantity}>{money(unit*quantity)}</span></span>
                  </motion.li>
                })}
                </AnimatePresence>
              </ul>
              <dl className="pc-totals">
-               <div><dt>{t('subtotal')}</dt><dd>{money(subtotal)}</dd></div>
-               {subtotal>total && <div className="pc-saving"><dt>{t('discount')}</dt><dd>−{money(subtotal-total)}</dd></div>}
-               {promoPick && promoDiscount>0 && <div className="pc-saving"><dt>{promoPick.promo.name}</dt><dd>−{money(promoDiscount)}</dd></div>}
+               <div><dt>{t('subtotal')}</dt><dd>{money(regular)}</dd></div>
+               {regular>total && <div className="pc-saving"><dt>{t('discount')}</dt><dd>−{money(regular-total)}</dd></div>}
+               {discountCents>0 && <div className="pc-saving"><dt>{discountName}</dt><dd>−{money(discountCents/100)}</dd></div>}
                {!atTable && <div><dt>{t('pickupMode')}</dt><dd>{CO.free}</dd></div>}
              </dl>
              <div className="pc-grand" aria-live="polite">
@@ -527,10 +605,11 @@ export function Storefront(){
 
          <form className="pc-form" noValidate onSubmit={event=>{
            event.preventDefault();
-           if (busy) return;
+           // A code that is still being checked would be left out of the order.
+           if (busy || coupon.busy) return;
            if (!validContact) return focusFirstInvalid();
-           // Table guests are in the restaurant; pickup guests confirm their phone number first.
-           if (atTable) void submit(); else void requestCode();
+           // Table guests are in the restaurant; pickup guests confirm their phone number first, where the shop asks for it.
+           if (atTable || !needsCode) void submit(); else void requestCode();
          }}>
            <FieldSet className="pc-form-in gap-0" disabled={sending}>
              <FieldLegend className="sr-only">{CO.title}</FieldLegend>
@@ -545,13 +624,16 @@ export function Storefront(){
                    <span className="pc-option-copy"><b>{t('pickupMode')}</b><small>{restaurant.name} · {restaurant.address}</small></span>
                    <span className="pc-option-end">{CO.free}</span>
                  </label>
-                 <label className="pc-option" data-checked={atTable||undefined}>
+                 {open && restaurant.tableOrders && <label className="pc-option" data-checked={atTable||undefined}>
                    <input type="radio" name="pc-mode" value="table" checked={atTable} onChange={()=>setMode('table')}/>
                    <span className="pc-radio" aria-hidden/>
                    <span className="pc-option-copy"><b>{t('tableMode')}</b><small>{CO.tableSub}</small></span>
-                 </label>
+                 </label>}
                </div>
              </section>
+
+             {!open && <p className="pc-closed" role="status"><Clock3 aria-hidden/>{closedNotice}</p>}
+             {!atTable && !!days?.length && <PickupTime days={days} value={pickupAt} soon={open} minutes={restaurant.preparation_minutes} lang={lang} onChange={setLater}/>}
 
              <section className="pc-section" aria-labelledby="pc-contact-title">
                <h2 id="pc-contact-title">{atTable?t('tableNumber'):CO.contact}</h2>
@@ -564,7 +646,7 @@ export function Storefront(){
                    {touched.table&&!validContact && <p className="pc-error" id="pc-table-error">{t('tableError')}</p>}
                  </Field> : fields.map(({key,label,autoComplete,min})=>{
                    const invalid=!!touched[key] && customer[key].trim().length<min;
-                   const describedBy=[invalid?`pc-${key}-error`:'',key==='phone'?'pc-phone-help':''].filter(Boolean).join(' ')||undefined;
+                   const describedBy=[invalid?`pc-${key}-error`:'',key==='phone'&&needsCode?'pc-phone-help':''].filter(Boolean).join(' ')||undefined;
                    return <Field key={key} className="gap-1.5" data-invalid={invalid||undefined}>
                      <FieldLabel htmlFor={'pc-'+key}>{label}</FieldLabel>
                      <Input id={'pc-'+key} type={key==='phone'?'tel':'text'} autoComplete={autoComplete}
@@ -576,7 +658,7 @@ export function Storefront(){
                    </Field>
                  })}
                </div>
-               {!atTable && <p className="pc-help" id="pc-phone-help">{CO.smsHint}</p>}
+               {!atTable && needsCode && <p className="pc-help" id="pc-phone-help">{CO.smsHint}</p>}
                <Collapsible className="pc-note" defaultOpen={!!customer.note}>
                  <CollapsibleTrigger asChild>
                    <button type="button" className="pc-link pc-note-toggle"><Plus aria-hidden/>{CO.addNote} <span>({CO.optional})</span></button>
@@ -596,15 +678,17 @@ export function Storefront(){
                </div>
              </section>
 
+             {restaurant.coupons && <CouponField coupon={coupon} wins={couponWins} lang={lang}/>}
+
              {/* Phones and tablets: the summary is folded away at the top, so the total sits right above the button. */}
              <div className="pc-form-total" aria-hidden><span>{t('total')}<small>{CO.vat}</small></span><strong>{money(payable)}</strong></div>
-             <MotionButton className="pc-submit" type="submit" disabled={busy} whileTap={{scale:0.985}} transition={spring.press}>
+             <MotionButton className="pc-submit" type="submit" disabled={busy||coupon.busy} whileTap={{scale:0.985}} transition={spring.press}>
                {busy && <Spinner/>}
                <span>{codeSending?CO.sendingCode:sending?t('sending'):CO.placeOrder}</span>
                {!busy && <span className="pc-submit-amount">{money(payable)}</span>}
              </MotionButton>
-             <p className="pc-legal">{CO.privacyLead} <a href={paths.privacy}>{CO.privacyLink}</a>.</p>
-             <a className="pc-back pc-link" href={paths.order}><ArrowLeft aria-hidden/>{CO.back}</a>
+             <p className="pc-legal">{CO.privacyLead} <a href={withTenant(paths.privacy)}>{CO.privacyLink}</a>.</p>
+             <a className="pc-back pc-link" href={withTenant(paths.order)}><ArrowLeft aria-hidden/>{CO.back}</a>
            </FieldSet>
          </form>
        </div>
@@ -645,15 +729,18 @@ export function Storefront(){
      </AnimatePresence>
    </main></ReducedMotionConfig>;
  }
- const checkout=()=>location.assign('/checkout');
+ const checkout=()=>location.assign(withTenant('/checkout'));
  const L=PAGE_TABS[(language as 'de'|'vi'|'en')]??PAGE_TABS.vi;
- const I=INFO_TEXT[lang3(language)];
+ const I=INFO_TEXT[langOf(language)];
  const dayName=(d:number)=>I.days[d];
  const dayRange=(days:number[])=>days.length>1?dayName(days[0])+'–'+dayName(days[days.length-1]):dayName(days[0]);
  const slotText=(times:string[][])=>times.map(([a,b])=>a+'–'+b).join(', ')+I.clock;
- const status=openingStatus(clock);
+ const openings=openingsOf(restaurant);
+ const status=openingStatus(clock,openings,closedOn(restaurant,clock));
  const pageView=isWide?'order':view;
- const directionsUrl='https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(restaurant.address);
+ // Thiên Long signs its pages with its full name, as on its website.
+ const footerName=isFlagship?brand.name:restaurant.name;
+ const directionsUrl=routeHref(restaurant.address);
  // Basket body, shared by the desktop column and the sheet the phone bar opens.
  const basket=(inSheet:boolean)=><>
        <header className="om-basket-head">
@@ -670,78 +757,85 @@ export function Storefront(){
            exit={{opacity:0}} transition={reduced?transition.instant:transition.fade}><Empty className="gap-3 p-0 md:p-0"><EmptyMedia variant="icon" className="om-empty-icon"><Soup/></EmptyMedia><EmptyDescription>{t('emptyCart')}</EmptyDescription></Empty></motion.div> :
          <motion.div key="items" className="om-lines" layoutScroll exit={{opacity:0}} transition={reduced?transition.instant:transition.fade}>
            <AnimatePresence mode="popLayout">
-           {lines.map(item=>{const th=thumbFor(item);const name=displayName(item);return <motion.div className="om-line" key={item.id} layout={reduced?false:'position'}
+           {lines.map(line=>{const {key,item,quantity,options,unit,regular}=line;const th=thumbFor(item);const name=displayName(item);return <motion.div className="om-line" data-plain={!th||undefined} key={key} layout={reduced?false:'position'}
              initial={reduced?false:{opacity:0,y:10}} animate={{opacity:1,y:0}}
              exit={{opacity:0,x:reduced?0:12}} transition={reduced?transition.instant:{layout:spring.reflow,y:spring.pop,opacity:transition.fade}}>
-             <img className="om-line-thumb" src={th.src} data-logo={th.logo||undefined} alt="" loading="lazy"/>
+             {th && <img className="om-line-thumb" src={th.src} data-logo={th.logo||undefined} alt="" loading="lazy"/>}
              <div className="om-line-copy">
                <strong>{name}</strong>
-               <small>{money(price(item))}{price(item)<item.price && <del>{money(item.price)}</del>}</small>
-               {notes[item.id] && <em><NotebookPen size={12} aria-hidden/>{notes[item.id]}</em>}
+               {hasChoice(item.optionGroups)
+                 ? <button type="button" className="om-line-options" onClick={()=>setDetail({item,line})}>{options.map(option=>optionName(option.name)).join(', ')||DISH_TEXT[lang].update}<PencilLine size={12} aria-hidden/></button>
+                 : options.length>0 && <small>{options.map(option=>optionName(option.name)).join(', ')}</small>}
+               <small>{money(unit)}{unit<regular && <del>{money(regular)}</del>}</small>
+               {notes[key] && <em><NotebookPen size={12} aria-hidden/>{notes[key]}</em>}
              </div>
-             <b className="om-line-total"><span className="order-amount" key={cart[item.id]}>{money(price(item)*cart[item.id])}</span></b>
-             <QuantityControl name={name} quantity={cart[item.id]} addDisabled={paused} onChange={delta=>qty(item.id,delta,cart[item.id])}/>
+             <b className="om-line-total"><span className="order-amount" key={quantity}>{money(unit*quantity)}</span></b>
+             <QuantityControl name={name} quantity={quantity} addDisabled={paused} onChange={delta=>qty(key,delta)}/>
            </motion.div>})}
            </AnimatePresence>
          </motion.div>}
          </AnimatePresence>
        </div>
        <motion.footer layout={reduced?false:"position"} transition={spring.reflow} className="om-basket-foot">
-         {promoDiscount>0 && <>
+         {discountCents>0 && <>
            <p className="om-subtotal"><span>{t('subtotal')}</span><span>{money(total)}</span></p>
-           <p className="om-saving"><span><Tag size={14} aria-hidden/>{promoPick?.promo.name}</span><b>−{money(promoDiscount)}</b></p>
+           <p className="om-saving"><span><Tag size={14} aria-hidden/>{discountName}</span><b>−{money(discountCents/100)}</b></p>
          </>}
          <div className="om-total" aria-live="polite"><b>{t('total')}</b><strong><span className="order-amount" key={payable}>{money(payable)}</span></strong></div>
          {paused
-           ? <p className="om-basket-paused" role="status"><PauseCircle size={16} aria-hidden/>{PAUSED_SHORT[lang3(language)]}</p>
+           ? <p className="om-basket-paused" role="status"><PauseCircle size={16} aria-hidden/>{DISH_TEXT[lang].paused}</p>
            : <MotionButton className="om-pay om-basket-pay" disabled={!lines.length} onClick={checkout}>
                <span>{t('checkoutPage')}</span>
                {lines.length>0 && <strong><span className="order-amount" key={payable}>{money(payable)}</span></strong>}
              </MotionButton>}
-         <p className="om-basket-note"><Store size={14} aria-hidden/>{t('pickupMode')} · {restaurant.address}</p>
+         <p className="om-basket-note"><Store size={14} aria-hidden/>{atTable?t('tableMode')+' '+tableNumber:t('pickupMode')+' · '+restaurant.address}</p>
        </motion.footer>
  </>;
+ if(shopState==='missing')return <main className="order-menu"><Empty className="om-missing"><EmptyHeader><EmptyMedia variant="icon"><Store/></EmptyMedia><EmptyTitle role="status">{NO_SHOP[lang]}</EmptyTitle></EmptyHeader></Empty></main>;
  return <ReducedMotionConfig><div className="order-menu">
+   {!isFlagship && <SiteNotices language={lang}/>}
    <header className="om-bar">
      <div className="om-wrap">
-       <Button variant="secondary" size="icon" asChild><a href="/" aria-label={restaurant.name}><ArrowLeft/></a></Button>
+       {isFlagship
+         ? <Button variant="secondary" size="icon" asChild><a href={withTenant('/')} aria-label={restaurant.name}><ArrowLeft/></a></Button>
+         : <strong className="om-bar-name">{restaurant.name}</strong>}
        <div className="om-bar-actions">
          <LanguagePicker/>
-         <a className="om-account" href="/konto/" aria-label={L.account}><User size={20}/></a>
+         <a className="om-account" href={withTenant('/konto/')} aria-label={L.account}><User size={20}/></a>
        </div>
      </div>
    </header>
    <nav className="om-pagetabs">
      <div className="om-wrap">
        <button type="button" className={view==='order'?'is-active':undefined} aria-current={view==='order'||undefined} onClick={()=>setView('order')}>{L.order}</button>
-       <button type="button" className={view==='address'?'is-active':undefined} aria-current={view==='address'||undefined} onClick={()=>setView('address')}>{L.address}</button>
-       <button type="button" className={view==='hours'?'is-active':undefined} aria-current={view==='hours'||undefined} onClick={()=>setView('hours')}>{L.hours}</button>
+       {(restaurant.address || restaurant.phone) && <button type="button" className={view==='address'?'is-active':undefined} aria-current={view==='address'||undefined} onClick={()=>setView('address')}>{L.address}</button>}
+       {openings.length>0 && <button type="button" className={view==='hours'?'is-active':undefined} aria-current={view==='hours'||undefined} onClick={()=>setView('hours')}>{L.hours}</button>}
      </div>
    </nav>
    {pageView==='address' && <section className="om-panel"><div className="om-wrap"><div className="om-infocard">
      <h2>{L.address}</h2>
-     <p className="om-infoline"><MapPin size={18}/>{restaurant.address}</p>
-     <p className="om-infoline"><Phone size={18}/><a href={brand.phoneHref}>{brand.phone}</a></p>
-     <a className="om-infobtn" href={directionsUrl} target="_blank" rel="noopener noreferrer">{L.directions}</a>
+     {restaurant.address && <p className="om-infoline"><MapPin size={18}/>{restaurant.address}</p>}
+     {restaurant.phone && <p className="om-infoline"><Phone size={18}/><a href={phoneHref(restaurant.phone)}>{restaurant.phone}</a></p>}
+     {restaurant.address && <a className="om-infobtn" href={directionsUrl} target="_blank" rel="noopener noreferrer">{L.directions}</a>}
    </div></div></section>}
    {pageView==='hours' && <section className="om-panel"><div className="om-wrap"><div className="om-infocard">
      <h2>{L.hours}</h2>
-     <div className="om-hours">{brand.openings.map(o=>{const label=dayRange(o.days);return <div key={label}><span>{label}</span><span>{slotText(o.times)}</span></div>;})}</div>
+     <div className="om-hours">{openings.map(o=>{const label=dayRange(o.days);return <div key={label}><span>{label}</span><span>{slotText(o.times)}</span></div>;})}</div>
    </div></div></section>}
    {pageView==='order' && <>
-   {!query.trim() && <section className="om-showcase" aria-label={restaurant.name}>
-     <div className="om-poster">
-       {POSTER.map((src,index)=><img key={src} src={src} alt="" loading={index<2?'eager':'lazy'}/>)}
-     </div>
+   {!query.trim() && restaurant.name && <section className="om-showcase" data-plain={gallery.length<4||undefined} aria-label={restaurant.name}>
+     {gallery.length>=4 && <div className="om-poster">
+       {gallery.map((src,index)=><img key={src} src={src} alt="" loading={index<2?'eager':'lazy'}/>)}
+     </div>}
      <div className="om-info">
        <div className="om-info-head">
-         <span className="om-hp-logo"><img src="/restaurant/logo-thien-long-tile.svg" alt=""/></span>
+         <ShopLogo src={restaurant.logo} name={restaurant.name}/>
          <div className="om-info-brand">
            <h2>{restaurant.name}</h2>
-           <a href={directionsUrl} target="_blank" rel="noopener noreferrer"><MapPin size={15}/>{restaurant.address}</a>
+           {restaurant.address && <a href={directionsUrl} target="_blank" rel="noopener noreferrer"><MapPin size={15}/>{restaurant.address}</a>}
          </div>
        </div>
-       <div className="om-info-today">
+       {openings.length>0 && <><div className="om-info-today">
          <span className="om-info-label">{I.today}</span>
          <strong>{status.slots.length?slotText(status.slots):I.closedToday}</strong>
          {status.slots.length>0 && <span className="om-info-status" data-open={status.open||undefined}>
@@ -749,32 +843,32 @@ export function Storefront(){
          </span>}
        </div>
        <div className="om-info-hours" role="list" aria-label={L.hours}>
-         {brand.openings.map(o=>{const label=dayRange(o.days);return <div role="listitem" key={label} data-today={o.days.includes(status.day)||undefined}>
+         {openings.map(o=>{const label=dayRange(o.days);return <div role="listitem" key={label} data-today={o.days.includes(status.day)||undefined}>
            <span>{label}</span><span>{slotText(o.times)}</span>
          </div>;})}
-       </div>
+       </div></>}
        <div className="om-info-actions">
-         <a href={brand.phoneHref}><Phone size={16}/>{I.call}</a>
-         <a href={directionsUrl} target="_blank" rel="noopener noreferrer"><MapPin size={16}/>{L.directions}</a>
+         {restaurant.phone && <a href={phoneHref(restaurant.phone)}><Phone size={16}/>{I.call}</a>}
+         {restaurant.address && <a href={directionsUrl} target="_blank" rel="noopener noreferrer"><MapPin size={16}/>{L.directions}</a>}
        </div>
      </div>
    </section>}
-   {!query.trim() && <section className="om-hero-promo">
+   {!query.trim() && restaurant.name && <section className="om-hero-promo">
      <div className="om-hp-text">
-       <span className="om-hp-logo"><img src="/restaurant/logo-thien-long-tile.svg" alt=""/></span>
+       <ShopLogo src={restaurant.logo} name={restaurant.name}/>
        <div className="om-hp-brand">
          <h2 className="om-hp-title">{restaurant.name}</h2>
-         <p className="om-hp-sub"><MapPin size={15}/>{restaurant.address}</p>
+         {restaurant.address && <p className="om-hp-sub"><MapPin size={15}/>{restaurant.address}</p>}
        </div>
      </div>
-     <div className="om-hp-media"><img src={photos.sushi} alt="" loading="eager"/>
+     {heroPhoto && <div className="om-hp-media"><img src={heroPhoto} alt="" loading="eager"/>
        {/* Phones: the paused notice sits on top of the photo, the first thing a guest sees. */}
-       {paused && <div className="om-hp-notice" role="status"><PauseCircle size={16} aria-hidden/><span>{t('orderingPaused')}</span></div>}
-     </div>
+       {notice && <div className="om-hp-notice" role="status"><NoticeIcon size={16} aria-hidden/><span>{notice}</span></div>}
+     </div>}
    </section>}
    {/* Wide screens show the banner under the poster; phones show it here only while a search hides the hero. */}
-   {paused && (isWide || !!query.trim()) && <div className="om-banner" role="status"><PauseCircle size={17}/><span>{t('orderingPaused')}</span></div>}
-   {!query.trim() && groups.length>0 && <div className="om-phototiles">
+   {notice && (isWide || !!query.trim() || !heroPhoto) && <div className="om-banner" role="status"><NoticeIcon size={17} aria-hidden/><span>{notice}</span></div>}
+   {isFlagship && !query.trim() && groups.length>0 && <div className="om-phototiles">
      {PHOTO_TILES.map(pt=>{const g=groups.find(x=>x.id===pt.id);if(!g)return null;return (
        <button type="button" key={pt.id} className="om-phototile" aria-label={groupTitle(pt.id)} onClick={()=>jumpToGroup(g.index)}>
          <img src={pt.img} alt=""/>
@@ -810,8 +904,8 @@ export function Storefront(){
                <h3>{categoryLabel(section.name)}</h3><Badge variant="secondary">{section.foods.length}</Badge>
              </div>}
              <div className="om-grid">
-               {section.foods.map(item=>{const th=thumbFor(item);return <MenuDish key={item.id} item={item} quantity={cart[item.id]??0}
-                 thumbSrc={th.src} thumbLogo={th.logo} eager={group.index===0} paused={paused} onChange={qty} onOpen={setDetail}/>})}
+               {section.foods.map(item=>{const th=thumbFor(item);return <MenuDish key={item.id} item={item} quantity={inCart.get(item.id)??0}
+                 thumbSrc={th?.src??''} thumbLogo={!!th?.logo} eager={group.index===0} paused={paused} onChange={qty} onOpen={openDish}/>})}
              </div>
            </div>)}
          </section>)}
@@ -823,15 +917,16 @@ export function Storefront(){
    </>}
    <footer className="om-footer">
      <div className="om-wrap">
-       <img className="om-footer-logo" src="/restaurant/logo-thien-long.svg" alt=""/>
-       <strong>{brand.name}</strong>
-       <p>{restaurant.address} · <a href={brand.phoneHref}>{brand.phone}</a></p>
+       {isFlagship && <img className="om-footer-logo" src={LOGO_PLACEHOLDER} alt=""/>}
+       <strong>{footerName}</strong>
+       <p>{restaurant.address}{restaurant.phone && <> · <a href={phoneHref(restaurant.phone)}>{restaurant.phone}</a></>}</p>
        <nav className="om-footer-links">
-         <a href={paths.contact}>Kontakt</a><span aria-hidden>·</span>
-         <a href={paths.imprint}>Impressum</a><span aria-hidden>·</span>
-         <a href={paths.privacy}>Datenschutz</a>
+         {restaurant.reservations && <><a href={withTenant(paths.reserve)}>{L.reserve}</a><span aria-hidden>·</span></>}
+         <a href={withTenant(paths.contact)}>Kontakt</a><span aria-hidden>·</span>
+         <a href={withTenant(paths.imprint)}>Impressum</a><span aria-hidden>·</span>
+         <a href={withTenant(paths.privacy)}>Datenschutz</a>
        </nav>
-       <small>© {new Date().getFullYear()} {brand.name}</small>
+       <small>© {new Date().getFullYear()} {footerName}</small>
        <a className="om-powered" href="https://timmo.com.vn" target="_blank" rel="noopener noreferrer">Powered by <b>Timmo Booking</b></a>
      </div>
    </footer>
@@ -842,7 +937,7 @@ export function Storefront(){
      transition={reduced?transition.instant:spring.toast}>
      <Button className="om-pay" onClick={()=>setCartOpen(true)} aria-haspopup="dialog" aria-expanded={cartOpen}>
        <span className="om-mobile-count"><ShoppingBag size={17} aria-hidden/><span className="order-amount" key={count}>{count}</span></span>
-       {VIEW_CART[lang3(language)]}
+       {VIEW_CART[langOf(language)]}
        <strong><span className="order-amount" key={payable}>{money(payable)}</span></strong>
      </Button>
    </motion.footer>}
@@ -861,38 +956,19 @@ export function Storefront(){
      </motion.div>
    </motion.div>}
    </AnimatePresence>
-   {detail && (()=>{
-     const dname=localize(detail,'name',language);
-     const ddesc=localize(detail,'description',language);
-     const heat=spiceOf(detail);
-     const inCart=cart[detail.id]??0;
-     const showImg=hasPhoto(detail);
-     const saving=price(detail)<detail.price;
-     return <div className="om-sheet" role="dialog" aria-modal="true" aria-label={dname}
-       onPointerDown={event=>{if(event.target===event.currentTarget)setDetail(null)}}>
-       <div className="om-sheet-card">
-         <button type="button" className="om-sheet-x" onClick={()=>setDetail(null)} aria-label={t('close')}>✕</button>
-         <div className={'om-sheet-media'+(showImg?'':' is-logo')}>
-           <img src={showImg?detail.image:LOGO_PLACEHOLDER} alt="" onError={event=>{event.currentTarget.style.visibility='hidden'}}/>
-         </div>
-         <div className="om-sheet-body">
-           <h2 className="om-sheet-title">{dname}</h2>
-           {heat>0 && <div className="om-sheet-heat">
-             <span className="om-heat-chip">{'🌶️'.repeat(Math.min(heat,3))} {spiceLabel(heat,language)}</span>
-             <p className="om-heat-note">{HEAT_NOTE[lang3(language)]}</p>
-           </div>}
-           {ddesc && <p className="om-sheet-desc">{ddesc}</p>}
-         </div>
-         <div className="om-sheet-foot">
-           <div className="om-sheet-price"><strong>{money(price(detail))}</strong>{saving && <del>{money(detail.price)}</del>}</div>
-           {paused
-             ? <span className="om-sheet-paused">{PAUSED_SHORT[lang3(language)]}</span>
-             : inCart>0
-               ? <QuantityControl name={dname} quantity={inCart} onChange={delta=>qty(detail.id,delta,inCart)}/>
-               : <button type="button" className="om-sheet-add" onClick={()=>qty(detail.id,1,0)}>{t('add')} · {money(price(detail))}</button>}
-         </div>
-       </div>
-     </div>;
-   })()}
+   {detail && <DishSheet key={detail.line?.key??detail.item.id} item={detail.item} line={detail.line} language={language} paused={paused}
+     image={hasPhoto(detail.item)?{src:detail.item.image,logo:false}:placeholder?{src:placeholder,logo:true}:null}
+     inCart={cart[lineKey(detail.item.id,presetOptions(detail.item.optionGroups))]??0}
+     onStep={delta=>qty(lineKey(detail.item.id,presetOptions(detail.item.optionGroups)),delta)}
+     onAdd={(options,quantity)=>{
+       const key=lineKey(detail.item.id,options),from=detail.line?.key;
+       setCart(({...next})=>{
+         if(from)delete next[from];
+         next[key]=Math.min(MAX_QUANTITY,(next[key]??0)+quantity);
+         return next;
+       });
+       if(from)setNotes(({[from]:note,...rest})=>note?{...rest,[key]:rest[key]??note}:rest);
+       setDetail(null);
+     }} onClose={()=>setDetail(null)}/>}
  </div></ReducedMotionConfig>
 }

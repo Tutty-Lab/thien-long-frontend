@@ -1,8 +1,10 @@
 // Orders placed from this browser, so a guest can see them on /konto/ without an account.
 // Only ids/summaries are kept locally; live status comes from the public `order` endpoint.
-export type MyOrder = {id: string; total: number; at: number; items: {name: string; quantity: number}[]};
+import {tenantKey} from './tenant';
 
-const KEY = 'tl_my_orders';
+export type MyOrder = {id: string; number?: number; total: number; at: number; items: {name: string; quantity: number; options?: string[]}[]};
+
+const KEY = tenantKey('tl_my_orders');
 const MAX = 30;
 
 export function readMyOrders(): MyOrder[] {

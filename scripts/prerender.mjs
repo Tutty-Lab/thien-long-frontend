@@ -1,6 +1,6 @@
 // Runs after `vite build`. Writes one finished HTML file per public page, so that Google and link previews
 // see texts, titles and structured data without running JavaScript. Also writes sitemap.xml, robots.txt, 404.html
-// and app.html (the empty shell for /checkout and /admin).
+// app.html (the empty shell for /checkout, /konto, /admin, /superadmin and /bep) and shop-shell.html (for every page of another shop).
 import {mkdir, readFile, rm, writeFile} from 'node:fs/promises';
 import {dirname, join} from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
@@ -86,8 +86,15 @@ for (const path of routes) {
 await write('menu/index.html', orderHead); // old address of the order app, canonical is /online-bestellen/
 await write('404.html', pageHtml('/404'));
 await write('blog-shell.html',fill(emptyTitle));
+// functions/_middleware.ts puts the shop's own <head> in the place of the comment.
+let shell = fill('<!--shop-->');
+for (const own of ['<link rel="icon" type="image/svg+xml" href="/favicon.svg"/>', '<link rel="manifest" href="/manifest.webmanifest"/>']) {
+  if (shell.split(own).length !== 2) throw new Error(`index.html must contain ${own} exactly once`);
+  shell = shell.replace(own, '');
+}
+await write('shop-shell.html', shell);
 await write('app.html', fill(`${emptyTitle}<meta name="robots" content="noindex"/>`));
 await write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${routes.map(path => { const {post} = pageInfo(path); return `  <url><loc>${siteUrl}${path}</loc>${post ? `<lastmod>${post.updated}</lastmod>` : ''}</url>`; }).join('\n')}\n</urlset>\n`);
-await write('robots.txt', `User-agent: *\nDisallow: /admin\nDisallow: /checkout\nDisallow: /api/\n\nSitemap: ${siteUrl}/sitemap.xml\n`);
+await write('robots.txt', `User-agent: *\nDisallow: /admin\nDisallow: /superadmin\nDisallow: /bep\nDisallow: /checkout\nDisallow: /api/\n\nSitemap: ${siteUrl}/sitemap.xml\n`);
 await rm(serverBuild, {recursive: true});
 console.log(`Prerendered ${routes.length} pages for ${siteUrl}`);

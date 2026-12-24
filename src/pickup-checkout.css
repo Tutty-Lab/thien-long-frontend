@@ -49,7 +49,7 @@
 .pc-option { position: relative; display: grid; grid-template-columns: 20px minmax(0,1fr) auto; align-items: start; gap: 12px; padding: 16px; cursor: pointer; transition: background .12s ease; }
 .pc-option + .pc-option { border-top: 1px solid var(--pc-field); }
 .pc-option:hover { background: #fbfaf8; }
-.pc-option[data-checked] { background: #fdf6f2; box-shadow: inset 0 0 0 1px var(--om-accent); }
+.pc-option[data-checked] { background: color-mix(in srgb, var(--om-accent) 5%, #fff); box-shadow: inset 0 0 0 1px var(--om-accent); }
 .pc-option input { position: absolute; opacity: 0; pointer-events: none; }
 .pc-option:has(input:focus-visible) { outline: 2px solid var(--om-accent); outline-offset: -2px; }
 .pc-radio { width: 18px; height: 18px; margin-top: 2px; border: 1.5px solid #b7aea5; border-radius: 50%; background: #fff; transition: border .12s ease; }
@@ -66,7 +66,7 @@
 .pc-fields input { height: 48px; padding-inline: 14px; }
 .pickup-checkout textarea { padding: 12px 14px; }
 .pc-fields input::placeholder, .pickup-checkout textarea::placeholder { color: #a8a29e; }
-.pc-fields input:focus-visible, .pickup-checkout textarea:focus-visible { border-color: var(--om-accent); box-shadow: 0 0 0 3px #c0532e1f; outline: none; }
+.pc-fields input:focus-visible, .pickup-checkout textarea:focus-visible { border-color: var(--om-accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--om-accent) 12%, transparent); outline: none; }
 .pc-fields input[aria-invalid] { border-color: var(--pc-error); }
 .pc-fields input[aria-invalid]:focus-visible { box-shadow: 0 0 0 3px #c2382f1f; }
 .pc-error { font-size: 13px; color: var(--pc-error); }
@@ -76,6 +76,27 @@
 .pc-note-toggle[data-state=open] svg { transform: rotate(45deg); }
 .pc-note-toggle svg { transition: transform .15s ease; }
 .pc-note textarea { display: block; margin-top: 10px; }
+
+/* Closed for now, or a coupon, or a pickup time */
+.order-menu .pc-closed { display: flex; align-items: flex-start; gap: 10px; margin-top: 28px; padding: 13px 16px; border: 1px solid #f1e3bd; border-radius: 12px; background: #fdf6e3; color: #7a581a; font-size: 14px; line-height: 1.45; }
+.pc-closed svg { flex: none; width: 18px; height: 18px; margin-top: 1px; color: #c58a1a; }
+.pc-fields.pc-time { margin-top: 14px; grid-template-columns: repeat(2,minmax(0,1fr)); }
+.pc-time label { display: grid; gap: 6px; }
+.pc-time [data-slot=native-select-wrapper] { width: 100%; }
+.pc-time select { height: 48px; padding-inline: 14px; border: 1px solid var(--pc-field); border-radius: 10px; background: #fff; box-shadow: none; color: var(--om-ink); font-size: 15px; }
+.pc-time select:focus-visible { border-color: var(--om-accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--om-accent) 12%, transparent); }
+.pc-coupon { margin-top: 24px; }
+.pc-coupon-row { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 10px; }
+.pc-coupon-row input { height: 48px; padding-inline: 14px; border: 1px solid var(--pc-field); border-radius: 10px; background: #fff; box-shadow: none; font-size: 15px; text-transform: uppercase; }
+.pc-coupon-row input::placeholder { text-transform: none; }
+.pc-coupon-row input:focus-visible { border-color: var(--om-accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--om-accent) 12%, transparent); }
+.pc-coupon-row button { height: 48px; padding-inline: 18px; border-radius: 10px; }
+.pc-coupon .pc-error { margin-top: 8px; }
+.pc-coupon-set { display: flex; align-items: center; gap: 9px; width: fit-content; max-width: 100%; padding: 6px 6px 6px 14px; border-radius: 10px; background: #e8f4ed; color: #1f6a43; font-size: 14px; }
+.pc-coupon-set[data-off] { background: #f3efea; color: var(--om-muted); }
+.pc-coupon-set svg { width: 16px; height: 16px; flex: none; }
+.pc-coupon-set b { overflow-wrap: anywhere; }
+.pc-coupon-set button { display: grid; place-items: center; width: 36px; height: 36px; border: 0; border-radius: 8px; background: none; color: inherit; }
 
 .pc-paybox { display: flex; align-items: flex-start; gap: 12px; padding: 14px 16px; border: 1px solid var(--pc-line); border-radius: 12px; background: #faf9f7; }
 .pc-paybox svg { width: 18px; height: 18px; margin-top: 2px; color: var(--om-muted); flex: none; }
@@ -92,7 +113,7 @@
 .pc-submit-amount { font-weight: 600; opacity: .9; }
 .pc-submit-amount::before { content: "·"; margin-right: 10px; opacity: .7; }
 .pc-form-total { display: none; }
-.pc-legal { margin-top: 12px; font-size: 12.5px; line-height: 1.5; color: var(--om-muted); }
+.order-menu .pc-legal { margin-top: 12px; font-size: 12.5px; line-height: 1.5; color: var(--om-muted); }
 .pc-legal a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
 .pc-back { margin-top: 24px; }
 
@@ -106,6 +127,10 @@
 .pc-item-thumb img { width: 100%; height: 100%; border-radius: 9px; object-fit: cover; }
 .pc-item-thumb img[data-logo] { object-fit: contain; padding: 10px; background: #f6f1ec; }
 .pc-item-thumb b { position: absolute; top: -8px; right: -8px; display: grid; place-items: center; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; background: #6b6560; color: #fff; font-size: 12px; font-weight: 650; }
+/* A shop without a logo has no picture for its dishes: only the number stays. */
+.pc-item[data-plain] { grid-template-columns: 26px minmax(0,1fr) auto; }
+.pc-item[data-plain] .pc-item-thumb { width: auto; height: auto; border: 0; background: none; }
+.pc-item[data-plain] .pc-item-thumb b { position: static; }
 .pc-item-copy { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; padding-top: 2px; }
 .pc-item-name { font-size: 14.5px; font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; }
 .pc-item-meta { margin-top: 2px; font-size: 13px; color: var(--om-muted); }
@@ -145,7 +170,7 @@
 .pc-otp-cells { position: relative; display: grid; grid-template-columns: repeat(6,1fr); gap: 8px; max-width: 320px; margin: 24px auto 0; cursor: text; }
 .pc-otp-cells input { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; border: 0; opacity: 0; font-size: 16px; caret-color: transparent; cursor: text; }
 .pc-otp-cells span { display: grid; place-items: center; height: 54px; border: 1px solid var(--pc-field); border-radius: 10px; background: #fff; font-size: 22px; font-weight: 650; transition: border-color .12s ease, box-shadow .12s ease; }
-.pc-otp-cells:focus-within span[data-current] { border-color: var(--om-accent); box-shadow: 0 0 0 3px #c0532e1f; }
+.pc-otp-cells:focus-within span[data-current] { border-color: var(--om-accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--om-accent) 12%, transparent); }
 .pc-otp-cells:focus-within span[data-current]:not([data-filled])::after { content: ""; width: 1.5px; height: 22px; background: var(--om-ink); animation: pc-caret 1s steps(1) infinite; }
 .pc-otp-cells[data-error] span { border-color: var(--pc-error); }
 .pc-otp-cells[data-busy] span { color: var(--om-muted); }
@@ -165,6 +190,16 @@
 .pc-done-head + .pc-box { margin-top: 28px; }
 .pc-box h2 { font-size: 16px; font-weight: 650; }
 .pc-box > p { margin-top: 4px; font-size: 14px; line-height: 1.5; color: var(--om-muted); }
+/* What became of the order */
+.pc-status { display: flex; align-items: flex-start; gap: 14px; }
+.pc-status > svg { flex: none; width: 26px; height: 26px; margin-top: 1px; color: #b7791f; }
+.pc-status h2 { font-size: 18px; }
+.pc-box.pc-status p { margin-top: 3px; font-size: 14px; line-height: 1.5; color: var(--om-muted); }
+.pc-status[data-status=new] { border-color: #f1e3bd; background: #fdf8ea; }
+.pc-status:is([data-status=preparing],[data-status=ready],[data-status=done]) { border-color: #bfe0cd; background: #f0f9f4; }
+.pc-status:is([data-status=preparing],[data-status=ready],[data-status=done]) > svg { color: #2f8a5b; }
+.pc-status[data-status=cancelled] { border-color: #f2cbc7; background: #fdf3f2; }
+.pc-status[data-status=cancelled] > svg { color: var(--pc-error); }
 .pc-details { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 18px 24px; margin-top: 14px; }
 .pc-details dt { font-size: 13.5px; font-weight: 600; }
 .pc-details dd { margin-top: 4px; font-size: 14px; line-height: 1.5; color: var(--om-muted); overflow-wrap: anywhere; white-space: pre-wrap; }
@@ -201,6 +236,10 @@
   .pc-form-total strong { font-size: 22px; font-weight: 700; letter-spacing: -.02em; }
   .pc-form-total + .pc-submit { margin-top: 16px; }
   .pc-submit-amount { display: none; }
+}
+@media (max-width: 743px) {
+  /* iPhones zoom in on a field whose text is smaller than this. */
+  .pickup-checkout :is(input, select, textarea) { font-size: 16px; }
 }
 @media (max-width: 560px) {
   .pc-header-in { height: 60px; padding: 0 16px; }

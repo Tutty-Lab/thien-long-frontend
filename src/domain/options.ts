@@ -1,11 +1,11 @@
 // Mirror of server/options.ts — option-group types + pricing used by the storefront picker.
-export type Option={id:string;name:string;price_cents:number};
+export type Option={id:string;name:string;price_cents:number;soldOut?:boolean;/** When it returns, if the shop said so. */backAt?:string};
 export type OptionGroup={id:string;name:string;minSelect:number;maxSelect:number;options:Option[]};
 export type PricedOptions={surchargeCents:number;snapshot:Option[]};
 
 export function priceOptions(groups:OptionGroup[],selected:string[]):PricedOptions|{error:string}{
  const chosen=new Set(selected);
- const validIds=new Set(groups.flatMap(g=>g.options.map(o=>o.id)));
+ const validIds=new Set(groups.flatMap(g=>g.options.filter(o=>!o.soldOut).map(o=>o.id)));
  for(const id of selected)if(!validIds.has(id))return {error:'Lựa chọn không hợp lệ'};
  let surchargeCents=0;const snapshot:Option[]=[];
  for(const g of groups){
