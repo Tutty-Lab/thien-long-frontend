@@ -1,24 +1,29 @@
-import {Dialog,DialogTrigger,DialogContent,DialogTitle} from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import {useEffect, useRef, useState} from 'react';
 import {useTranslation} from 'react-i18next';
-import {ChevronLeft, ChevronRight, Tag, ListFilter} from 'lucide-react';
+import {ChevronLeft, ChevronRight, Tag} from 'lucide-react';
 import {motion, useReducedMotion} from 'motion/react';
 import {useMotionTokens} from '@animate-ui/react/utils/motion';
 
 type Category = {name:string; index:number};
 
-export function CategoryRail({sections,label}:{sections:Category[];label:(name:string)=>string}) {
+export function CategoryRail({sections,label,mode='spy',active,onSelect}:{
+  sections:Category[]; label:(name:string)=>string;
+  mode?:'spy'|'select'; active?:string; onSelect?:(category:Category)=>void;
+}) {
   const {t}=useTranslation();
   const {spring}=useMotionTokens();
   const reduced=useReducedMotion();
   const behavior=reduced?'instant':'smooth';
-  const [open,setOpen]=useState(false);
   const rail=useRef<HTMLElement>(null);
-  const [current,setCurrent]=useState(sections[0].name);
+  const [spyCurrent,setSpyCurrent]=useState(sections[0].name);
+  // In "select" mode (mobile) the active tab is controlled by the parent and only that group renders,
+  // so there is no scroll-spy; in "spy" mode (desktop) it follows the scroll position.
+  const current=mode==='select'?(active??sections[0].name):spyCurrent;
   const target=useRef<HTMLElement|null>(null);
 
   useEffect(()=>{
+    if(mode==='select') return;
     const nodes=Array.from(document.querySelectorAll<HTMLElement>('.om-catalog [data-category]'));
     let timer:number;
     const sync=()=>{
@@ -28,7 +33,7 @@ export function CategoryRail({sections,label}:{sections:Category[];label:(name:s
         if(node.getBoundingClientRect().top>threshold) break;
         active=node;
       }
-      if(active) setCurrent(active.dataset.category!);
+      if(active) setSpyCurrent(active.dataset.category!);
     };
     // Hold the selected tab while smooth scrolling crosses intermediate sections.
     const finish=()=>{
@@ -53,18 +58,24 @@ export function CategoryRail({sections,label}:{sections:Category[];label:(name:s
       window.removeEventListener('wheel',interrupt);
       window.removeEventListener('touchstart',interrupt);
     };
-  },[sections]);
+  },[sections,mode]);
 
   useEffect(()=>{
     const nav=rail.current;
-    const active=nav?.querySelector<HTMLElement>('[aria-current=true]');
-    if(nav && active) nav.scrollTo({left:active.offsetLeft-(nav.clientWidth-active.offsetWidth)/2,behavior});
+    const activeTab=nav?.querySelector<HTMLElement>('[aria-current=true]');
+    if(nav && activeTab) nav.scrollTo({left:activeTab.offsetLeft-(nav.clientWidth-activeTab.offsetWidth)/2,behavior});
   },[current,behavior,sections]);
 
-  const jump=({name,index}:Category)=>{
+  const jump=(category:Category)=>{
+    const {name,index}=category;
+    if(mode==='select'){
+      onSelect?.(category);
+      requestAnimationFrame(()=>document.getElementById('category-'+index)?.scrollIntoView({behavior,block:'start'}));
+      return;
+    }
     const section=document.getElementById('category-'+index);
     if(!section) return;
-    setCurrent(name);
+    setSpyCurrent(name);
     target.current=section;
     section.scrollIntoView({behavior});
   };
@@ -72,16 +83,20 @@ export function CategoryRail({sections,label}:{sections:Category[];label:(name:s
     const nav=rail.current;
     if(nav) nav.scrollBy({left:direction*nav.clientWidth*.75,behavior});
   };
+  // The ‹ › buttons only appear when the tabs don't fit (phones); on wide screens every tab is visible.
+  const [overflowing,setOverflowing]=useState(false);
+  useEffect(()=>{
+    const nav=rail.current;
+    if(!nav) return;
+    const check=()=>setOverflowing(nav.scrollWidth>nav.clientWidth+1);
+    const observer=new ResizeObserver(check);
+    observer.observe(nav);
+    nav.querySelectorAll('button').forEach(tab=>observer.observe(tab));
+    check();
+    return ()=>observer.disconnect();
+  },[sections]);
   return <div className="om-navigation">
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild><Button variant="outline" size="icon" className="om-index" aria-label={t('categories')}><ListFilter/></Button></DialogTrigger>
-      <DialogContent aria-describedby={undefined} className="om-category-picker">
-        <DialogTitle>{t('categories')}</DialogTitle>
-        <div>{sections.map(section=><Button key={section.name} variant={current===section.name?'secondary':'ghost'}
-          onClick={()=>{setOpen(false);jump(section)}}>{label(section.name)}</Button>)}</div>
-      </DialogContent>
-    </Dialog>
-    <Button variant="ghost" onClick={()=>slide(-1)} aria-label={t('previousCategories')}><ChevronLeft size={19}/></Button>
+    {overflowing && <Button variant="ghost" onClick={()=>slide(-1)} aria-label={t('previousCategories')}><ChevronLeft size={19}/></Button>}
     <motion.nav ref={rail} layoutScroll aria-label={t('categories')} className="om-tabs">
       {sections.map(section=><Button variant="ghost" key={section.name} aria-current={current===section.name?'true':undefined}
         onClick={()=>jump(section)}>
@@ -90,6 +105,6 @@ export function CategoryRail({sections,label}:{sections:Category[];label:(name:s
           layoutId={reduced?undefined:'active-category'} transition={spring.selection}/>}
       </Button>)}
     </motion.nav>
-    <Button variant="ghost" onClick={()=>slide(1)} aria-label={t('nextCategories')}><ChevronRight size={19}/></Button>
+    {overflowing && <Button variant="ghost" onClick={()=>slide(1)} aria-label={t('nextCategories')}><ChevronRight size={19}/></Button>}
   </div>;
 }
