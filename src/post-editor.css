@@ -99,7 +99,7 @@
   padding: 3px;
   gap: 2px;
   border-radius: 999px;
-  background: #eff4f3;
+  background: var(--ui-muted);
 }
 .post-languages [data-slot='toggle-group-item'] {
   border-radius: 999px !important;
@@ -111,7 +111,7 @@
 .post-languages [data-state='on'] {
   background: white;
   color: var(--primary);
-  box-shadow: 0 1px 4px #21392f1f;
+  box-shadow: 0 1px 4px #3a251c1f;
 }
 .post-preview {
   background: white;
@@ -123,7 +123,7 @@
   overscroll-behavior: contain;
 }
 .post-preview .studio-row {
-  background: #f8faf9;
+  background: #fbf9f7;
 }
 .post-preview .live-article {
   padding-top: 22px;

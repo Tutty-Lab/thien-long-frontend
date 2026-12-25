@@ -1,3 +1,4 @@
+import { apiUrl } from './lib/tenant';
 import {rateLimitMessage} from '@/lib/feedback';
 import { clearFormError, formError } from '@/lib/feedback';
 import { Label } from '@/components/ui/label';
@@ -60,7 +61,7 @@ export function ContactForm({ c, language }: PageProps) {
               clearFormError();
               set('busy');
               try {
-                const r = await fetch('/api/index?action=contact', {
+                const r = await fetch(apiUrl('contact'), {
                   method: 'POST',
                   headers: { 'Content-Type': 'application/json' },
                   body: JSON.stringify(x.data),

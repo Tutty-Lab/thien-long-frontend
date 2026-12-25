@@ -1,3 +1,4 @@
+import { apiUrl } from './lib/tenant';
 import {rateLimitMessage} from '@/lib/feedback';
 import { clearFormError, formError } from '@/lib/feedback';
 import { Label } from '@/components/ui/label';
@@ -10,37 +11,45 @@ import { useEffect, useState, useRef } from 'react';
 import { track } from './consent';
 import type { PageProps } from './site-parts';
 import type { Slots } from './domain/reservations-contract';
+import { bookedTableHref, type BookedTable } from './lib/booked-table';
+import { uuid } from './lib/uuid';
 export function BookingForm({ c, language }: PageProps) {
   const f = c.form;
   const [date, day] = useState(''),
     [at, choose] = useState(''),
     [info, set] = useState<Slots & { date: string }>(),
     [busy, wait] = useState(false),
-    [sent, confirm] = useState(''),
+    [sent, confirm] = useState<BookedTable>(),
     [retry, reload] = useState(0);
   const key = useRef('');
   const today = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Berlin' });
-  const [submit, done, unavailable] = {
+  const [submit, done, unavailable, dishes, dishesHint] = {
     de: [
       'Reservierung anfragen',
       'Anfrage eingegangen. Bitte warten Sie auf unsere Bestätigung.',
       'Bitte prüfen Sie Ihre Angaben und wählen Sie eine verfügbare Uhrzeit.',
+      'Gerichte vorbestellen',
+      'Wenn Sie möchten, wählen Sie Ihre Gerichte schon jetzt. Bezahlt wird im Restaurant.',
     ],
     en: [
       'Request a table',
       'Request received. Please wait for confirmation.',
       'Check your details and select an available time.',
+      'Choose your dishes',
+      'If you like, you can choose your dishes now. You pay at the restaurant.',
     ],
     vi: [
       'Gửi yêu cầu đặt bàn',
       'Đã nhận yêu cầu. Vui lòng chờ nhà hàng xác nhận.',
       'Kiểm tra thông tin và chọn khung giờ còn chỗ.',
+      'Chọn món cho bàn này',
+      'Bạn có thể chọn món luôn từ bây giờ. Trả tiền tại nhà hàng.',
     ],
   }[language];
   useEffect(() => {
     let current = true;
     choose('');
-    fetch('/api/index?action=reservation-availability&date=' + (date || today))
+    fetch(apiUrl('reservation-availability&date=' + (date || today)))
       .then((r) => (r.ok ? r.json() : undefined))
       .then((x) => {
         if (current) set(x ? { ...x, date: date || today } : undefined);
@@ -54,9 +63,19 @@ export function BookingForm({ c, language }: PageProps) {
   }, [date, today, retry]);
   if (sent)
     return (
-      <p role="status">
-        {done} #{sent.slice(0, 8)}
-      </p>
+      <div className="booking-sent">
+        <p role="status">
+          {done} #{sent.id.slice(0, 8)}
+        </p>
+        {info?.preorder && (
+          <>
+            <p>{dishesHint}</p>
+            <Button asChild>
+              <a className="rh-button" href={bookedTableHref(sent)}>{dishes}</a>
+            </Button>
+          </>
+        )}
+      </div>
     );
   if (!info) return null;
   const slots = date && info.date === date ? info.slots : [];
@@ -67,11 +86,11 @@ export function BookingForm({ c, language }: PageProps) {
         e.preventDefault();
         if (!at || busy) return;
         const fields = Object.fromEntries(new FormData(e.currentTarget));
-        key.current ||= crypto.randomUUID();
+        key.current ||= uuid();
         wait(true);
         clearFormError();
         try {
-          const r = await fetch('/api/index?action=reservations', {
+          const r = await fetch(apiUrl('reservations'), {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
@@ -90,7 +109,7 @@ export function BookingForm({ c, language }: PageProps) {
             }
             throw Error();
           }
-          confirm((await r.json()).id);
+          confirm({ id: (await r.json()).id, at, guests: Number(fields.party_size) });
           track('reserve');
         } catch {
           formError(unavailable);

@@ -30,14 +30,22 @@ Build ra `dist/`, deploy độc lập lên static web server. Vite preview chỉ
 | `/sushi/` | Trang ảnh sushi cho SEO, không có giá | `src/site-pages.tsx` |
 | `/blog/`, `/blog/<tên-bài>/` | Bài viết local SEO, mỗi bài một file trong `src/blog/` | `src/blog-pages.tsx` |
 | `/online-bestellen/` | Đặt món, món và giá lấy từ API | `src/Storefront.tsx` |
+| `/konto/` | Đơn đã đặt trên máy này | `src/Konto.tsx` |
 | `/tisch-reservieren/`, `/kontakt/` | Đặt bàn (soạn sẵn email), liên hệ | `src/site-pages.tsx` |
 | `/impressum/`, `/datenschutz/` | Pháp lý | `src/legal-pages.tsx` |
+| `/admin` | Trang chủ tiệm, làm cho điện thoại trước | `src/AdminPortal.tsx` |
+| `/bep` | Màn hình bếp, mở bằng link riêng của tiệm | `src/Kitchen.tsx` |
+| `/superadmin` | Tạo và quản lý các tiệm | `src/Superadmin.tsx` |
 
 - Chữ, ảnh, giờ mở cửa, ngày nghỉ: `src/landing-content.ts`. Tiêu đề và mô tả cho Google: `src/site-routes.ts`.
 - `/`, `/speisekarte/`, `/kontakt/`, `/impressum/` giữ nguyên địa chỉ của website cũ vì Google đã xếp hạng. Đừng đổi.
 - Tiêu đề Google tối đa 60 ký tự, mô tả tối đa 120, nêu luôn có món gì.
 - Giá trong `speisekarte.json` tách khỏi giá trong hệ thống đặt món. Khi đổi giá phải sửa cả hai nơi.
 - `npm run build` ghi sẵn HTML tiếng Đức cho từng trang (`scripts/prerender.mjs`), kèm `sitemap.xml`, `robots.txt`, `404.html` và `app.html`.
+
+### Tiệm khác Thiên Long
+
+Mỗi tiệm mở bằng tên miền riêng hoặc `?tenant=<slug>`. Trang đầu là trang đặt món, kèm bốn trang nhỏ: liên hệ, đặt bàn, Impressum, Datenschutz (`src/ShopPage.tsx`). Tên, màu, ngôn ngữ, biểu tượng và phần cho Google được điền ngay ở Cloudflare (`functions/_middleware.ts`), nên khách không thấy tên Thiên Long lúc trang đang tải. Tiệm đi bằng `?tenant=` không lên Google; tiệm có tên miền riêng thì có.
 
 ### Viết bài blog
 
@@ -51,27 +59,23 @@ Build tự thêm bài vào `/blog/`, sitemap, và dữ liệu bài viết cho Go
 
 Biến đặt lúc build (xem `.env.example`): `VITE_SITE_URL`, `VITE_GOOGLE_ADS_ID`, `VITE_GOOGLE_ANALYTICS_ID`, `VITE_GOOGLE_ADS_CONVERSIONS`. Web báo cho Google bốn việc: gọi điện, chỉ đường, gửi yêu cầu đặt bàn, đặt món xong (kèm tổng tiền). Không có mã Google thì không tải gì từ Google. Có mã thì chỉ tải sau khi khách đồng ý trong bảng cookie (`src/consent.ts`).
 
-## Production
+## Kiểm tra trên trình duyệt
 
-Khuyến nghị frontend và API chung public origin qua reverse proxy: `/` phục vụ frontend `dist`, `/api/` chuyển đến process backend riêng. Frontend gọi relative URL `/api/index?action=...`; không cần CORS wildcard, không expose MySQL.
+Hai bài này mở trang trong Chrome với API giả, cần `npm run dev` đang chạy ở cổng 5174. Đặt `CHROMIUM_PATH` nếu muốn dùng Chrome có sẵn trên máy.
 
-Server phải trả đúng file HTML của từng trang. Ví dụ nginx:
-
-```nginx
-gzip on;
-gzip_types text/css application/javascript application/json application/ld+json image/svg+xml application/xml;
-# Tên file trong /assets/ đổi sau mỗi lần build, nên trình duyệt được giữ lâu. Ảnh giữ 30 ngày.
-location /assets/ { add_header Cache-Control "public, max-age=31536000, immutable"; }
-location /restaurant/ { add_header Cache-Control "public, max-age=2592000"; }
-location /api/ { proxy_pass http://127.0.0.1:3001; }
-location = /checkout { try_files /app.html =404; }
-location /admin { try_files /app.html =404; }
-location / { try_files $uri $uri/index.html =404; }
-error_page 404 /404.html;
-# Địa chỉ không có gạch chéo cuối chuyển về địa chỉ chính thức
-location ~ ^/(speisekarte|sushi|blog|blog/[a-z0-9-]+|online-bestellen|tisch-reservieren|kontakt|impressum|datenschutz)$ { return 301 $uri/; }
+```bash
+npm run test:admin     # trang chủ tiệm và bếp, bảy cỡ màn hình
+npm run test:checkout  # khách chọn món, đặt đơn, gọi món tại bàn
 ```
 
-Repo tự có package.json, package-lock.json và `.git`. Không phụ thuộc workspace cha hoặc source repo backend. Chưa cấu hình Git remote mới.
+`npm run test:prerender` kiểm tra các file HTML ghi sẵn, không cần trình duyệt.
+
+## Production
+
+Trang chạy trên Cloudflare Pages, project `thien-long`. Push lên `main` thì GitHub Actions tự build và phát hành; phát hành tay bằng `npm run deploy`. **Phát hành API trước, trang sau**: trang mới cần API mới.
+
+- `functions/api/` chuyển `/api/` sang Worker `thien-long-api` qua service binding `API`, nên trang và API chung một địa chỉ.
+- `functions/_middleware.ts` chọn trang cho từng tiệm. `public/_routes.json` cho file tĩnh đi thẳng, không qua Function.
+- Tên miền riêng cho một tiệm: thêm tên miền vào project Pages, bật "Always Use HTTPS", rồi nhập tên miền đó trong superadmin.
 
 `src/domain/` chứa validation và phép tính preview phía client. Backend validate/tính giá lại; hai bên không import file của nhau. Thay contract cần phối hợp và nâng tài liệu API; không lấy preview frontend làm nguồn giá chuẩn.

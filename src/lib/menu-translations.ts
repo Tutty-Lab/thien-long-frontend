@@ -1,4 +1,19 @@
 const translations:Record<string,Record<string,string>>={
+  "Größe": {"vi": "Cỡ", "en": "Size"},
+  "Variante": {"vi": "Lựa chọn", "en": "Choice"},
+  "klein": {"vi": "nhỏ", "en": "small"},
+  "groß": {"vi": "lớn", "en": "large"},
+  "A - mit paniertem Hühnerfleisch": {"vi": "A - với gà tẩm bột chiên", "en": "A - with breaded chicken"},
+  "B - mit Rindfleisch": {"vi": "B - với thịt bò", "en": "B - with beef"},
+  "C - mit Garnelen": {"vi": "C - với tôm", "en": "C - with prawns"},
+  "D - mit knuspriger Ente": {"vi": "D - với vịt quay giòn", "en": "D - with crispy duck"},
+  "A - ohne Fleisch": {"vi": "A - không thịt", "en": "A - without meat"},
+  "B - mit zartem Hühnchenbrustfilet": {"vi": "B - với ức gà mềm", "en": "B - with tender chicken breast"},
+  "C - mit zarten Rinderfleischscheibchen": {"vi": "C - với thịt bò thái lát mềm", "en": "C - with tender beef slices"},
+  "D - mit Garnelen": {"vi": "D - với tôm", "en": "D - with prawns"},
+  "A - Tofu": {"vi": "A - đậu phụ", "en": "A - tofu"},
+  "C - mit panierten Hühnchen": {"vi": "C - với gà tẩm bột chiên", "en": "C - with breaded chicken"},
+  "D - mit panierten Garnelen": {"vi": "D - với tôm tẩm bột chiên", "en": "D - with breaded prawns"},
   "Phở bò tái lăn đặc biệt": {
     "de": "Phở mit gebratenem Rindfleisch",
     "en": "Special stir-fried beef phở"

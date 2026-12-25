@@ -8,11 +8,13 @@ import {
 type Props = {
   title: string;
   description?: string;
+  /** Names the action when it is something other than deleting. */
+  action?: string;
   onConfirm: () => void;
   children: ReactElement;
 };
 
-export function ConfirmDelete({title, description, onConfirm, children}: Props) {
+export function ConfirmDelete({title, description, action, onConfirm, children}: Props) {
   return (
     <AlertDialog>
       <AlertDialogTrigger asChild>{children}</AlertDialogTrigger>
@@ -25,7 +27,9 @@ export function ConfirmDelete({title, description, onConfirm, children}: Props) 
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel>Hủy</AlertDialogCancel>
-          <AlertDialogAction variant="destructive" onClick={onConfirm}><Trash2/>Xóa</AlertDialogAction>
+          {action
+            ? <AlertDialogAction onClick={onConfirm}>{action}</AlertDialogAction>
+            : <AlertDialogAction variant="destructive" onClick={onConfirm}><Trash2/>Xóa</AlertDialogAction>}
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>

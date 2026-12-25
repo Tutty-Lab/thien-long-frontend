@@ -4,9 +4,7 @@
 .ad-app :is(h2,.ad-section-heading h2), .ad-document [data-slot=dialog-title] { font-size: 16px; line-height: 1.45; letter-spacing: normal; }
 .ad-app .ad-page-heading { margin-bottom: 20px; flex-wrap: wrap; gap: 14px; }
 .ad-app .ad-action-row { min-width: 0; max-width: 100%; flex-wrap: wrap; gap: 8px; }
-.ad-app :is([data-slot=card],.ad-surface,.ad-table-wrap,.ad-order) { border-radius: 16px; box-shadow: none; min-width: 0; }
-.ad-app .ad-order strong, .ad-cat-row-info { overflow-wrap: anywhere; white-space: normal; }
-.ad-app .ad-order-list .ad-order { height: auto; }
+.ad-app :is([data-slot=card],.ad-surface,.ad-table-wrap) { border-radius: 16px; box-shadow: none; min-width: 0; }
 .ad-app .ad-search { height: 42px; background: var(--card); border-radius: 999px; }
 .ad-app .ad-search [data-slot=input-group-control] {
   min-height: 0; height: 100%; border: none; border-radius: inherit;
@@ -17,32 +15,21 @@
 .ad-app .ad-catalog-count { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(175px,100%),1fr)); gap: 12px; margin-bottom: 18px; }
 .ad-app .ad-catalog-stat { padding: 18px; gap: 12px; min-width: 0; }
 .ad-app .ad-catalog-stat strong { font: 700 clamp(20px,2vw,27px)/1.2 "Be Vietnam Pro", sans-serif; letter-spacing: normal; overflow-wrap: anywhere; }
-.ad-app .ad-section-heading { margin: 0; }
-.ad-app .ad-preview { margin-bottom: 18px; display: flex; flex-wrap: wrap; gap: 6px 16px; justify-content: space-between; align-items: center; padding: 10px 14px; background: #e9f5ee; color: #1e5544; border-radius: 12px; font-size: 13px; }
+.ad-app .ad-preview { margin-bottom: 18px; display: flex; flex-wrap: wrap; gap: 6px 16px; justify-content: space-between; align-items: center; padding: 10px 14px; background: #fff4dc; color: #704517; border-radius: 12px; font-size: 13px; }
 .ad-preview a { text-decoration: underline; text-underline-offset: 3px; }
 @media (max-width: 760px) {
   .ad-app .ad-catalog-count { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
   .ad-app .ad-catalog-stat { padding: 12px; gap: 10px; }
-  .ad-app .ad-accept-day { flex-wrap: wrap; gap: 6px; }
-  .ad-app .ad-accept-wins, .ad-app .ad-accept-win { min-width: 0; max-width: 100%; }
-  .ad-app .ad-accept-win input { min-width: 0; width: 100px; padding: 4px; }
 }
 .ad-app .ad-catalog-stat span { text-transform: none; letter-spacing: 0; font-size: 12px; }
 .ad-app .ad-catalog-stat b { font: 700 22px/1.3 "Be Vietnam Pro", sans-serif; }
 .ad-app .ad-catalog-heading { margin-bottom: 4px; }
-.ad-app .ad-catalog-controls :is(.ad-search,[data-slot=select-trigger]) { background: #f5f6f5; box-shadow: none; border: 1px solid #e5e8e5; border-radius: 999px; min-height: 44px; }
+.ad-app .ad-catalog-controls :is(.ad-search,[data-slot=select-trigger]) { background: var(--card); box-shadow: none; border: 1px solid var(--input); border-radius: 999px; min-height: 44px; }
 .ad-app [data-slot=tabs-trigger] { border-radius: 999px; }
 .ad-app .ad-catalog-controls { display: grid; grid-template-columns: minmax(0,1fr) minmax(160px,240px) minmax(140px,180px);scroll-margin-top:16px; }
 .ad-app .ad-catalog-controls .ad-search { max-width: none; width: 100%; }
-.ad-app .ad-accept-win input { font-size: 13px; }
 @media (max-width: 960px) {
   .ad-app .ad-action-row button { min-height: 42px; }
-}
-@media (max-width: 600px) {
-  .ad-app .ad-accept-win { width: 100%; display: grid; grid-template-columns: minmax(0,1fr) auto minmax(0,1fr) 36px; }
-  .ad-app .ad-accept-win input { width: 100%; }
-  .ad-app .ad-accept-day { display: grid; gap: 4px; }
-  .ad-app .ad-accept-day-name { width: auto; }
 }
 .ad-food-pages{display:flex;gap:8px;align-items:center;margin-top:14px}
 .ad-food-pages span{margin-right:auto;font-size:12px;color:var(--muted-foreground)}
@@ -59,15 +46,6 @@
 .ad-document .ad-editor [data-slot=select-trigger] { white-space: normal; height: auto; min-height: 40px; text-align: left; }
 .ad-document .ad-editor [data-slot=select-value] { display: block; }
 @media (max-width: 460px) {
-  .ad-document .ad-editor .ad-form-grid { grid-template-columns: minmax(0,1fr); }
+  .ad-document .ad-editor .ad-form-grid:not(.pair) { grid-template-columns: minmax(0,1fr); }
   .ad-document .ad-editor footer { flex-wrap: wrap; }
-  .ad-document .ad-editor .ad-cat-row { flex-wrap: wrap; }
-  .ad-document .ad-editor .ad-opt-row { flex-wrap: wrap; }
-  .ad-document .ad-editor .ad-opt-row input:first-child { flex-basis: 100%; }
 }
-@media (max-width: 380px) {
-  .ad-app .ad-accept-win { grid-template-columns: 1fr 36px; }
-  .ad-app .ad-accept-win span { display: none; }
-  .ad-app .ad-accept-win button { grid-column: 2; grid-row: 1/3; }
-}
-.ad-dish-note { display: block; color: #93370e; font-size: 13px; margin-top: 4px; white-space: pre-wrap; overflow-wrap: anywhere; }

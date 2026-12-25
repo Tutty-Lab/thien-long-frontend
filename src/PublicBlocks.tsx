@@ -1,4 +1,5 @@
-import Markdown from 'react-markdown';
+import { apiUrl, withTenant } from './lib/tenant';
+import Markdown, { type Components } from 'react-markdown';
 import { useEffect, useState } from 'react';
 import { dishCards, copy, paths, restaurant, type Language } from './landing-content';
 import { Hours } from './site-parts';
@@ -25,7 +26,7 @@ export function usePublic<T>(action: string, initial?: T) {
   useEffect(() => {
     if (!action) return;
     const controller = new AbortController();
-    fetch('/api/index?action=' + action, { signal: controller.signal })
+    fetch(apiUrl(action), { signal: controller.signal })
       .then((r) => {
         if (r.status === 404) return undefined;
         if (!r.ok) throw Error();
@@ -45,6 +46,10 @@ export const pageSlugs: Record<string, string> = {
   contact: 'kontakt',
   imprint: 'impressum',
   privacy: 'datenschutz',
+};
+/** Links inside a text stay with the shop as well. */
+const linked: Components = {
+  a: ({ href = '', title, children }) => <a href={withTenant(href)} title={title}>{children}</a>,
 };
 export function PublicBlocks({
   page,
@@ -79,7 +84,7 @@ export function PublicBlocks({
               <div>
                 {title && <h2>{title}</h2>}
                 {type === 'richtext' ? (
-                  <div className="article-copy"><Markdown skipHtml>{body}</Markdown></div>
+                  <div className="article-copy"><Markdown skipHtml components={linked}>{body}</Markdown></div>
                 ) : type === 'cards' ? (
                   <div className="block-cards">
                     {body
@@ -104,7 +109,7 @@ export function PublicBlocks({
                             alt={t(page.mediaAlt?.[item.mediaId]) || t(item.title)}
                           />
                         )}
-                        <h3>{item.href ? <a href={item.href}>{t(item.title) || item.href}</a> : t(item.title)}</h3>
+                        <h3>{item.href ? <a href={withTenant(item.href)}>{t(item.title) || item.href}</a> : t(item.title)}</h3>
                         {t(item.text)}
                       </div>
                     ))}
@@ -146,7 +151,7 @@ export function PublicBlocks({
                     </>
                   )
                 )}
-                {d.href && <a href={d.href}>{t(d.label) || d.href}</a>}
+                {d.href && <a href={withTenant(d.href)}>{t(d.label) || d.href}</a>}
               </div>
             </section>
           );
