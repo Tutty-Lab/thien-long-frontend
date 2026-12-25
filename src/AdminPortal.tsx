@@ -3,7 +3,7 @@ import { toast } from 'sonner';
 import {
   ArrowRight, ArrowUpRight, BadgePercent, BellOff, BellRing, CalendarDays, ChartColumn, ChefHat, ChevronLeft, ChevronRight, CircleOff,
   ClipboardList, Eye, EyeOff, Images, LayoutDashboard, LayoutGrid, LogOut, Mail, Megaphone, Newspaper, PanelsTopLeft, QrCode, Settings,
-  ShoppingBag, Soup, Store, UtensilsCrossed, Wheat, WifiOff,
+  ShoppingBag, Soup, Store, Users, UtensilsCrossed, Wheat, WifiOff,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -33,6 +33,7 @@ import { AdminPassword } from './AdminPassword';
 import { AdminPromotions } from './AdminPromotions';
 import { AdminSettings } from './AdminSettings';
 import { Allergens } from './Allergens';
+import { Customers } from './Customers';
 import { Inbox } from './Inbox';
 import { KitchenBoard } from './Kitchen';
 import { KitchenAccess } from './KitchenAccess';
@@ -58,6 +59,7 @@ const tabs = ([
   { id: 'allergens', label: 'Dị ứng & phụ gia', short: 'Dị ứng', icon: Wheat, group: 'shop' },
   { id: 'promotions', label: 'Khuyến mãi', short: 'Khuyến mãi', icon: BadgePercent, group: 'shop' },
   { id: 'reservations', label: 'Đặt bàn', short: 'Đặt bàn', icon: CalendarDays, group: 'shop' },
+  { id: 'customers', label: 'Khách hàng', short: 'Khách', icon: Users, group: 'shop' },
   { id: 'overview', label: 'Tổng quan', short: 'Tổng quan', icon: LayoutDashboard, group: 'shop' },
   { id: 'reports', label: 'Báo cáo', short: 'Báo cáo', icon: ChartColumn, group: 'shop' },
   { id: 'qr', label: 'Link & mã QR', short: 'Mã QR', icon: QrCode, group: 'shop' },
@@ -443,6 +445,7 @@ export function AdminPortal() {
             {page === 'menu' && <AdminCatalog preview={preview}/>}
             {page === 'allergens' && <Allergens preview={preview}/>}
             {page === 'promotions' && <AdminPromotions preview={preview}/>}
+            {page === 'customers' && <Customers preview={preview}/>}
             {page === 'reservations' && (
               <>
                 {!compact && <div className="ad-page-heading"><h1>Đặt bàn</h1></div>}

@@ -3,7 +3,7 @@ const {chromium} = require('playwright');
 const assert = require('node:assert/strict');
 const base = process.env.SITE ?? 'http://127.0.0.1:5174';
 const widths = [320, 375, 390, 768, 960, 961, 1366];
-const pages = ['orders', 'kitchen', 'soldout', 'menu', 'allergens', 'promotions', 'reservations', 'overview', 'reports', 'qr', 'settings', 'pages', 'posts', 'media', 'announcements', 'forms'];
+const pages = ['orders', 'kitchen', 'soldout', 'menu', 'allergens', 'promotions', 'reservations', 'customers', 'overview', 'reports', 'qr', 'settings', 'pages', 'posts', 'media', 'announcements', 'forms'];
 const at = minutes => new Date(Date.now() + minutes * 60_000).toISOString();
 const dish = {name: 'Sommerrollen', quantity: 2, unitCents: 650, options: [{id: 'b', name: 'mit Tofu', price_cents: 0}], note: 'Không hành'};
 const order = extra => ({customer_name: 'Lan', phone: '0151 1', address: '', note: '', tableNumber: null, items: [dish], total_cents: 1300, discount_cents: 0,
@@ -123,6 +123,64 @@ const fakePush = () => {
         if (wrong.length) issues.push({id: 'offer', width, wrong});
       }
     }
+    await page.context().close();
+  };
+
+  // Customers: found by name or by any way of writing a number, taken along as a file, and forgotten when one asks for it.
+  const guests = async () => {
+    const sent = [], file = async button => {
+      const download = page.waitForEvent('download');
+      await button.click();
+      return (await require('node:fs/promises').readFile(await (await download).path(), 'utf8')).split('\r\n');
+    };
+    const page = await open(390, 844, (action, method, body) => {
+      if (method !== 'GET') sent.push([action, method, body]);
+      if (action === 'session') return {authenticated: true};
+      if (action === 'restaurant') return shop;
+      if (action === 'admin-counts') return {reservations: 0, forms: 1};
+      if (action === 'admin-forms') return method === 'GET' ? [{id: 'm1', name: 'Kai', message: 'Hallo', status: 'new', created_at: at(-60)}] : {ok: true};
+      if (action !== 'admin-customers') return [];
+      if (method === 'DELETE') return body.phone === '0151 1' ? {status: 409, json: {error: 'Open', reason: 'open'}} : {ok: true};
+      return [
+        {phone: '0151 1', name: 'Lan', orders: 2, total_cents: 4000, bookings: 0, last_at: '2026-12-24T18:05:00.000Z'},
+        {phone: '+49 170 555-01', name: '=Weber', orders: 9, total_cents: 12050, bookings: 1, last_at: '2026-11-03T11:00:00.000Z'},
+        {phone: '07321 99', name: '', orders: 0, total_cents: 0, bookings: 2, last_at: '2026-10-01T10:00:00.000Z'},
+      ];
+    });
+    await page.goto('/admin#customers');
+    const rows = page.locator('.ow-rows li'), names = () => rows.locator('span:first-child > b').allInnerTexts();
+    await rows.nth(2).waitFor();
+    assert.deepEqual(await names(), ['Lan', '=Weber', '07321 99']);
+    await page.getByRole('button', {name: 'Chi nhiều'}).click();
+    assert.deepEqual(await names(), ['=Weber', 'Lan', '07321 99']);
+    const list = await file(page.getByRole('button', {name: 'Xuất CSV'}));
+    assert.deepEqual([list.length, list[1]], [4, `"'=Weber";"'+49 170 555-01";"9";"120,50";"1";"03.11.2026"`]);
+    await page.getByPlaceholder('Tìm tên hoặc số điện thoại').fill('17055501');
+    assert.deepEqual(await names(), ['=Weber']);
+    await rows.first().click();
+    const sheet = page.getByRole('dialog');
+    assert.equal(await sheet.locator('a').getAttribute('href'), 'tel:+4917055501');
+    assert.match((await sheet.locator('.ow-facts').innerText()).replace(/\s+/g, ' '), /Đơn đã đặt 9 Trung bình một đơn 13,39 € Đặt bàn 1 lần .* Tổng đã chi 120,50 €/);
+    const forget = async () => {
+      await sheet.getByRole('button', {name: 'Xóa thông tin khách'}).click();
+      await page.getByRole('alertdialog').getByRole('button', {name: 'Xóa'}).click();
+    };
+    await forget();
+    await sheet.waitFor({state: 'detached'});
+    await page.getByPlaceholder('Tìm tên hoặc số điện thoại').fill('');
+    assert.deepEqual(await names(), ['Lan', '07321 99']);
+    await rows.first().click();
+    await forget();
+    await page.locator('[data-sonner-toast]').filter({hasText: 'Khách còn đơn hoặc bàn đang chờ.'}).waitFor();
+    await page.keyboard.press('Escape');
+    assert.deepEqual(sent.splice(0), [['admin-customers', 'DELETE', {phone: '+49 170 555-01'}], ['admin-customers', 'DELETE', {phone: '0151 1'}]]);
+    // A letter goes for good as well.
+    await page.goto('/admin#forms');
+    await rows.first().click();
+    await sheet.getByRole('button', {name: 'Xóa thư'}).click();
+    await page.getByRole('alertdialog').getByRole('button', {name: 'Xóa'}).click();
+    await page.getByText('Không có thư').waitFor();
+    assert.deepEqual(sent.map(([action, method, body]) => [action, method, body.id]), [['admin-forms', 'PATCH', 'm1'], ['admin-forms', 'DELETE', 'm1']]);
     await page.context().close();
   };
 
@@ -662,9 +720,9 @@ const fakePush = () => {
   };
 
   try {
-    await Promise.all([flow(), offers(), kitchen(), iphone(), stale(), missed(), operator(375), operator(1366), ...widths.slice(0, 3).map(layout)]);
+    await Promise.all([flow(), offers(), guests(), kitchen(), iphone(), stale(), missed(), operator(375), operator(1366), ...widths.slice(0, 3).map(layout)]);
     await Promise.all(widths.slice(3).map(layout));
-    console.log(JSON.stringify({pages: pages.length, widths, orders: true, pause: true, soldOut: true, settings: true, menuOrder: true, menuEdit: true, allergens: true, offers: true, overview: true, autoAccepted: true, notices: true, codes: true, stale: true, kitchen: true, print: true, autoPrint: true, csv: true, issues}, null, 1));
+    console.log(JSON.stringify({pages: pages.length, widths, orders: true, pause: true, soldOut: true, settings: true, menuOrder: true, menuEdit: true, allergens: true, offers: true, customers: true, overview: true, autoAccepted: true, notices: true, codes: true, stale: true, kitchen: true, print: true, autoPrint: true, csv: true, issues}, null, 1));
     assert.deepEqual(issues, []);
   } finally { await browser.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });

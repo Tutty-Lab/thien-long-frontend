@@ -1,6 +1,7 @@
 import { EmptyList } from '@/components/EmptyList';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
+import { ConfirmDelete } from '@/components/ConfirmDelete';
 import { RowButton } from '@/components/RowButton';
 import { Sheet } from '@/components/Sheet';
 import { Mail, Phone } from 'lucide-react';
@@ -39,6 +40,15 @@ export function Inbox({ preview, onChange }: { preview: boolean; onChange: () =>
       }
       setData(data.map((x) => (x === m ? { ...m, status } : x)));
     }, '');
+  const remove = (m: Message) =>
+    run(async () => {
+      if (!preview) {
+        await api('admin-forms', 'DELETE', { id: m.id });
+        onChange();
+      }
+      setData(data.filter((x) => x !== m));
+      open('');
+    }, 'Đã xóa thư');
   return (
     <section className="studio">
       <h1>Hộp thư liên hệ</h1>
@@ -88,6 +98,9 @@ export function Inbox({ preview, onChange }: { preview: boolean; onChange: () =>
                   {l}
                 </Button>
               ))}
+            <ConfirmDelete title="Xóa thư này?" onConfirm={() => void remove(current)}>
+              <Button variant="ghost" className="danger" disabled={busy}>Xóa thư</Button>
+            </ConfirmDelete>
           </div>
         </Sheet>
       )}

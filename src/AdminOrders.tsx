@@ -11,11 +11,11 @@ import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { SearchField } from '@/components/SearchField';
 import { RowButton } from '@/components/RowButton';
 import { Sheet } from '@/components/Sheet';
+import { downloadCsv } from '@/lib/csv';
 import { formError } from '@/lib/feedback';
 import { useNow } from '@/lib/live';
 import { printTickets, ticketOf } from '@/lib/print-ticket';
 import { api, ApiFailure } from '@/lib/api';
-import { tenant } from '@/lib/tenant';
 import {
   ago, clock, dayAndTime, dayOf, dishCount, MISSED, money, orderLabel, orderNo, refusals, refusalText, span, statusLabels, when,
   type Order,
@@ -245,14 +245,7 @@ function exportCsv(orders: Order[]) {
     o.items.map((x) => x.quantity + '× ' + x.name + (x.options?.length ? ' [' + x.options.map((y) => y.name).join(', ') + ']' : '') + (x.note ? ' (' + x.note + ')' : '')).join(' | '),
     o.note, refusalText(o.cancel_reason),
   ]);
-  // A cell that starts like a formula would run in Excel, and guests type their own names and notes.
-  const cell = (value: unknown) => '"' + (/^\s*[=+@-]/.test(String(value)) ? "'" : '') + String(value).replaceAll('"', '""') + '"';
-  const url = URL.createObjectURL(new Blob(['\ufeff' + [header, ...rows].map((row) => row.map(cell).join(';')).join('\r\n')], { type: 'text/csv;charset=utf-8' }));
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = (tenant || 'don-hang') + '-' + dayOf(Date.now()) + '.csv';
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(url), 500);
+  downloadCsv('don-hang', [header, ...rows]);
 }
 
 function Past({ orders, open }: { orders: Order[]; open: (id: string) => void }) {

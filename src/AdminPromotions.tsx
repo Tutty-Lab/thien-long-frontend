@@ -331,7 +331,7 @@ export function AdminPromotions({ preview }: { preview: boolean }) {
   if (!promos) return <Skeleton role="status" aria-label="Đang tải khuyến mãi" className="h-40 rounded-2xl"/>;
   return (
     <div className="ow-soldout">
-      <div className="ad-page-heading"><h1>Khuyến mãi</h1><Button className="ow-wide" onClick={() => setEditing({ promo: blank(), isNew: true })}><Plus/>Thêm khuyến mãi</Button></div>
+      <div className="ad-page-heading"><h1>Khuyến mãi</h1><Button onClick={() => setEditing({ promo: blank(), isNew: true })}><Plus/>Thêm khuyến mãi</Button></div>
       {promos.length ? (
         <>
           <ul className="ow-rows ad-promos">
