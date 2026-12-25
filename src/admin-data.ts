@@ -17,6 +17,8 @@ export type Order = {
   status: string;
   total_cents: number;
   discount_cents: number;
+  /** The offer behind the discount, while it exists. */
+  promotion?: string | null;
   created_at: string;
   /** The pickup time the guest asked for; null means as soon as possible. */
   requested_at: string | null;

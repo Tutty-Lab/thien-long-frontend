@@ -8,49 +8,53 @@ import {money} from './lib/dish';
 import type {Lang} from './lib/guest-time';
 import {apiUrl, tenantKey} from './lib/tenant';
 
-const TEXT: Record<Lang, {open: string; label: string; apply: string; invalid: string; minimum: (amount: string) => string; failed: string; better: string; remove: string}> = {
+const TEXT: Record<Lang, {open: string; label: string; apply: string; invalid: string; dishes: string; minimum: (amount: string) => string; failed: string; better: string; remove: string}> = {
   de: {
-    open: 'Gutscheincode eingeben', label: 'Gutscheincode', apply: 'Einlösen', invalid: 'Dieser Code gilt für deine Bestellung nicht.', minimum: amount => `Dieser Code gilt ab ${amount}.`,
+    open: 'Gutscheincode eingeben', label: 'Gutscheincode', apply: 'Einlösen', invalid: 'Dieser Code gilt für deine Bestellung nicht.', dishes: 'Dieser Code gilt nur für bestimmte Gerichte.', minimum: amount => `Dieser Code gilt ab ${amount}.`,
     failed: 'Der Code konnte nicht geprüft werden. Bitte versuche es noch einmal.', better: 'Dein anderer Rabatt ist höher und gilt automatisch.', remove: 'Code entfernen',
   },
   vi: {
-    open: 'Nhập mã giảm giá', label: 'Mã giảm giá', apply: 'Áp dụng', invalid: 'Mã này không dùng được cho đơn của bạn.', minimum: amount => `Mã này dùng cho đơn từ ${amount}.`,
+    open: 'Nhập mã giảm giá', label: 'Mã giảm giá', apply: 'Áp dụng', invalid: 'Mã này không dùng được cho đơn của bạn.', dishes: 'Mã này chỉ dùng cho một số món.', minimum: amount => `Mã này dùng cho đơn từ ${amount}.`,
     failed: 'Chưa kiểm tra được mã. Vui lòng thử lại.', better: 'Ưu đãi khác của bạn cao hơn nên được áp dụng tự động.', remove: 'Bỏ mã',
   },
   en: {
-    open: 'Add a coupon code', label: 'Coupon code', apply: 'Apply', invalid: 'This code isn’t valid for your order.', minimum: amount => `This code applies to orders from ${amount}.`,
+    open: 'Add a coupon code', label: 'Coupon code', apply: 'Apply', invalid: 'This code isn’t valid for your order.', dishes: 'This code only applies to certain dishes.', minimum: amount => `This code applies to orders from ${amount}.`,
     failed: 'We couldn’t check the code. Please try again.', better: 'Your other discount is higher and applies automatically.', remove: 'Remove code',
   },
 };
 const KEY = tenantKey('order-coupon');
 
 export type CouponState = ReturnType<typeof useCoupon>;
-/** Keeps the entered code for this visit and re-checks it whenever the basket or the order type changes. */
-export function useCoupon(enabled: boolean, subtotalCents: number, mode: 'pickup' | 'table', lang: Lang) {
+type Order = {items: {id: string; quantity: number; options: string[]}[]; mode: 'pickup' | 'table'; pickupAt?: string};
+/** Keeps the entered code for this visit and re-checks it whenever the order changes. */
+export function useCoupon(enabled: boolean, order: Order, lang: Lang) {
   const [code, setCode] = useState(() => { try { return sessionStorage.getItem(KEY) ?? ''; } catch { return ''; } });
   const [discountCents, setDiscount] = useState(0);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const body = enabled && code && order.items.length ? JSON.stringify({code, ...order}) : '';
   useEffect(() => { try { sessionStorage.setItem(KEY, code); } catch { /* Private browsing: the code lasts for this page. */ } }, [code]);
   useEffect(() => {
     setDiscount(0);
-    if (!enabled || !code || !subtotalCents) return;
+    if (!body) return;
     const T = TEXT[lang];
     let current = true;
     setBusy(true);
-    fetch(apiUrl('coupon'), {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({code, subtotalCents, mode})})
+    fetch(apiUrl('coupon'), {method: 'POST', headers: {'Content-Type': 'application/json'}, body})
       .then(async response => {
         const data = await response.json().catch(() => null);
         if (!current) return;
         if (response.ok) { setError(''); return setDiscount(data.discountCents); }
-        if (data?.reason === 'coupon-minimum') return setError(T.minimum(money(data.minOrderCents / 100)));
-        setError(response.status === 429 ? rateLimitMessage(response) : data?.reason ? T.invalid : T.failed);
-        if (data?.reason) setCode('');
+        const reason = String(data?.reason ?? '');
+        if (reason === 'coupon-minimum') return setError(T.minimum(money(data.minOrderCents / 100)));
+        if (reason === 'coupon-dishes') return setError(T.dishes);
+        setError(response.status === 429 ? rateLimitMessage(response) : reason === 'coupon-invalid' ? T.invalid : T.failed);
+        if (reason === 'coupon-invalid') setCode('');
       })
       .catch(() => { if (current) setError(T.failed); })
       .finally(() => { if (current) setBusy(false); });
     return () => { current = false; };
-  }, [enabled, code, subtotalCents, mode, lang]);
+  }, [body, lang]);
   return {
     code, discountCents, error, busy,
     apply: (value: string) => { setError(''); setCode(value.trim().toUpperCase()); },

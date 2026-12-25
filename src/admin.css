@@ -102,8 +102,7 @@
 
 /* SAFARI-ADMIN-22: keep the compact date toolbar on one row. */
 
-/* PROMO: Khuyến mãi & giảm giá */
-.ad-promo-hint{font-size:12px;color:var(--muted-foreground);margin:-6px 0 0;line-height:1.5}
+/* Hours of a category */
 .ad-promo-field-label{font-size:13px;margin-bottom:10px}
 .ad-promo-window-box{background:var(--ui-muted);border:1px solid var(--border);border-radius:8px;padding:16px;display:grid;gap:12px}
 .ad-promo-window-box .ad-time-grid{margin:0}
@@ -111,8 +110,7 @@
 .ad-day{width:40px;height:40px;border-radius:999px;border:1px solid var(--border);background:var(--card);color:var(--foreground);font-size:12px;font-weight:600;cursor:pointer;transition:background .12s,color .12s}
 .ad-day:hover{border-color:var(--primary)}
 .ad-day.on{background:var(--primary);color:var(--primary-foreground);border-color:var(--primary)}
-.ad-delete-promo{margin-right:auto;color:#a12712}
-@media(max-width:640px){.ad-day{width:36px;height:36px}.ad-delete-promo{font-size:0;padding:10px}.ad-delete-promo svg{margin:0}}
+@media(max-width:640px){.ad-day{width:36px;height:36px}}
 
 /* F02/F03 category manager */
 .ad-cat-row{display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--border)}

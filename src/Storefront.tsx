@@ -9,7 +9,8 @@ import {orderTitle} from './shop-head';
 import {uuid} from './lib/uuid';
 import {PickupTime} from './PickupTime';
 import {CouponField,useCoupon} from './Coupon';
-import {cartLines,hasChoice,lineKey,MAX_QUANTITY,parseLineKey,presetOptions,price,startingPrice,type Cart,type CartLine} from './lib/cart';
+import {dishOffer,forEveryone,OfferHint,Offers} from './Offers';
+import {basketLines,cartLines,hasChoice,lineKey,MAX_QUANTITY,parseLineKey,presetOptions,price,startingPrice,type Cart,type CartLine} from './lib/cart';
 import {FACTS,markSearch,markText} from './lib/allergens';
 import {hasPhoto,localize,money,spiceLabel,spiceOf} from './lib/dish';
 import {berlinDate,dayLabel,langOf} from './lib/guest-time';
@@ -39,7 +40,7 @@ import {SiteNotices} from './SiteNotices';
 import categoryNames from './data/order-categories.json';
 import {groupOf, inMenuOrder, isMacroGroup, groupLabel as macroGroupLabel} from './data/menu-groups';
 import {parsePublicMenu,type PublicMenuItem} from './lib/menu';
-import {pickAutoPromotion,isWithinWindow,berlinParts,type Promotion} from './domain/promotions';
+import {berlinParts,isRunning,pickAutoPromotion,subtotalOf,type Promotion} from './domain/promotions';
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Search, ShoppingBag, Soup, Tag, MapPin } from 'lucide-react';
 import {ReducedMotionConfig, useMotionTokens} from "@animate-ui/react/utils/motion";
@@ -79,7 +80,8 @@ const INFO_TEXT:Record<'de'|'vi'|'en',{today:string;openNow:string;closedNow:str
 };
 /** Today's opening slots in Berlin and whether the restaurant is open right now. */
 function openingStatus(now:Date,openings:Opening[],closed:boolean){
-  const {day,time}=berlinParts(now);
+  const {day:fromMonday,time}=berlinParts(now);
+  const day=(fromMonday+1)%7; // openings count from Sunday
   const slots=closed?[]:openings.find(o=>o.days.includes(day))?.times??[];
   const current=slots.find(([from,to])=>time>=from&&time<to);
   return {day,slots,open:!!current,until:current?.[1],next:slots.find(([from])=>time<from)?.[0]};
@@ -122,16 +124,16 @@ const CHECKOUT_TEXT={
 };
 const GONE:Record<'de'|'vi'|'en',string>={de:'Nicht mehr verfügbar und aus dem Warenkorb entfernt',vi:'Đã hết nên được bỏ khỏi giỏ hàng',en:'No longer available and removed from your cart'};
 const DISHES:Record<'de'|'vi'|'en',string>={de:'Gericht',vi:'Món',en:'Dish'};
-const REFUSED:Record<'de'|'vi'|'en',{time:string;dish:string;table:string;twice:string}>={
- de:{time:'Diese Abholzeit ist nicht mehr frei. Bitte wähle eine andere.',dish:'Ein Gericht ist nicht mehr verfügbar. Bitte prüfe deinen Warenkorb.',table:'Am Tisch kannst du hier gerade nicht bestellen. Bitte bestelle beim Personal.',twice:'Vielleicht ist deine Bestellung schon angekommen. Schau unter „Bestellungen“ nach oder ruf kurz an, bevor du noch einmal bestellst.'},
- vi:{time:'Giờ lấy này không còn nữa. Mời bạn chọn giờ khác.',dish:'Có món vừa hết. Mời bạn xem lại giỏ hàng.',table:'Hiện không gọi món tại bàn ở đây được. Mời bạn gọi nhân viên.',twice:'Có thể đơn của bạn đã tới nhà hàng rồi. Hãy xem mục Đơn đã đặt hoặc gọi điện trước khi đặt lại.'},
- en:{time:'This pickup time is no longer available. Please choose another one.',dish:'A dish is no longer available. Please check your cart.',table:'You can’t order at the table here right now. Please ask our staff.',twice:'Your order may have arrived already. Check “Your orders” or give us a call before ordering again.'},
+const REFUSED:Record<'de'|'vi'|'en',{time:string;dish:string;total:string;table:string;twice:string}>={
+ de:{total:'Ein Preis oder Angebot hat sich gerade geändert. Bitte prüfe den neuen Gesamtbetrag und bestelle noch einmal.',time:'Diese Abholzeit ist nicht mehr frei. Bitte wähle eine andere.',dish:'Ein Gericht ist nicht mehr verfügbar. Bitte prüfe deinen Warenkorb.',table:'Am Tisch kannst du hier gerade nicht bestellen. Bitte bestelle beim Personal.',twice:'Vielleicht ist deine Bestellung schon angekommen. Schau unter „Bestellungen“ nach oder ruf kurz an, bevor du noch einmal bestellst.'},
+ vi:{total:'Giá hoặc ưu đãi vừa thay đổi. Mời bạn xem lại tổng tiền mới rồi đặt lại.',time:'Giờ lấy này không còn nữa. Mời bạn chọn giờ khác.',dish:'Có món vừa hết. Mời bạn xem lại giỏ hàng.',table:'Hiện không gọi món tại bàn ở đây được. Mời bạn gọi nhân viên.',twice:'Có thể đơn của bạn đã tới nhà hàng rồi. Hãy xem mục Đơn đã đặt hoặc gọi điện trước khi đặt lại.'},
+ en:{total:'A price or offer has just changed. Please check the new total and order again.',time:'This pickup time is no longer available. Please choose another one.',dish:'A dish is no longer available. Please check your cart.',table:'You can’t order at the table here right now. Please ask our staff.',twice:'Your order may have arrived already. Check “Your orders” or give us a call before ordering again.'},
 };
 const AT_TABLE:Record<'de'|'vi'|'en',(table:string)=>string>={de:table=>`Du bestellst an Tisch ${table}.`,vi:table=>`Bạn đang gọi món ở bàn ${table}.`,en:table=>`You are ordering at table ${table}.`};
 const NO_SHOP:Record<'de'|'vi'|'en',string>={de:'Dieses Restaurant gibt es hier nicht.',vi:'Không tìm thấy nhà hàng này.',en:'We couldn’t find this restaurant.'};
 type QuantityChange=(key:string,delta:number)=>void;
-const MenuDish=memo(function MenuDish({item,quantity,eager,paused,onChange,onOpen,thumbSrc,thumbLogo}:{
-  item:Item;quantity:number;eager:boolean;paused:boolean;onChange:QuantityChange;onOpen:(item:Item)=>void;thumbSrc:string;thumbLogo:boolean
+const MenuDish=memo(function MenuDish({item,offer,quantity,eager,paused,onChange,onOpen,thumbSrc,thumbLogo}:{
+  item:Item;/** What an offer does for this dish, in a few words. */offer:string;quantity:number;eager:boolean;paused:boolean;onChange:QuantityChange;onOpen:(item:Item)=>void;thumbSrc:string;thumbLogo:boolean
 }){
   const {i18n}=useTranslation();
   const language=i18n.resolvedLanguage||'vi';
@@ -154,6 +156,7 @@ const MenuDish=memo(function MenuDish({item,quantity,eager,paused,onChange,onOpe
     </div>
     <div className="om-price"><strong>{start.varies && <small>{T.from} </small>}{money(start.amount)}</strong>
       {price(item)<item.price && <del>{money(item.price)}</del>}
+      {offer && <span className="om-offer">{offer}</span>}
     </div>
     {item.soldOut
       ? <span className="om-soldout">{T.soldOut}{item.backAt && <small>{T.back(dayLabel(berlinDate(new Date(item.backAt)),langOf(language)))}</small>}</span>
@@ -227,7 +230,8 @@ export function Storefront(){
  const closedNotice=open?'':closedText(restaurant,lang,ahead);
  const [liveItems,setLiveItems]=useState<Item[]>([]),[menuError,setMenuError]=useState(''),[ready,setReady]=useState(false),[sending,setSending]=useState(false);
  const [promos,setPromos]=useState<Promotion[]>([]);
- useEffect(()=>{fetch(apiUrl('promotions')).then(r=>r.ok?r.json():[]).then(d=>setPromos(Array.isArray(d)?d as Promotion[]:[])).catch(()=>{})},[]);
+ const loadPromos=useCallback(()=>fetch(apiUrl('promotions')).then(r=>r.ok?r.json():null).then(d=>{if(Array.isArray(d))setPromos(d as Promotion[])}).catch(()=>{}),[]);
+ useEffect(()=>{void loadPromos()},[loadPromos]);
  const categories=useMemo(()=>['Ưu đãi',...inMenuOrder(liveItems.map(x=>x.category))],[liveItems]);
  const [receipt,setReceipt]=useState<OrderReceipt|null>(null);
  const [customer,setCustomer]=useState({name:'',phone:'',note:''});
@@ -298,6 +302,7 @@ export function Storefront(){
    if(reason==='pickup-time'){formError(REFUSED[lang].time);return refreshTimes()}
    if(reason==='item-unavailable'||reason==='options'){formError(REFUSED[lang].dish);return loadMenu()}
    if(reason?.startsWith('coupon-'))return coupon.drop(true);
+   if(reason==='total'){formError(REFUSED[lang].total);await Promise.all([loadMenu(),loadPromos()]);return}
    if(reason==='table-off'){formError(REFUSED[lang].table);return refreshShop()}
    if(reason){
      const [now]=await Promise.all([refreshShop(),refreshTimes()]);
@@ -316,7 +321,7 @@ export function Storefront(){
    clearFormError();
    const CO=CHECKOUT_TEXT[lang];
    const wrongCode=()=>{setCodeError(CO.wrongCode);setCode('')};
-   const items=lines.map(({key,item,quantity,options})=>({id:item.id,quantity,options:options.map(option=>option.id),note:notes[key]?.trim()||undefined}));
+   const items=orderItems.map((item,index)=>({...item,note:notes[lines[index].key]?.trim()||undefined}));
    const contact=atTable?{mode,tableNumber:tableNumber.trim(),note:customer.note}:{...customer,...(pickupAt?{pickupAt}:{})};
    try {
      let paid:OrderReceipt;
@@ -324,10 +329,10 @@ export function Storefront(){
        // Demo: nothing is sent; wait a moment so the sending state shows, then answer like the server would.
        await new Promise(resolve=>setTimeout(resolve,900));
        if(!atTable && phoneCode!==DEMO_CODE)return wrongCode();
-       paid={id:uuid(),number:12,total:payable,discount:discountCents/100};
+       paid={id:uuid(),number:12,total:payable,discount:discountCents/100,promotion:discountName};
      } else {
        const response=await fetch(apiUrl('orders'),{method:'POST',headers:{'Content-Type':'application/json'},
-         body:JSON.stringify({...contact,key:requestKey.current,items,...(coupon.discountCents?{coupon:coupon.code}:{}),...(phoneCode?{phoneCode}:{})})});
+         body:JSON.stringify({...contact,key:requestKey.current,items,...(coupon.discountCents?{coupon:coupon.code}:{}),expectedCents:subtotalCents-discountCents,...(phoneCode?{phoneCode}:{})})});
        const data=await response.json().catch(()=>null);
        if(response.status===429)return formError(rateLimitMessage(response));
        if(response.status===401||data?.error==='invalid_code')return wrongCode();
@@ -459,16 +464,21 @@ export function Storefront(){
    return counts;
  },[lines]);
  const count=lines.reduce((sum,{quantity})=>sum+quantity,0);
- const subtotalCents=lines.reduce((sum,{unit,quantity})=>sum+Math.round(unit*100)*quantity,0),total=subtotalCents/100;
- const now=berlinParts();
- const promoPick=promos.length?pickAutoPromotion(promos,{day:now.day,time:now.time,subtotalCents,orderMode:mode}):null;
- const coupon=useCoupon(checkoutPage&&restaurant.coupons,subtotalCents,atTable?'table':'pickup',lang);
+ // The pickup time: as soon as possible unless the guest picked one, or has to because the shop is closed.
+ const [later,setLater]=useState<string|null>(null);
+ const times=days?.flatMap(day=>day.times)??[];
+ const pickupAt=atTable||(open&&!later)?null:later&&times.includes(later)?later:times[0]??null;
+ const order={...berlinParts(),orderMode:atTable?'table' as const:'pickup' as const,lines:basketLines(lines)};
+ const subtotalCents=subtotalOf(order.lines),total=subtotalCents/100;
+ const offers=promos.filter(promo=>isRunning(promo,order)),publicOffers=offers.filter(forEveryone);
+ const promoPick=pickAutoPromotion(publicOffers,order);
+ const orderItems=lines.map(({item,quantity,options})=>({id:item.id,quantity,options:options.map(option=>option.id)}));
+ const coupon=useCoupon(checkoutPage&&restaurant.coupons,{items:orderItems,mode:order.orderMode,...(pickupAt?{pickupAt}:{})},lang);
  // One discount per order, the better one, as the API calculates it.
  const couponWins=coupon.discountCents>0 && coupon.discountCents>=(promoPick?.discountCents??0);
  const discountCents=couponWins?coupon.discountCents:promoPick?.discountCents??0;
  const discountName=couponWins?coupon.code:promoPick?.promo.name;
  const payable=(subtotalCents-discountCents)/100;
- const featuredPromo=promos.find(p=>(p.orderMode==='any'||p.orderMode===mode)&&isWithinWindow(p,now));
  const qty=useCallback<QuantityChange>((key,delta)=>{
    // While ordering is paused nothing goes into the cart; taking things out still works.
    if(delta>0 && paused)return;
@@ -478,10 +488,6 @@ export function Storefront(){
      return next;
    });
  },[paused]);
- // The pickup time: as soon as possible unless the guest picked one, or has to because the shop is closed.
- const [later,setLater]=useState<string|null>(null);
- const times=days?.flatMap(day=>day.times)??[];
- const pickupAt=atTable||(open&&!later)?null:later&&times.includes(later)?later:times[0]??null;
  // Phones and iPad portrait have no basket column: the bottom bar opens the basket as a sheet.
  const [cartOpen,setCartOpen]=useState(false);
  useEffect(()=>{if(!lines.length)setCartOpen(false)},[lines.length]);
@@ -780,6 +786,8 @@ export function Storefront(){
          </AnimatePresence>
        </div>
        <motion.footer layout={reduced?false:"position"} transition={spring.reflow} className="om-basket-foot">
+         {!paused && lines.length>0 && !discountCents && <OfferHint promos={publicOffers} basket={order} menu={liveItems} name={displayName} lang={lang}
+           add={item=>hasChoice(item.optionGroups)?openDish(item):qty(lineKey(item.id,presetOptions(item.optionGroups)),1)}/>}
          {discountCents>0 && <>
            <p className="om-subtotal"><span>{t('subtotal')}</span><span>{money(total)}</span></p>
            <p className="om-saving"><span><Tag size={14} aria-hidden/>{discountName}</span><b>−{money(discountCents/100)}</b></p>
@@ -877,11 +885,10 @@ export function Storefront(){
          <img src={pt.img} alt=""/>
        </button>);})}
    </div>}
-   {!paused && featuredPromo && <div className="om-promo"><Tag size={16}/><strong>{featuredPromo.name}</strong>
-     {featuredPromo.type==='cart_percent'?' −'+featuredPromo.percent+'%':featuredPromo.type==='cart_amount'?' −'+money(featuredPromo.amount_cents/100):''}
-     {!!featuredPromo.min_order_cents && ' · '+t('minimumOrder')+' '+money(featuredPromo.min_order_cents/100)}
-     {featuredPromo.display==='limited' && ' · '+featuredPromo.fromTime+'–'+featuredPromo.toTime}
-   </div>}
+   {!paused && ready && <Offers promos={offers} lang={lang} names={promo=>[
+     ...promo.categories.filter(name=>categories.includes(name)).map(categoryLabel),
+     ...liveItems.filter(item=>promo.dishes.includes(item.id)).map(displayName),
+   ]}/>}
    <div className="om-toolbar">
      <div className="om-wrap">
        <SearchField className="om-search" value={query} onChange={event=>{
@@ -908,7 +915,7 @@ export function Storefront(){
                <h3>{categoryLabel(section.name)}</h3><Badge variant="secondary">{section.foods.length}</Badge>
              </div>}
              <div className="om-grid">
-               {section.foods.map(item=>{const th=thumbFor(item);return <MenuDish key={item.id} item={item} quantity={inCart.get(item.id)??0}
+               {section.foods.map(item=>{const th=thumbFor(item);return <MenuDish key={item.id} item={item} offer={dishOffer(publicOffers,item,lang)} quantity={inCart.get(item.id)??0}
                  thumbSrc={th?.src??''} thumbLogo={!!th?.logo} eager={group.index===0} paused={paused} onChange={qty} onOpen={openDish}/>})}
              </div>
            </div>)}
@@ -960,7 +967,7 @@ export function Storefront(){
      </motion.div>
    </motion.div>}
    </AnimatePresence>
-   {detail && <DishSheet key={detail.line?.key??detail.item.id} item={detail.item} line={detail.line} language={language} phone={restaurant.phone} paused={paused}
+   {detail && <DishSheet key={detail.line?.key??detail.item.id} item={detail.item} offer={dishOffer(publicOffers,detail.item,lang)} line={detail.line} language={language} phone={restaurant.phone} paused={paused}
      image={hasPhoto(detail.item)?{src:detail.item.image,logo:false}:placeholder?{src:placeholder,logo:true}:null}
      inCart={cart[lineKey(detail.item.id,presetOptions(detail.item.optionGroups))]??0}
      onStep={delta=>qty(lineKey(detail.item.id,presetOptions(detail.item.optionGroups)),delta)}

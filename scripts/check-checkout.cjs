@@ -168,7 +168,7 @@ const id = '00000000-0000-4000-8000-000000000001';
     await page.locator('.pc-status[data-status=new]').waitFor();
     const {key, ...body} = sent[0][1];
     assert.match(key, /^[0-9a-f-]{36}$/);
-    assert.deepEqual([sent[0][0], body], ['orders', {name: 'Lan', phone: '0151 23456789', note: 'Không hành', pickupAt: days[1].times[1], coupon: 'HANOI10',
+    assert.deepEqual([sent[0][0], body], ['orders', {name: 'Lan', phone: '0151 23456789', note: 'Không hành', pickupAt: days[1].times[1], coupon: 'HANOI10', expectedCents: 3355,
       items: [{id: '1', quantity: 2, options: ['l'], note: 'Ít cay'}, {id: '3', quantity: 1, options: []}]}]);
     assert.equal(sent.length, 1);
     // The confirmation shows the total the restaurant calculated and follows the order live.
@@ -208,7 +208,7 @@ const id = '00000000-0000-4000-8000-000000000001';
     await page.locator('.pc-submit').click();
     await page.getByText('Das Restaurant hat nicht geantwortet.').waitFor();
     const [[, {key, ...body}]] = sent;
-    assert.deepEqual(body, {mode: 'table', tableNumber: 'A2', note: '', items: [{id: '3', quantity: 1, options: []}]});
+    assert.deepEqual(body, {mode: 'table', tableNumber: 'A2', note: '', expectedCents: 1090, items: [{id: '3', quantity: 1, options: []}]});
     assert.equal(await page.locator('.pc-done-check').count(), 0);
     await page.context().close();
 
@@ -267,6 +267,64 @@ const id = '00000000-0000-4000-8000-000000000001';
     await off.page.context().close();
   };
 
+  // Offers: named above the menu and on their dishes, taken off in the basket, and never more charged than shown.
+  const offers = async () => {
+    const promo = {description: '', percent: 0, amount_cents: 0, min_order_cents: 0, dishes: [], categories: [], orderMode: 'any', customer: 'any', oncePerCustomer: false,
+      display: 'always', days: [], fromTime: '10:00', toTime: '15:00', startsOn: null, endsOn: null, coupon: ''};
+    let live = [
+      {...promo, id: 'pair', name: '2 für 1', type: 'bogo', percent: 100, dishes: ['3']},
+      {...promo, id: 'gift', name: 'Gratis dazu', type: 'free_item', dishes: ['6'], min_order_cents: 3000},
+      {...promo, id: 'new', name: 'Willkommen', type: 'cart_percent', percent: 50, customer: 'new', endsOn: berlin(0)},
+      {...promo, id: 'gone', name: 'Weg', type: 'item_percent', percent: 30, dishes: ['deleted']},
+    ], refuse = true;
+    const {page, sent} = await open(390, {promotions: () => ({json: live}),
+      orders: ({expectedCents}) => {
+        if (!refuse) return {json: {id, number: 7, total: expectedCents / 100, discount: 0, status: 'NEW', dueAt: null}};
+        live = []; refuse = false;
+        return {status: 409, json: {error: 'No', reason: 'total', totalCents: 2180}};
+      }, order: () => ({status: 404, json: {}})}, 'de');
+    const plain = text => text.replace(/\u00a0/g, ' ').replace(/\s*\n+\s*/g, ' | ');
+    await page.goto('/online-bestellen/');
+    await page.locator('.om-offers li').nth(2).waitFor();
+    assert.deepEqual((await page.locator('.om-offers li').allInnerTexts()).map(plain),
+      ['2 für 1 | Bún chả vom Holzkohlegrill', 'Gratis dazu | Gratis: Mandelgelee mit Chiasamen · ab 30 €', 'Willkommen | −50 % · nur noch heute · für neue Gäste']);
+    const search = page.locator('.om-search input'), foot = page.locator('.om-cart-panel .om-basket-foot'), hint = foot.locator('.om-hint');
+    await search.fill('krabbenrollen');
+    const nem = dish(page, 'Krabbenrollen');
+    await nem.waitFor();
+    assert.equal(await nem.locator('.om-offer').count(), 0);
+    await nem.locator('.add').click();
+    for (let i = 0; i < 2; i++) await nem.locator('.qty button').last().click();
+    await openBasket(page);
+    assert.equal(plain(await hint.innerText()), 'Noch 4,50 € bis „Gratis dazu“.');
+    await page.locator('.om-cart-panel .om-line .qty button').last().click();
+    assert.match(plain(await hint.innerText()), /^Gratis dazu: \| Mandelgelee mit Chiasamen$/);
+    await hint.getByRole('button').click();
+    assert.match(plain(await foot.innerText()), /Zwischensumme \| 38,50 € \| Gratis dazu \| −4,50 € \| Gesamt \| 34,00 €/);
+    assert.equal(await hint.count(), 0);
+    // Another basket: a second one makes the pair.
+    await page.evaluate(() => sessionStorage.setItem('pickup-cart', '{"3":1}'));
+    await page.reload();
+    await search.fill('bún chả');
+    assert.equal(plain(await dish(page, 'Bún chả').locator('.om-offer').innerText()), '2 für 1');
+    await openBasket(page);
+    assert.equal(await hint.innerText(), 'Leg noch eins dazu: Das günstigere ist gratis.');
+    await page.locator('.om-cart-panel .om-line .qty button').last().click();
+    assert.match(plain(await foot.innerText()), /21,80 € \| 2 für 1 \| −10,90 € \| Gesamt \| 10,90 €/);
+    await foot.locator('.om-basket-pay').click();
+    await page.locator('#pc-name').fill('Lan');
+    await page.locator('#pc-phone').fill('0151 23456789');
+    const pay = page.locator('.pc-submit');
+    // The offer ended while the guest was typing: the new total is shown first, a second tap orders at it.
+    await pay.click();
+    await page.locator('[data-sonner-toast]').filter({hasText: 'Ein Preis oder Angebot hat sich gerade geändert.'}).first().waitFor();
+    await page.locator('.pc-form-total').getByText('21,80').waitFor();
+    await pay.click();
+    await page.locator('.pc-status').waitFor();
+    assert.deepEqual(sent.map(([, body]) => body.expectedCents), [1090, 2180]);
+    await page.context().close();
+  };
+
   // What the API refuses is explained, and the basket stays.
   const refusals = async () => {
     let live = menu, answer = {reason: 'pickup-time'};
@@ -299,9 +357,9 @@ const id = '00000000-0000-4000-8000-000000000001';
   };
 
   try {
-    await Promise.all([flow(), table(), language(), closed(), refusals()]);
+    await Promise.all([flow(), table(), language(), closed(), refusals(), offers()]);
     await Promise.all(widths.map(layout));
-    console.log(JSON.stringify({widths, choices: true, basket: true, pickupTime: true, coupon: true, table: true, language: true, closed: true, refusals: true, live: true, issues}, null, 1));
+    console.log(JSON.stringify({widths, choices: true, basket: true, pickupTime: true, coupon: true, table: true, language: true, closed: true, refusals: true, offers: true, live: true, issues}, null, 1));
     assert.deepEqual(issues, []);
   } finally { await browser.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });

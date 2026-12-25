@@ -100,7 +100,132 @@ const fakePush = () => {
         await sheet.waitFor({state: 'detached'});
         await page.getByText('Tất cả món đã khai.').waitFor();
       }
+      if (id === 'promotions') {
+        await page.getByRole('button', {name: 'Thêm khuyến mãi'}).click();
+        const sheet = page.getByRole('dialog').last();
+        const cut = () => sheet.evaluate(el => [...el.querySelectorAll('.ow-kinds button, .ow-chips button, .ow-pick button, .ow-sort-save button, .ow-pair input, .ow-switches label')].filter(x => {
+          const box = x.getBoundingClientRect();
+          return box.right > innerWidth || box.left < 0 || box.height < 43.5 || x.scrollWidth > x.clientWidth + 1;
+        }).map(x => x.innerText || x.outerHTML.slice(0, 80)));
+        const wrong = await cut();
+        await sheet.getByRole('button', {name: /^Giảm % một số món/}).click();
+        for (const name of ['Chỉ trong khung giờ', 'Có thời hạn', 'Phải nhập mã', 'Giới hạn số lượt']) await sheet.getByRole('switch', {name}).click();
+        wrong.push(...await cut());
+        await sheet.locator('.ow-pick button').click();
+        await page.getByRole('checkbox', {name: /^Cả danh mục/}).click();
+        wrong.push(...await cut());
+        await page.getByRole('button', {name: 'Xong', exact: true}).click();
+        await page.getByLabel('Mã', {exact: true}).fill('mai');
+        await page.getByLabel('Số lượt cho tất cả khách').fill('20');
+        await page.getByRole('button', {name: 'Lưu khuyến mãi'}).click();
+        await page.getByRole('dialog').waitFor({state: 'detached'});
+        assert.equal(await page.locator('.ad-promos li').count(), 4);
+        if (wrong.length) issues.push({id: 'offer', width, wrong});
+      }
     }
+    await page.context().close();
+  };
+
+  // Offers: what the owner taps becomes one row the shop can calculate with, and an offer that does nothing says why.
+  const offers = async () => {
+    const sent = [], old = {description: '', percent: 10, amount_cents: 0, min_order_cents: 0, dishes: [], categories: [], orderMode: 'any', customer: 'any', oncePerCustomer: false, display: 'always',
+      days: [], fromTime: '10:00', toTime: '15:00', startsOn: null, endsOn: null, maxUses: null, coupon: '', active: true, used: 0};
+    let rows = [
+      {...old, id: 'p1', name: 'Vorbei', type: 'cart_percent', endsOn: '2026-01-31'},
+      {...old, id: 'p2', name: 'Leer', type: 'item_percent', dishes: ['deleted']},
+      {...old, id: 'p3', name: 'Voll', type: 'cart_amount', amount_cents: 250, min_order_cents: 2000, coupon: 'HANOI', maxUses: 5, used: 5},
+      {...old, id: 'p4', name: 'Lieferung', type: 'free_delivery'},
+    ], refuse = false;
+    const page = await open(390, 844, (action, method, body) => {
+      if (method !== 'GET') sent.push([method, body]);
+      if (action === 'session') return {authenticated: true};
+      if (action === 'restaurant') return shop;
+      if (action === 'admin-menu') return dishes;
+      if (action === 'admin-counts') return {reservations: 0, forms: 0};
+      if (action === 'admin-promotions' && method === 'GET') return rows;
+      if (refuse) return {status: 400, json: {error: 'Dishes no longer on the menu', reason: 'dishes'}};
+      return action === 'admin-promotions' ? {ok: true} : [];
+    });
+    await page.goto('/admin#promotions');
+    const list = page.locator('.ad-promos li'), sheet = page.getByRole('dialog').first(), save = page.getByRole('button', {name: 'Lưu khuyến mãi'});
+    const text = async row => (await list.nth(row).innerText()).replace(/\u00a0/g, ' ').split('\n').filter(Boolean);
+    const said = words => page.locator('[data-sonner-toast]').filter({hasText: words}).first().waitFor();
+    await list.nth(3).waitFor();
+    assert.deepEqual([await text(0), await text(1), await text(2), await text(3)], [
+      ['Vorbei', 'Giảm 10% cả đơn', 'đến 31.01.', 'Đã hết hạn'],
+      ['Leer', 'Giảm 10%', 'Món đã bị xoá, chọn món khác'],
+      ['Voll', 'Giảm 2,50 € cả đơn · đơn từ 20 €', 'Mã HANOI · đã dùng 5/5', 'Đã dùng hết'],
+      ['Lieferung', 'Loại cũ, chưa từng được áp dụng', 'Chọn loại khác'],
+    ]);
+
+    // A free dish: the form asks for what is missing before anything is sent.
+    await page.getByRole('button', {name: 'Thêm khuyến mãi'}).click();
+    await sheet.getByRole('button', {name: /^Tặng món/}).click();
+    await save.click();
+    await said('Chọn món để tặng.');
+    await sheet.locator('.ow-pick button').click();
+    assert.equal(await page.getByRole('checkbox', {name: /^Cả danh mục/}).count(), 0);
+    await page.getByPlaceholder('Tìm món').fill('bun cha');
+    await page.getByRole('checkbox', {name: 'Bún chả'}).click();
+    await page.getByRole('button', {name: 'Xong', exact: true}).click();
+    await save.click();
+    await said('Nhập đơn từ bao nhiêu thì được tặng.');
+    await page.getByLabel('Đơn từ (€)').fill('30');
+    assert.equal(await page.getByLabel('Tên khách thấy').inputValue(), 'Gratis dazu');
+    await save.click();
+    await sheet.waitFor({state: 'detached'});
+
+    // 20 % at lunch on a whole category and one dish more.
+    await page.getByRole('button', {name: 'Thêm khuyến mãi'}).click();
+    await sheet.getByRole('button', {name: /^Giảm % một số món/}).click();
+    await page.getByLabel('Giảm (%)').fill('20');
+    await sheet.locator('.ow-pick button').click();
+    await page.getByRole('checkbox', {name: 'Cả danh mục Món chính'}).click();
+    assert(await page.getByRole('checkbox', {name: 'Phở bò'}).isDisabled());
+    await page.getByRole('button', {name: 'Xong', exact: true}).click();
+    await page.getByRole('switch', {name: 'Chỉ trong khung giờ'}).click();
+    await page.getByRole('button', {name: 'T6', exact: true}).click();
+    await page.getByLabel('Đến giờ').fill('10:30');
+    await save.click();
+    await said('Giờ kết thúc phải sau giờ bắt đầu.');
+    await page.getByLabel('Đến giờ').fill('14:30');
+    await page.getByRole('switch', {name: 'Phải nhập mã'}).click();
+    await page.getByLabel('Mã', {exact: true}).fill(' mittag20');
+    await page.getByRole('switch', {name: 'Mỗi khách một lần'}).click();
+    await page.getByRole('button', {name: 'Khách quen'}).click();
+    await save.click();
+    await sheet.waitFor({state: 'detached'});
+    const [[, gift], [, lunch]] = sent.splice(0);
+    const {id: _, ...given} = gift, {id: __, ...noon} = lunch, {used: ___, ...plain} = old, fresh = {...plain, days: [0, 1, 2, 3, 4], fromTime: '11:00'};
+    assert.deepEqual(given, {...fresh, name: 'Gratis dazu', type: 'free_item', dishes: ['d2'], min_order_cents: 3000});
+    assert.deepEqual(noon, {...fresh, name: '20 % Rabatt', type: 'item_percent', percent: 20, categories: ['Món chính'], display: 'limited', days: [0, 1, 2, 3], toTime: '14:30', coupon: 'MITTAG20', oncePerCustomer: true, customer: 'returning'});
+    assert.deepEqual(await text(0), ['20 % Rabatt', 'Giảm 20%: Món chính', 'Mã MITTAG20 · T2–T5 11:00–14:30 · khách quen · mỗi khách một lần']);
+    assert.deepEqual(await text(1), ['Gratis dazu', 'Tặng Bún chả · đơn từ 30 €']);
+
+    // Changing one keeps what it had; a condition switched off is gone; the old kind has to become one of today's.
+    await list.nth(4).locator('button').first().click();
+    assert.equal(await page.getByLabel('Giảm (€)').inputValue(), '2,50');
+    await page.getByLabel('Giảm (€)').fill('3.5');
+    await page.getByRole('switch', {name: 'Giới hạn số lượt'}).click();
+    await page.getByRole('switch', {name: 'Phải nhập mã'}).click();
+    await save.click();
+    await sheet.waitFor({state: 'detached'});
+    assert.deepEqual(sent.splice(0), [['PUT', {...plain, id: 'p3', name: 'Voll', type: 'cart_amount', amount_cents: 350, min_order_cents: 2000}]]);
+    assert.deepEqual(await text(4), ['Voll', 'Giảm 3,50 € cả đơn · đơn từ 20 €', 'đã dùng 5 lần']);
+    await page.getByRole('switch', {name: 'Bật Voll'}).click();
+    await said('Đã tắt.');
+    await list.nth(5).locator('button').first().click();
+    await sheet.getByRole('button', {name: /^Mua 1 tặng 1/}).waitFor();
+    await sheet.getByRole('button', {name: 'Xóa khuyến mãi'}).click();
+    await page.getByRole('alertdialog').getByRole('button', {name: 'Xóa'}).click();
+    await list.nth(5).waitFor({state: 'detached'});
+    assert.deepEqual(sent.splice(0), [['PATCH', {id: 'p3', active: false}], ['DELETE', {id: 'p4'}]]);
+    // The dishes went while the owner was typing: said, and the form stays.
+    refuse = true;
+    await list.nth(1).locator('button').first().click();
+    await save.click();
+    await said('Món đã chọn không còn trong thực đơn.');
+    assert.equal(await save.count(), 1);
     await page.context().close();
   };
 
@@ -537,9 +662,9 @@ const fakePush = () => {
   };
 
   try {
-    await Promise.all([flow(), kitchen(), iphone(), stale(), missed(), operator(375), operator(1366), ...widths.slice(0, 3).map(layout)]);
+    await Promise.all([flow(), offers(), kitchen(), iphone(), stale(), missed(), operator(375), operator(1366), ...widths.slice(0, 3).map(layout)]);
     await Promise.all(widths.slice(3).map(layout));
-    console.log(JSON.stringify({pages: pages.length, widths, orders: true, pause: true, soldOut: true, settings: true, menuOrder: true, menuEdit: true, allergens: true, overview: true, autoAccepted: true, notices: true, codes: true, stale: true, kitchen: true, print: true, autoPrint: true, csv: true, issues}, null, 1));
+    console.log(JSON.stringify({pages: pages.length, widths, orders: true, pause: true, soldOut: true, settings: true, menuOrder: true, menuEdit: true, allergens: true, offers: true, overview: true, autoAccepted: true, notices: true, codes: true, stale: true, kitchen: true, print: true, autoPrint: true, csv: true, issues}, null, 1));
     assert.deepEqual(issues, []);
   } finally { await browser.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });

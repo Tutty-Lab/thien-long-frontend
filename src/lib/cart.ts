@@ -1,5 +1,6 @@
 // The guest's basket. One line is one dish with one set of choices: a small cola and a large one are two lines.
 import {priceOptions, type Option, type OptionGroup} from '../domain/options';
+import type {BasketLine} from '../domain/promotions';
 import type {PublicMenuItem} from './menu';
 
 /** Line key → how many. */
@@ -13,6 +14,8 @@ export type CartLine = {
   unit: number;
   /** The same without the dish's special price. */
   regular: number;
+  /** The part of `unit` the guest could have left out: an offer for a free dish does not cover it. */
+  extra: number;
 };
 /** The most the API accepts per line. */
 export const MAX_QUANTITY = 30;
@@ -46,11 +49,15 @@ export function cartLines(cart: Cart, menu: PublicMenuItem[]): {lines: CartLine[
       continue;
     }
     const plus = priced.surchargeCents;
-    lines.push({key, item, quantity, options: priced.snapshot, unit: (cents(price(item)) + plus) / 100, regular: (cents(item.price) + plus) / 100});
+    lines.push({key, item, quantity, options: priced.snapshot, unit: (cents(price(item)) + plus) / 100, regular: (cents(item.price) + plus) / 100, extra: priced.extraCents / 100});
   }
   lines.sort((a, b) => position.get(a.item.id)! - position.get(b.item.id)!);
   return {lines, gone};
 }
+
+/** The basket as promotions are worked out on. */
+export const basketLines = (lines: CartLine[]): BasketLine[] => lines.map(({item, quantity, unit, extra}) =>
+  ({id: item.id, category: item.category, quantity, unitCents: cents(unit), dishCents: cents(unit) - cents(extra)}));
 
 const available = (group: OptionGroup) => group.options.filter(option => !option.soldOut);
 /** False when there is nothing to decide, e.g. the only size of a drink. Such a dish goes straight into the basket. */

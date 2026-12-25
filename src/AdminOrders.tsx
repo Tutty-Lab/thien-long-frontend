@@ -210,7 +210,7 @@ function Details({ order, prep, busy, preview, act, close }: { order: Order; pre
       {order.address && <p>{order.address}</p>}
       <Dishes order={order} prices/>
       <dl className="ow-facts">
-        {order.discount_cents > 0 && <div><dt>Giảm giá</dt><dd>−{money(order.discount_cents)}</dd></div>}
+        {order.discount_cents > 0 && <div><dt>Giảm giá{order.promotion && ' · ' + order.promotion}</dt><dd>−{money(order.discount_cents)}</dd></div>}
         <div className="total"><dt>Tổng cộng</dt><dd>{money(order.total_cents)}</dd></div>
         {times.map(([label, at]) => at && <div key={label}><dt>{label}</dt><dd>{dayAndTime(at)}</dd></div>)}
         {order.cancel_reason && <div><dt>Lý do hủy</dt><dd>{refusalText(order.cancel_reason)}</dd></div>}

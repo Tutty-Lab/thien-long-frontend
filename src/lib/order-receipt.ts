@@ -5,6 +5,8 @@ export type OrderReceipt = {
   /** The number the shop calls out; it starts again every day. */
   number?: number;
   discount?: number;
+  /** The name of the offer behind the discount. */
+  promotion?: string;
   status?: string;
   dueAt?: string | null;
   requestedAt?: string | null;
@@ -15,13 +17,14 @@ export type OrderReceipt = {
 
 export function parseOrderReceipt(value: unknown): OrderReceipt {
   if (!value || typeof value !== 'object') throw new Error('Invalid order receipt');
-  const {id, total, number, discount, status, dueAt} = value as Record<string, unknown>;
+  const {id, total, number, discount, promotion, status, dueAt} = value as Record<string, unknown>;
   if (typeof id !== 'string' || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id) || typeof total !== 'number' || !Number.isFinite(total) || total < 0)
     throw new Error('Invalid order receipt');
   return {
     id, total,
     ...(typeof number === 'number' ? {number} : {}),
     ...(typeof discount === 'number' ? {discount} : {}),
+    ...(typeof promotion === 'string' ? {promotion} : {}),
     ...(typeof status === 'string' ? {status} : {}),
     ...(typeof dueAt === 'string' ? {dueAt} : {}),
   };

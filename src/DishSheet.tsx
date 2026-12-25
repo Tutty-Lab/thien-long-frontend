@@ -49,8 +49,10 @@ function Facts({codes, lang, phone}: {codes: string[] | null; lang: Lang; phone:
   </div>;
 }
 
-export function DishSheet({item, language, phone, image, line, inCart, paused, onStep, onAdd, onClose}: {
+export function DishSheet({item, offer, language, phone, image, line, inCart, paused, onStep, onAdd, onClose}: {
   item: PublicMenuItem;
+  /** What an offer does for this dish, in a few words. */
+  offer: string;
   language: string;
   /** Where a guest with an allergy can ask. */
   phone: string;
@@ -122,6 +124,7 @@ export function DishSheet({item, language, phone, image, line, inCart, paused, o
       </div>}
       <div className="om-sheet-body">
         <h2 className="om-sheet-title">{name}</h2>
+        {offer && <span className="om-offer">{offer}</span>}
         {marks.length > 0 && <div className="om-sheet-marks">{marks.map(mark => <span key={mark}>{mark}</span>)}</div>}
         {heat > 0 && <div className="om-sheet-heat">
           <span className="om-heat-chip">{'🌶️'.repeat(heat)} {spiceLabel(heat, language)}</span>

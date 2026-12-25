@@ -36,7 +36,7 @@ const TEXT = {
 
 export function OrderSuccess({ receipt, shop, demo, onClose }: Props) {
   const { t, i18n } = useTranslation();
-  const { customer, items = [], total, tableNumber, discount = 0 } = receipt;
+  const { customer, items = [], total, tableNumber, discount = 0, promotion } = receipt;
   const language = i18n.resolvedLanguage || 'vi';
   const lang = langOf(language);
   const T = TEXT[lang];
@@ -109,7 +109,7 @@ export function OrderSuccess({ receipt, shop, demo, onClose }: Props) {
         )}</ul>
         {discount > 0 && <dl className="pc-totals">
           <div><dt>{t('subtotal')}</dt><dd>{money(total + discount)}</dd></div>
-          <div className="pc-saving"><dt>{T.discount}</dt><dd>−{money(discount)}</dd></div>
+          <div className="pc-saving"><dt>{promotion || T.discount}</dt><dd>−{money(discount)}</dd></div>
         </dl>}
         <div className="pc-grand">
           <span>{t('total')}<small>{T.vat}</small></span>

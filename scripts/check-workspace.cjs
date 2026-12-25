@@ -16,7 +16,7 @@ for(const name of fs.readdirSync('src',{recursive:true})){
   visit(file);
 }
 // Raw controls are left only where shadcn's own shape would have to be undone: large touch targets and the ordering page's radio cards.
-const own=new Set(['Storefront.tsx','DishSheet.tsx','PickupTime.tsx','Coupon.tsx','MenuOrder.tsx','OrderAlerts.tsx','QrCodes.tsx','Allergens.tsx','AdminOrders.tsx','AdminPortal.tsx','AdminSettings.tsx','Kitchen.tsx','Reservations.tsx','ServiceState.tsx','SoldOut.tsx','Superadmin.tsx','components/RowButton.tsx','components/WeekHours.tsx']);
+const own=new Set(['Storefront.tsx','DishSheet.tsx','PickupTime.tsx','Coupon.tsx','Offers.tsx','MenuOrder.tsx','OrderAlerts.tsx','QrCodes.tsx','Allergens.tsx','AdminPromotions.tsx','AdminOrders.tsx','AdminPortal.tsx','AdminSettings.tsx','Kitchen.tsx','Reservations.tsx','ServiceState.tsx','SoldOut.tsx','Superadmin.tsx','components/RowButton.tsx','components/WeekHours.tsx']);
 assert.deepEqual(native.filter(([name])=>!own.has(name.replaceAll('\\','/'))),[]);
 const menu=Array.from({length:348},(_,i)=>({
   id:'dish-'+i,name:'Dish '+i,category:categories[i%categories.length].de,
