@@ -63,7 +63,7 @@ export function Customers({ preview }: { preview: boolean }) {
       setBusy(false);
     }
   };
-  const save = () => downloadCsv('khach', [
+  const save = () => downloadCsv('khach-' + dayOf(Date.now()), [
     ['Tên', 'SĐT', 'Số đơn', 'Tổng (EUR)', 'Đặt bàn', 'Lần cuối'],
     ...found.map((x) => [x.name, x.phone, x.orders, (x.total_cents / 100).toFixed(2).replace('.', ','), x.bookings, shortDay(x.last_at)]),
   ]);

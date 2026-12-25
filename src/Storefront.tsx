@@ -35,6 +35,7 @@ import { Clock3, ArrowLeft, ChevronDown, NotebookPen, Store, PencilLine, PauseCi
 
 import {parseOrderReceipt,type OrderReceipt} from './lib/order-receipt';
 import {addMyOrder} from './lib/my-orders';
+import {countVisit} from './lib/visits';
 import {OrderSuccess} from './OrderSuccess';
 import {SiteNotices} from './SiteNotices';
 import categoryNames from './data/order-categories.json';
@@ -491,6 +492,9 @@ export function Storefront(){
  // Phones and iPad portrait have no basket column: the bottom bar opens the basket as a sheet.
  const [cartOpen,setCartOpen]=useState(false);
  useEffect(()=>{if(!lines.length)setCartOpen(false)},[lines.length]);
+ const counting=ready&&!demo&&!checkoutPage;
+ useEffect(()=>{if(counting)countVisit('menu')},[counting]);
+ useEffect(()=>{if(counting&&lines.length)countVisit('basket')},[counting,lines.length]);
  useEffect(()=>{
    if(!cartOpen)return;
    const onKey=(event:KeyboardEvent)=>{if(event.key==='Escape'&&!detail)setCartOpen(false)};
@@ -738,7 +742,7 @@ export function Storefront(){
      </AnimatePresence>
    </main></ReducedMotionConfig>;
  }
- const checkout=()=>location.assign(withTenant('/checkout'));
+ const checkout=()=>{if(!demo)countVisit('checkout');location.assign(withTenant('/checkout'))};
  const L=PAGE_TABS[(language as 'de'|'vi'|'en')]??PAGE_TABS.vi;
  const I=INFO_TEXT[langOf(language)];
  const dayName=(d:number)=>I.days[d];

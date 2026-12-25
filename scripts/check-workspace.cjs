@@ -40,6 +40,7 @@ const widths=[320,390,620,621,901,961,1169,1280];
       await p.addInitScript(()=>{localStorage.setItem('tl-language','vi');localStorage.setItem('tl-consent',JSON.stringify({at:Date.now()}))});
       await p.route('**/api/**',r=>{
         const action=new URL(r.request().url()).searchParams.get('action');
+        if(action==='visit')return r.fulfill({json:{ok:true}});
         if(r.request().method()!=='GET'){issues.push(action);return r.abort()}
         return r.fulfill({json:fixtures[action]??[]});
       });

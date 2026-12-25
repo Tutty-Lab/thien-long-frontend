@@ -106,7 +106,11 @@ const assert = require('node:assert/strict');
             await page.getByText('Xuất CSV').click();
             const file = await download;
             assert.match(file.suggestedFilename(), /^bao-cao-/);
-            assert.match(await require('node:fs/promises').readFile(await file.path(), 'utf8'), /1090/);
+            const rows = await require('node:fs/promises').readFile(await file.path(), 'utf8');
+            assert.match(rows, /1090/);
+            assert.match(rows, /"Mở thực đơn";"148"/);
+            assert.deepEqual(await page.locator('.report-path li').allInnerTexts().then(all => all.map(x => x.replace(/\s+/g, ' '))),
+              ['Mở thực đơn 148 100%', 'Chọn món 61 41%', 'Tới thanh toán 34 23%', 'Đặt xong 29 20%']);
           }
         }
         if (i === 6) {

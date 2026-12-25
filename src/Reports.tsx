@@ -7,17 +7,30 @@ import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { NativeSelect } from '@/components/ui/native-select';
 import { NativeSelectOption } from '@/components/ui/native-select';
-import { useState } from 'react';
+import { useState, type CSSProperties } from 'react';
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from 'recharts';
 import { Download } from 'lucide-react';
 import { berlinDate, useResource } from './Studio';
+import { downloadCsv } from '@/lib/csv';
 import { reportQuery, summarize } from './domain/report-contract';
 import { money, previewOrders } from './admin-data';
 type Report = ReturnType<typeof summarize>;
-function csv(report: Report, from: string, to: string) {
-  const rows = [
+
+const STEPS = [
+  ['menu', 'Mở thực đơn'],
+  ['basket', 'Chọn món'],
+  ['checkout', 'Tới thanh toán'],
+  ['order', 'Đặt xong'],
+] as const;
+const percent = (n: number, digits = 1) => n.toLocaleString('vi', { style: 'percent', maximumFractionDigits: digits });
+
+function save(report: Report, from: string, to: string) {
+  downloadCsv('bao-cao-' + from + '-' + to, [
     ['Kỳ (Berlin)', 'Tổng số đơn', 'Doanh thu (cent)'],
     ...report.byPeriod.map((p) => [p.period, p.orders, p.revenueCents]),
+    [],
+    ['Trang đặt món', 'Lượt'],
+    ...STEPS.map(([step, label]) => [label, report.path[step]]),
     [],
     ['Món', 'Số lượng', 'Trước giảm giá (cent)'],
     ...report.topItems.map((p) => [p.name, p.qty, p.revenueCents]),
@@ -27,20 +40,35 @@ function csv(report: Report, from: string, to: string) {
     [],
     ['Trạng thái', 'Số đơn'],
     ...Object.entries(report.byStatus),
-  ];
-  const data = rows
-    .map((row) =>
-      row
-        .map((val) => '"' + (/^\s*[=+@-]/.test(String(val)) ? "'" : '') + String(val).replaceAll('"', '""') + '"')
-        .join(';'),
-    )
-    .join('\r\n');
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob(['\ufeff' + data], { type: 'text/csv;charset=utf-8' }));
-  a.download = 'bao-cao-' + from + '-' + to + '.csv';
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 500);
+  ]);
 }
+
+/** How many of those who open the ordering page go on to order, and where the others leave. */
+function Path({ path, from }: { path: Report['path']; from: string }) {
+  const { since } = path;
+  return (
+    <Card className="panel">
+      <h2>Trang đặt món</h2>
+      <small>Bao nhiêu lượt mở trang thành đơn.{since && since > from && ' Đếm từ ngày ' + since.split('-').reverse().slice(0, 2).join('/') + '.'}</small>
+      {path.menu ? (
+        <ol className="report-path">
+          {STEPS.map(([step, label]) => {
+            const share = path[step] / path.menu;
+            return (
+              <li key={step}>
+                <span>{label}</span>
+                <b>{path[step].toLocaleString('vi')}</b>
+                <small>{percent(share, 0)}</small>
+                <i style={{ '--share': Math.min(1, share) } as CSSProperties}/>
+              </li>
+            );
+          })}
+        </ol>
+      ) : <p>Chưa có lượt nào trong kỳ này.</p>}
+    </Card>
+  );
+}
+
 function Bars({ data, revenue = false }: { data: { label: string; value: number }[]; revenue?: boolean }) {
   return (
     <ChartContainer className="aspect-auto h-[202px] w-full" config={{value:{label:revenue?"Doanh thu":"Đơn hàng",color:revenue?"var(--primary)":"#8c6b5c"}}}>
@@ -65,17 +93,16 @@ export function Reports({ preview }: { preview: boolean }) {
   const resource = useResource<Report | null>('admin-report&' + args, preview || !filter.success, null);
   const r = filter.success
     ? preview
-      ? summarize(filter.data, previewOrders)
+      ? summarize(filter.data, previewOrders, undefined, undefined, { since: null, menu: 148, basket: 61, checkout: 34, order: 29 })
       : resource.loading || resource.error
         ? null
         : resource.data
     : null;
-  const percent = (n: number) => n.toLocaleString('vi', { style: 'percent', maximumFractionDigits: 1 });
   return (
     <section className="studio">
       <div className="studio-row">
         <h1>Báo cáo</h1>
-        <Button className="primary" disabled={!r} onClick={() => r && csv(r, from, to)}>
+        <Button className="primary" disabled={!r} onClick={() => r && save(r, from, to)}>
           <Download size={15} />
           Xuất CSV
         </Button>
@@ -152,7 +179,8 @@ export function Reports({ preview }: { preview: boolean }) {
               }))}
             />
           </Card>
-          <div className="fields">
+          <div className="fields report-cards">
+            <Path path={r.path} from={from}/>
             <Card className="panel">
               <h2>Món bán chạy</h2>
               <small>Số lượng · Trước giảm giá</small>

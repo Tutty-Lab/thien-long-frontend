@@ -245,7 +245,7 @@ function exportCsv(orders: Order[]) {
     o.items.map((x) => x.quantity + '× ' + x.name + (x.options?.length ? ' [' + x.options.map((y) => y.name).join(', ') + ']' : '') + (x.note ? ' (' + x.note + ')' : '')).join(' | '),
     o.note, refusalText(o.cancel_reason),
   ]);
-  downloadCsv('don-hang', [header, ...rows]);
+  downloadCsv('don-hang-' + dayOf(Date.now()), [header, ...rows]);
 }
 
 function Past({ orders, open }: { orders: Order[]; open: (id: string) => void }) {

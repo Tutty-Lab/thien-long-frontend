@@ -16,9 +16,9 @@ const id = '00000000-0000-4000-8000-000000000001';
 (async () => {
   const browser = await chromium.launch({executablePath: process.env.CHROMIUM_PATH});
   const issues = [];
-  /** `answers` overrides single actions; every request that changes something ends up in `sent`. */
+  /** `answers` overrides single actions; every request that changes something ends up in `sent`, what is only counted in `steps`. */
   const open = async (width, answers = {}, language = 'vi') => {
-    const sent = [];
+    const sent = [], steps = [];
     const context = await browser.newContext({baseURL: base, viewport: {width, height: width < 700 ? 780 : 900}, reducedMotion: 'reduce', serviceWorkers: 'block'});
     const page = await context.newPage();
     page.setDefaultTimeout(6000);
@@ -27,12 +27,13 @@ const id = '00000000-0000-4000-8000-000000000001';
     await page.route('**/api/**', route => {
       const request = route.request(), action = new URL(request.url()).searchParams.get('action');
       const body = request.method() === 'GET' ? null : request.postDataJSON();
+      if (action === 'visit') { steps.push(body.step); return route.fulfill({json: {ok: true}}); }
       if (body) sent.push([action, body]);
       const answer = answers[action] ?? {restaurant: shop, menu, 'pickup-times': {days}, promotions: []}[action] ?? [];
       const {status = 200, json} = typeof answer === 'function' ? answer(body) : {json: answer};
       return route.fulfill({status, json});
     });
-    return {page, sent};
+    return {page, sent, steps};
   };
   const fits = async (page, name) => {
     await page.evaluate(() => document.fonts.ready);
@@ -89,7 +90,7 @@ const id = '00000000-0000-4000-8000-000000000001';
   // One order on a phone from the first dish to the restaurant's answer.
   const flow = async () => {
     let order = {id, number: 7, status: 'NEW', totalCents: 4305, discountCents: 0, tableNumber: null, createdAt: at(0), requestedAt: days[1].times[1], dueAt: null, cancelReason: '', items: []};
-    const {page, sent} = await open(390, {
+    const {page, sent, steps} = await open(390, {
       coupon: ({code}) => code === 'HANOI10' ? {json: {code, discountCents: 335}} : {status: 409, json: {error: 'Coupon', reason: 'coupon-invalid'}},
       orders: () => ({json: {id, number: 7, total: 30.15, discount: 3.35, status: 'NEW', dueAt: null}}),
       order: () => ({json: order}),
@@ -171,6 +172,7 @@ const id = '00000000-0000-4000-8000-000000000001';
     assert.deepEqual([sent[0][0], body], ['orders', {name: 'Lan', phone: '0151 23456789', note: 'Không hành', pickupAt: days[1].times[1], coupon: 'HANOI10', expectedCents: 3355,
       items: [{id: '1', quantity: 2, options: ['l'], note: 'Ít cay'}, {id: '3', quantity: 1, options: []}]}]);
     assert.equal(sent.length, 1);
+    assert.deepEqual(steps, ['menu', 'basket', 'checkout'], 'each step is counted once, whatever else the guest taps');
     // The confirmation shows the total the restaurant calculated and follows the order live.
     assert.match(await page.locator('.pc-grand').innerText(), /30,15/);
     assert.match(await page.locator('.pc-done-head').innerText(), /#7[\s\S]*Lan/);
