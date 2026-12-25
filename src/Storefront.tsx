@@ -141,12 +141,14 @@ const MenuDish=memo(function MenuDish({item,quantity,eager,paused,onChange,onOpe
   const open=()=>onOpen(item);
   // A dish with something to choose opens its sheet; every other one goes straight into the basket.
   const choices=hasChoice(item.optionGroups);
+  // The only size of a drink is not asked for anywhere, so the list has to name it.
+  const fixed=item.optionGroups.filter(group=>group.options.length===group.minSelect).flatMap(group=>group.options.map(option=>translateMenuText(option.name,language)));
   const start=startingPrice(item);
   return <article className="om-dish" data-selected={quantity>0 || undefined} data-soldout={item.soldOut || undefined}>
     {thumbSrc && <img className="om-dish-thumb" src={thumbSrc} data-logo={thumbLogo || undefined} alt="" loading={eager?'eager':'lazy'} onClick={open} onError={event=>{event.currentTarget.hidden=true}}/>}
     <div className="om-copy" role="button" tabIndex={0} onClick={open}
       onKeyDown={event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();open()}}}>
-      <h3>{name}{heat>0 && <span className="om-heat-badge" title={spiceLabel(heat,language)} aria-label={spiceLabel(heat,language)}>{'🌶️'.repeat(heat)}</span>}</h3>
+      <h3>{name}{fixed.length>0 && <span className="om-dish-size"> {fixed.join(', ')}</span>}{heat>0 && <span className="om-heat-badge" title={spiceLabel(heat,language)} aria-label={spiceLabel(heat,language)}>{'🌶️'.repeat(heat)}</span>}</h3>
       {description && <p>{description}</p>}
     </div>
     <div className="om-price"><strong>{start.varies && <small>{T.from} </small>}{money(start.amount)}</strong>
