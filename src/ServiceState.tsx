@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Pause, Play } from 'lucide-react';
+import { Bike, Pause, Play } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -76,7 +76,13 @@ export function ServiceState({ shop, setShop, preview }: {
     : reason === 'holiday' ? ['Hôm nay nghỉ', back]
     : reason === 'hours' ? ['Ngoài giờ nhận đơn', back]
     : ['Chưa nhận đơn', 'Khách xem được thực đơn nhưng chưa đặt được'];
+  // An API that knows nothing about deliveries yet must not take the order page down.
+  const areas = shop.delivery ?? [], drives = areas.length > 0;
+  const drive = async (delivery: boolean) => {
+    if (await save({ delivery })) toast.success(delivery ? 'Khách đặt giao tận nơi được rồi.' : 'Đã tắt giao tận nơi. Khách vẫn đến lấy được.');
+  };
   return (
+    <>
     <section className={'ow-state ' + (reason ?? 'open')} aria-label="Trạng thái nhận đơn">
       <i aria-hidden/>
       <div><b>{title}</b><small>{detail}</small></div>
@@ -90,5 +96,13 @@ export function ServiceState({ shop, setShop, preview }: {
       {(reason === null || reason === 'hours') && <Button variant="outline" onClick={() => setPausing(true)}><Pause/>Tạm ngưng</Button>}
       {pausing && <PauseSheet save={save} close={() => setPausing(false)}/>}
     </section>
+    {(drives || shop.deliveryOff) && (
+      <section className={'ow-state ' + (drives ? 'open' : 'off')} aria-label="Giao tận nơi">
+        <i aria-hidden/>
+        <div><b>{drives ? 'Có giao tận nơi' : 'Đang tắt giao tận nơi'}</b><small>{drives ? areas.map((area) => area.zip).join(', ') : 'Khách chỉ tự đến lấy'}</small></div>
+        <Button variant="outline" onClick={() => void drive(!drives)}><Bike/>{drives ? 'Tắt giao' : 'Bật giao'}</Button>
+      </section>
+    )}
+    </>
   );
 }

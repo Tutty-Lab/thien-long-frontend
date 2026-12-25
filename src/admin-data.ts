@@ -28,6 +28,10 @@ export type Order = {
   /** When the shop promised it would be ready. */
   due_at: string | null;
   cancel_reason: string;
+  /** Set when the shop brings the order: the fee, how long the driver needs, and when they left. */
+  delivery_fee_cents?: number | null;
+  delivery_minutes?: number;
+  left_at?: string | null;
   items: OrderItem[];
 };
 
@@ -50,8 +54,20 @@ export const refusalText = (reason: string) => (reason === MISSED ? 'Không ai n
 
 export const money = (cents: number) => (cents / 100).toLocaleString('de-DE', { style: 'currency', currency: 'EUR' });
 export const orderNo = (order: { id: string; number: number | null }) => '#' + (order.number ?? order.id.slice(0, 8));
-export const orderLabel = (order: { tableNumber?: string | null; guests?: number | null }) =>
-  order.tableNumber ? 'Bàn ' + order.tableNumber : order.guests ? 'Bàn đặt · ' + order.guests + ' khách' : 'Tự đến lấy';
+type Way = { tableNumber?: string | null; guests?: number | null; delivery?: boolean; delivery_fee_cents?: number | null };
+/** The kitchen's tickets only say that an order is taken to the guest, not where to or for how much. */
+export const isDelivery = (order: Way) => order.delivery ?? typeof order.delivery_fee_cents === 'number';
+export const orderLabel = (order: Way) =>
+  isDelivery(order) ? 'Giao tận nơi' : order.tableNumber ? 'Bàn ' + order.tableNumber : order.guests ? 'Bàn đặt · ' + order.guests + ' khách' : 'Tự đến lấy';
+/** Where an order stands, in the words for how the guest gets it. */
+export const statusText = (order: Way & { status: string; left_at?: string | null }) =>
+  isDelivery(order) && order.status === 'READY' ? (order.left_at ? 'Đang giao' : 'Chờ đi giao')
+    : isDelivery(order) && order.status === 'DONE' ? 'Đã giao' : statusLabels[order.status];
+/** When the driver reaches the guest, once the food has a time. */
+export const arrivesAt = (order: Pick<Order, 'due_at' | 'left_at' | 'delivery_minutes'>) => {
+  const from = order.left_at ?? order.due_at;
+  return from && new Date(Date.parse(from) + (order.delivery_minutes ?? 0) * 60_000).toISOString();
+};
 export const dishCount = (order: { items: { quantity: number }[] }) =>
   order.items.reduce((sum, item) => sum + item.quantity, 0);
 
@@ -99,6 +115,10 @@ export const previewOrders: Order[] = [
     { name: 'Cơm gà tay cầm Hội An', quantity: 2, unitCents: 1190, note: 'Ít cay' },
     { name: 'Trà sen long nhãn', quantity: 2, unitCents: 390 },
   ] }),
+  sample({ id: 'demo9087', number: 7, status: 'READY', customer_name: 'Hoa', phone: '0170 0000000', address: 'Musterweg 3\n12345 Musterstadt\n2. OG', delivery_fee_cents: 200, delivery_minutes: 15, total_cents: 2700,
+    created_at: minutesAgo(32), accepted_at: minutesAgo(31), due_at: minutesAgo(3), items: [
+      { name: 'Phở bò tái lăn đặc biệt', quantity: 2, unitCents: 1250 },
+    ] }),
   sample({ id: 'demo9083', number: 3, status: 'READY', customer_name: 'Schneider', created_at: minutesAgo(40), accepted_at: minutesAgo(39), due_at: minutesAgo(12), items: [
     { name: 'Chè khúc bạch hạt chia', quantity: 3, unitCents: 450 },
   ] }),

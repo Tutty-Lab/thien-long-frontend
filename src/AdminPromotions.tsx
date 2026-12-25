@@ -281,7 +281,7 @@ function Editor({ start, isNew, menu, busy, save, remove, close }: {
           <Label className="ow-field">Số lượt cho tất cả khách{number(promo.maxUses, (maxUses) => set({ maxUses: maxUses || null }), 1_000_000)}</Label>
         </Condition>
         <Condition title="Mỗi khách một lần" hint="Nhận ra khách qua số điện thoại" on={promo.oncePerCustomer} change={(oncePerCustomer) => set({ oncePerCustomer })}/>
-        <Condition title="Chỉ đơn tự đến lấy" hint="Không tính khi khách gọi món tại bàn" on={promo.orderMode === 'pickup'} change={(pickup) => set({ orderMode: pickup ? 'pickup' : 'any' })}/>
+        <Condition title="Chỉ đơn tự đến lấy" hint="Không tính khi gọi món tại bàn hoặc giao tận nơi" on={promo.orderMode === 'pickup'} change={(pickup) => set({ orderMode: pickup ? 'pickup' : 'any' })}/>
         <div className="ow-chips ow-chips-3" role="group" aria-label="Dành cho khách nào">
           {([['any', 'Mọi khách'], ['new', 'Khách mới'], ['returning', 'Khách quen']] as const).map(([customer, text]) => (
             <button type="button" key={customer} aria-pressed={promo.customer === customer} onClick={() => set({ customer })}>{text}</button>

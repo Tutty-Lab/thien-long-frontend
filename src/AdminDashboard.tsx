@@ -7,9 +7,9 @@ import {Button} from '@/components/ui/button';
 import {Alert,AlertDescription} from '@/components/ui/alert';
 import {Skeleton} from '@/components/ui/skeleton';
 import {Empty,EmptyHeader,EmptyMedia,EmptyTitle,EmptyDescription} from '@/components/ui/empty';
-import {ArrowRight,ChartColumn,ChevronRight,Clock3,ReceiptText,RefreshCw,ShoppingBag,CircleX,Utensils,Inbox,CalendarDays,Mail} from 'lucide-react';
+import {Bike,ArrowRight,ChartColumn,ChevronRight,Clock3,ReceiptText,RefreshCw,ShoppingBag,CircleX,Utensils,Inbox,CalendarDays,Mail} from 'lucide-react';
 import {apiUrl} from '@/lib/tenant';
-import {orderLabel,orderNo,money,statusLabels,type Order} from './admin-data';
+import {isDelivery,orderLabel,orderNo,money,statusLabels,type Order} from './admin-data';
 import {Table,TableHeader,TableHead,TableBody,TableRow,TableCell} from '@/components/ui/table';
 import {Badge} from '@/components/ui/badge';
 
@@ -98,7 +98,7 @@ export function AdminDashboard({badges,onTask,orders,onOpen,preview,onReports,on
        <Table className="ad-pending">
          <TableHeader><TableRow><TableHead>Khách hàng</TableHead><TableHead>Trạng thái</TableHead><TableHead className="text-right">Tổng tiền</TableHead><TableHead><span className="sr-only">Chi tiết</span></TableHead></TableRow></TableHeader>
          <TableBody>{pending.slice(0,6).map(o=>{
-           const Icon=o.tableNumber?Utensils:ShoppingBag;
+           const Icon=isDelivery(o)?Bike:o.tableNumber?Utensils:ShoppingBag;
            return <TableRow key={o.id} onClick={()=>onOpen(o.id)}>
              <TableCell><div className="ad-queue-guest"><Icon size={17}/><div><b>{o.customer_name||orderLabel(o)}</b><small>{orderNo(o)} · {clock.format(new Date(o.created_at))}</small></div></div></TableCell>
              <TableCell><Badge variant="secondary" className={'ad-badge ad-'+o.status.toLowerCase()}><i/>{statusLabels[o.status]}</Badge></TableCell>

@@ -7,11 +7,13 @@ import { Label } from '@/components/ui/label';
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Switch } from '@/components/ui/switch';
+import { DeliveryAreas } from '@/components/DeliveryAreas';
 import { WeekHours, type Windows } from '@/components/WeekHours';
 import { clearFormError, formError } from '@/lib/feedback';
 import { api } from '@/lib/api';
 import { restaurantInput } from './domain/admin-contracts';
 import { uploadAsset } from './MediaLibrary';
+import type { DeliveryArea } from './lib/delivery';
 import type { ShopState } from './lib/shop';
 
 type Holiday = { from: string; to: string; note: string };
@@ -29,6 +31,8 @@ type Settings = {
   accent: string;
   tableOrders: boolean;
   language: string;
+  delivery: boolean;
+  deliveryAreas: DeliveryArea[];
 };
 
 const AHEAD: [days: number, label: string][] = [
@@ -51,6 +55,7 @@ const sample: Settings = {
   name: 'Quán mẫu', address: 'Musterstraße 1, 12345 Musterstadt', phone: '', preparation_minutes: 20,
   acceptSchedule: Array.from({ length: 7 }, (_, i): Windows => (i === 1 ? [] : [['11:00', '15:00'], ['17:00', '22:00']])),
   holidays: [], orderAhead: 1, autoAccept: false, answerMinutes: 15, logo: '', accent: '', tableOrders: true, language: 'de',
+  delivery: true, deliveryAreas: [{ zip: '12345', place: 'Musterstadt', feeCents: 200, minOrderCents: 1500, freeFromCents: 4000, minutes: 15 }],
 };
 
 function Group({ title, hint, children }: { title: string; hint?: string; children: ReactNode }) {
@@ -79,8 +84,9 @@ export function AdminSettings({ preview, onSaved }: { preview: boolean; onSaved:
   useEffect(() => {
     if (preview) return;
     let live = true;
-    api<Settings>('admin-settings').then((x) => {
+    api<Settings>('admin-settings').then((answer) => {
       if (!live) return;
+      const x = { ...answer, delivery: answer.delivery ?? false, deliveryAreas: answer.deliveryAreas ?? [] };
       setValue(x);
       setSaved(JSON.stringify(x));
     }).catch((e: Error) => formError(e.message));
@@ -93,9 +99,12 @@ export function AdminSettings({ preview, onSaved }: { preview: boolean; onSaved:
     set({ holidays: value.holidays.map((h, i) => (i === at ? { ...h, ...next } : h)) });
   const save = async () => {
     // Sent without `accepting`: the switch lives on the order page and may have moved meanwhile.
-    const { name, address, phone, preparation_minutes, acceptSchedule, holidays, orderAhead, autoAccept, answerMinutes, logo, accent, tableOrders, language } = value;
+    const { name, address, phone, preparation_minutes, acceptSchedule, holidays, orderAhead, autoAccept, answerMinutes, logo, accent, tableOrders, language, delivery, deliveryAreas } = value;
+    if (delivery && !deliveryAreas.length) return formError('Giao tận nơi: thêm ít nhất một khu vực giao.');
     const parsed = restaurantInput.safeParse({
-      name, address, phone, preparation_minutes, acceptSchedule, orderAhead, autoAccept, answerMinutes, logo, accent, tableOrders, language,
+      name, address, phone, preparation_minutes, acceptSchedule, orderAhead, autoAccept, answerMinutes, logo, accent, tableOrders, language, deliveryAreas,
+      // Drivers are also sent home from the order page, maybe since this page was opened.
+      ...(delivery !== (JSON.parse(saved) as Settings).delivery && { delivery }),
       holidays: holidays.map((h) => ({ ...h, to: h.to || h.from })),
     });
     if (!parsed.success) {
@@ -157,6 +166,10 @@ export function AdminSettings({ preview, onSaved }: { preview: boolean; onSaved:
         <Toggle title="Chỉ nhận trong giờ" hint="Giờ Đức. Tắt thì nhận đơn cả ngày." checked={!!value.acceptSchedule}
           change={(on) => set({ acceptSchedule: on ? Array.from({ length: 7 }, (): Windows => [['11:00', '15:00'], ['17:00', '22:00']]) : null })}/>
         {value.acceptSchedule && <WeekHours schedule={value.acceptSchedule} change={(acceptSchedule) => set({ acceptSchedule })}/>}
+      </Group>
+      <Group title="Giao tận nơi" hint="Người của tiệm tự đi giao, khách trả tiền mặt khi nhận món.">
+        <Toggle title="Nhận đơn giao tận nơi" hint="Khách chọn khi đặt món. Tắt thì khách chỉ tự đến lấy." checked={value.delivery} change={(delivery) => set({ delivery })}/>
+        {(value.delivery || value.deliveryAreas.length > 0) && <DeliveryAreas areas={value.deliveryAreas} change={(deliveryAreas) => set({ deliveryAreas })}/>}
       </Group>
       <Group title="Ngày nghỉ" hint="Những ngày này không nhận đơn và không nhận đặt bàn.">
         {value.holidays.map((h, i) => (

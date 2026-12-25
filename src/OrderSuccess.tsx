@@ -5,6 +5,7 @@ import { motion } from 'motion/react';
 import { ArrowUpRight, Check } from 'lucide-react';
 import { isOver, OrderStatus, statusTitle, useOrders } from './OrderStatus';
 import { money } from './lib/dish';
+import { DELIVERY } from './lib/delivery';
 import { langOf, moment } from './lib/guest-time';
 import { translateMenuText } from './lib/menu-translations';
 import type { OrderReceipt } from './lib/order-receipt';
@@ -36,16 +37,16 @@ const TEXT = {
 
 export function OrderSuccess({ receipt, shop, demo, onClose }: Props) {
   const { t, i18n } = useTranslation();
-  const { customer, items = [], total, tableNumber, guests, discount = 0, promotion } = receipt;
+  const { customer, items = [], total, tableNumber, guests, delivery, discount = 0, promotion } = receipt;
   const language = i18n.resolvedLanguage || 'vi';
   const lang = langOf(language);
-  const T = TEXT[lang];
+  const T = TEXT[lang], D = DELIVERY[lang];
   const firstName = tableNumber ? '' : (customer?.name.trim().split(/\s+/)[0] ?? '');
   const live = useOrders(demo ? [] : [receipt.id], 10_000)[receipt.id];
   // Until the first answer arrives, show the state the order was stored in.
   const order = live ?? {
     status: receipt.status ?? 'NEW', tableNumber: tableNumber ?? null, guests: guests ?? null, requestedAt: receipt.requestedAt ?? null, dueAt: receipt.dueAt ?? null,
-    cancelReason: '', createdAt: new Date().toISOString(),
+    cancelReason: '', createdAt: new Date().toISOString(), ...(delivery && { deliveryFeeCents: delivery.feeCents, deliveryMinutes: delivery.minutes, leftAt: null }),
   };
   const refused = order.status === 'CANCELLED';
   const title = statusTitle(order, receipt.number ?? null, lang);
@@ -70,14 +71,15 @@ export function OrderSuccess({ receipt, shop, demo, onClose }: Props) {
           <h2>{T.details}</h2>
           <dl className="pc-details">
             <div>
-              <dt>{tableNumber ? t('tableNumber') : guests ? T.booked : T.pickup}</dt>
+              <dt>{tableNumber ? t('tableNumber') : guests ? T.booked : delivery ? D.title : T.pickup}</dt>
               {tableNumber
                 ? <dd>{tableNumber}</dd>
+                : delivery ? <dd>{delivery.address.map((line, i) => <span key={i}>{line}<br/></span>)}</dd>
                 : <dd>{guests && <>{T.people(guests)}<br/></>}{shop.name}<br/>{shop.address}<br/><a className="pc-link" href={routeHref(shop.address)} target="_blank" rel="noopener noreferrer">{T.directions}<ArrowUpRight aria-hidden/></a></dd>}
             </div>
             {!tableNumber && !guests && customer && <div><dt>{T.contact}</dt><dd>{customer.name}<br/>{customer.phone}</dd></div>}
-            {order.requestedAt && !isOver(order.status) && <div><dt>{guests ? T.arrival : T.time}</dt><dd>{moment(order.requestedAt, lang)}</dd></div>}
-            <div><dt>{T.payment}</dt><dd>{T.payOnSite}</dd></div>
+            {order.requestedAt && !isOver(order.status) && <div><dt>{guests ? T.arrival : delivery ? D.mode : T.time}</dt><dd>{moment(order.requestedAt, lang)}</dd></div>}
+            <div><dt>{T.payment}</dt><dd>{delivery ? D.paySub : T.payOnSite}</dd></div>
             {customer?.note && <div className="pc-details-wide"><dt>{t('orderNote')}</dt><dd>{customer.note}</dd></div>}
           </dl>
         </section>
@@ -107,9 +109,10 @@ export function OrderSuccess({ receipt, shop, demo, onClose }: Props) {
             {item.total !== undefined && <span className="pc-item-price">{money(item.total)}</span>}
           </li>
         )}</ul>
-        {discount > 0 && <dl className="pc-totals">
-          <div><dt>{t('subtotal')}</dt><dd>{money(total + discount)}</dd></div>
-          <div className="pc-saving"><dt>{promotion || T.discount}</dt><dd>−{money(discount)}</dd></div>
+        {(discount > 0 || delivery) && <dl className="pc-totals">
+          <div><dt>{t('subtotal')}</dt><dd>{money(total + discount - (delivery?.feeCents ?? 0) / 100)}</dd></div>
+          {discount > 0 && <div className="pc-saving"><dt>{promotion || T.discount}</dt><dd>−{money(discount)}</dd></div>}
+          {delivery && <div><dt>{D.fee}</dt><dd>{delivery.feeCents ? money(delivery.feeCents / 100) : D.free}</dd></div>}
         </dl>}
         <div className="pc-grand">
           <span>{t('total')}<small>{T.vat}</small></span>

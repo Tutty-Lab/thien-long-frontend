@@ -13,6 +13,8 @@ export type OrderReceipt = {
   tableNumber?: string;
   /** The dishes are for a booked table with this many guests. */
   guests?: number;
+  /** Brought by the shop: the address line by line, the fee, and how long the driver needs. */
+  delivery?: {address: string[]; feeCents: number; minutes: number};
   items?: {key: string; name: string; quantity: number; options: string[]; note?: string; total?: number; thumb?: {src: string; logo: boolean} | null}[];
   customer?: {name: string; phone: string; note: string};
 };

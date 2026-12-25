@@ -1,8 +1,9 @@
 // The shop a guest is ordering from, as the `restaurant` action describes it.
-import {useCallback, useEffect, useState} from 'react';
+import {useCallback, useEffect, useRef, useState} from 'react';
 import {speak} from '../i18n';
 import {restaurant as brand} from '../landing-content';
 import {isAccent, readableAccent} from './accent';
+import type {DeliveryArea} from './delivery';
 import {berlinDate, moment, type Lang} from './guest-time';
 import {apiUrl, isFlagship} from './tenant';
 
@@ -27,13 +28,17 @@ export type ShopState = {
   coupons: boolean;
   tableOrders: boolean;
   reservations: boolean;
+  /** Where the shop's own drivers go at the moment. Empty: guests come and collect. */
+  delivery: DeliveryArea[];
+  /** It has areas, but nobody drives right now. */
+  deliveryOff: boolean;
 };
 
 const unknown: ShopState = {
   slug: '', name: '', address: '', phone: '', logo: '', accent: '', language: 'de', preparation_minutes: 20, acceptSchedule: null, holidays: [],
   acceptingNow: true, closedReason: null, closedMessage: '', opensAt: null, orderAhead: 0, phoneVerification: false, coupons: false,
   // Until the shop has answered, a guest who scanned the code on a table is taken at their word.
-  tableOrders: true, reservations: false,
+  tableOrders: true, reservations: false, delivery: [], deliveryOff: false,
 };
 /** Thiên Long's website is built with its details, so they show before the API answers and fill in what the settings leave empty. */
 const flagship: ShopState = {
@@ -77,20 +82,24 @@ export function useShop(demo = false) {
 }
 
 export type PickupDay = {date: string; times: string[]};
-/** Pickup times a guest can choose. Null while they load; empty when the shop offers none. */
-export function usePickupDays(orderAhead: number) {
+/** Times a guest can choose: to pick up or, with a postcode, for the driver to arrive. Null while they load; empty when the shop offers none. */
+export function usePickupDays(orderAhead: number, zip = '') {
   const [days, setDays] = useState<PickupDay[] | null>(null);
+  const wanted = useRef(zip);
   const refresh = useCallback(async () => {
     if (!orderAhead) return setDays([]);
-    const response = await fetch(apiUrl('pickup-times')).catch(() => null);
+    const response = await fetch(apiUrl('pickup-times' + (zip && '&zip=' + zip))).catch(() => null);
     const data = response?.ok ? await response.json() as {days?: PickupDay[]} : null;
-    setDays(current => Array.isArray(data?.days) ? data.days : current ?? []);
-  }, [orderAhead]);
+    // The guest has typed another postcode meanwhile.
+    if (wanted.current === zip) setDays(current => Array.isArray(data?.days) ? data.days : current ?? []);
+  }, [orderAhead, zip]);
   useEffect(() => {
+    wanted.current = zip;
+    setDays(null);
     void refresh();
     const timer = setInterval(() => { if (!document.hidden) void refresh(); }, 300_000);
     return () => clearInterval(timer);
-  }, [refresh]);
+  }, [refresh, zip]);
   return {days, refresh};
 }
 

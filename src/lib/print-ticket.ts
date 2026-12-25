@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { dayAndTime, orderLabel, orderNo, when, type Order } from '../admin-data';
+import { dayAndTime, isDelivery, money, orderLabel, orderNo, when, type Order } from '../admin-data';
 import { printPaper } from './paper';
 
 type Printable = {
@@ -7,15 +7,19 @@ type Printable = {
   number: number | null;
   tableNumber?: string | null;
   guests?: number | null;
+  delivery?: boolean;
+  /** For the driver: address, phone and what to collect. The kitchen's own tickets come without. */
+  to?: string[];
   customer: string;
   note: string;
   createdAt: string;
   dueAt: string | null;
   items: { name: string; quantity: number; options: string[]; note: string }[];
 };
-/** What the owner's list knows about an order, reduced to what the kitchen needs. */
+/** What the owner's list knows about an order, reduced to what the kitchen and the driver need. */
 export const ticketOf = (order: Order): Printable => ({
   ...order, customer: order.customer_name, createdAt: order.created_at, dueAt: order.due_at,
+  to: isDelivery(order) ? [...order.address.split('\n'), order.phone, 'Thu ' + money(order.total_cents)].filter(Boolean) : undefined,
   items: order.items.map((x) => ({ name: x.name, quantity: x.quantity, note: x.note ?? '', options: (x.options ?? []).map((o) => o.name) })),
 });
 
@@ -41,6 +45,7 @@ export function printTickets(orders: Printable[]) {
       if (item.note) add('em', item.note, line);
     }
     if (order.note) add('em', 'Ghi chú: ' + order.note);
+    order.to?.forEach((line, i) => add(i ? 'p' : 'h2', line));
     paper.append(ticket);
   }
   printPaper(paper);

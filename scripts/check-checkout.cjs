@@ -25,12 +25,12 @@ const id = '00000000-0000-4000-8000-000000000001';
     page.on('pageerror', error => issues.push(width + ' ' + error.message));
     await page.addInitScript(lang => { if (lang) localStorage.setItem('tl-language', lang); localStorage.setItem('tl-consent', JSON.stringify({at: Date.now()})); }, language);
     await page.route('**/api/**', route => {
-      const request = route.request(), action = new URL(request.url()).searchParams.get('action');
+      const request = route.request(), query = new URL(request.url()).searchParams, action = query.get('action');
       const body = request.method() === 'GET' ? null : request.postDataJSON();
       if (action === 'visit') { steps.push(body.step); return route.fulfill({json: {ok: true}}); }
       if (body) sent.push([action, body]);
       const answer = answers[action] ?? {restaurant: shop, menu, 'pickup-times': {days}, promotions: []}[action] ?? [];
-      const {status = 200, json} = typeof answer === 'function' ? answer(body) : {json: answer};
+      const {status = 200, json} = typeof answer === 'function' ? answer(body, query) : {json: answer};
       return route.fulfill({status, json});
     });
     return {page, sent, steps};
@@ -328,6 +328,122 @@ const id = '00000000-0000-4000-8000-000000000001';
     await off.page.context().close();
   };
 
+  // Brought to the door: only where the shop goes, for its fee and from its minimum on; then followed until the driver is there.
+  const delivered = async () => {
+    const near = {zip: '89518', place: 'Heidenheim', feeCents: 200, minOrderCents: 1500, freeFromCents: 4000, minutes: 15}, far = {zip: '89520', place: 'Heidenheim', feeCents: 350, minOrderCents: 0, freeFromCents: null, minutes: 30};
+    const drives = {...shop, delivery: [near, far]};
+    let order = {id, number: 9, status: 'NEW', totalCents: 2380, discountCents: 0, tableNumber: null, createdAt: at(0), requestedAt: null, dueAt: null, cancelReason: '', items: [], deliveryFeeCents: 200, deliveryMinutes: 15, leftAt: null};
+    let now = drives, answer = {json: {id, number: 9, total: 23.8, status: 'NEW', dueAt: null}};
+    const asked = [];
+    const {page, sent} = await open(375, {restaurant: () => ({json: now}), orders: () => answer, order: () => ({json: order}),
+      'pickup-times': (_, query) => { asked.push(query.get('zip')); return {json: {days: query.has('zip') ? [{date: berlin(1), times: [at(1460), at(1475)]}] : days}}; }}, 'de');
+    const plain = async locator => (await locator.innerText()).replace(/\u00a0/g, ' ').replace(/\s*\n+\s*/g, ' | ');
+    const everyWidth = async name => { for (const width of [320, 768, 1366, 375]) { await page.setViewportSize({width, height: 800}); await fits(page, name); } };
+    const home = page.locator('.pc-section').filter({has: page.locator('#pc-address-title')}), pay = page.locator('.pc-submit'), total = page.locator('.pc-form-total'), help = page.locator('#pc-zip-help');
+    await page.goto('/online-bestellen/');
+    await page.getByText('Abholung und Lieferung').filter({visible: true}).first().waitFor();
+    await page.getByRole('button', {name: 'Adresse', exact: true}).click();
+    assert.equal(await plain(page.locator('.om-drives')), 'Lieferung | 89518 Heidenheim | 2,00 € · ab 15,00 € Bestellwert | 89520 Heidenheim | 3,50 €');
+    await fits(page, 'delivery areas');
+    await page.getByRole('button', {name: 'Bestellen', exact: true}).click();
+    await page.locator('.om-search input').fill('bún chả');
+    await dish(page, 'Bún chả').locator('.add').click();
+    await openBasket(page);
+    await page.locator('.om-cart-panel .om-basket-pay').click();
+    // Pickup unless the guest asks for more.
+    await page.locator('input[value=pickup]:checked').waitFor({state: 'attached'});
+    assert.match(await plain(page.locator('.pc-option').filter({hasText: 'Lieferung'})), /ab 2,00 €$/);
+    await page.locator('input[value=delivery]').check({force: true});
+    assert.match(await plain(page.locator('.pc-paybox')), /Bezahlung bei Lieferung \| Du bezahlst bar an der Haustür/);
+    await pay.click();
+    assert.equal(await page.evaluate(() => document.activeElement.id), 'pc-street');
+    assert.match(await plain(home), /Bitte gib Straße und Hausnummer ein[^]*Bitte gib deine Postleitzahl ein[^]*Wir liefern nach: 89518 Heidenheim, 89520 Heidenheim/);
+    await page.locator('#pc-street').fill('Hauptstraße 7');
+    await page.locator('#pc-zip').fill('10115');
+    await help.getByText('Nach 10115 liefern wir leider nicht.').waitFor();
+    await everyWidth('delivery not there');
+    await pay.click();
+    assert.equal(await page.evaluate(() => document.activeElement.id), 'pc-zip');
+    assert.deepEqual(asked.filter(Boolean), []);
+    // The postcode is enough to know the price.
+    await page.locator('#pc-zip').fill('89518');
+    await help.getByText('89518 Heidenheim').waitFor();
+    assert.equal(await plain(help), '89518 Heidenheim · 2,00 € · in etwa 35 Minuten · ab 15,00 € Bestellwert · kostenlos ab 40,00 €');
+    assert.match(await plain(home), /Es fehlen noch 4,10 € bis zum Mindestbestellwert von 15,00 €\. Gerichte hinzufügen/);
+    assert.match(await plain(total), /12,90 €/);
+    await page.locator('#pc-extra').fill('2. OG');
+    await page.locator('#pc-name').fill('Kim');
+    await page.locator('#pc-phone').fill('0170 5550001');
+    await pay.click();
+    assert.deepEqual(sent, [], 'below the minimum nothing is sent');
+    await everyWidth('delivery checkout');
+    // Back for one more dish; the address is still there.
+    await page.getByRole('link', {name: 'Gerichte hinzufügen'}).click();
+    await page.locator('.om-mobile').waitFor();
+    await openBasket(page);
+    const foot = page.locator('.om-cart-panel .om-basket-foot');
+    assert.match(await plain(foot), /Zwischensumme \| 10,90 € \| Lieferung \| 2,00 € \| Gesamt \| 12,90 € \| Es fehlen noch 4,10 €[^]*Lieferung · 89518 Heidenheim/);
+    await page.locator('.om-cart-panel .om-line .qty button').last().click();
+    await fits(page, 'delivery basket');
+    await page.locator('.om-cart-panel .om-basket-pay').click();
+    await help.getByText('89518 Heidenheim').waitFor();
+    assert.deepEqual([await page.locator('#pc-street').inputValue(), await page.locator('#pc-extra').inputValue()], ['Hauptstraße 7', '2. OG']);
+    assert.equal(await page.locator('#pc-delivery-stop').count(), 0);
+    // Times are those of the driver. The other postcode has its own fee.
+    assert.match(await plain(page.locator('.pc-section').filter({has: page.locator('#pc-time-title')})), /Lieferzeit \| So schnell wie möglich \| Bei dir in etwa 35 Minuten/);
+    await page.locator('#pc-zip').fill('89520');
+    await help.getByText('89520 Heidenheim').waitFor();
+    assert.match(await plain(total), /25,30 €/);
+    await page.locator('#pc-zip').fill('89518');
+    await page.waitForFunction(() => /23,80/.test(document.querySelector('.pc-form-total').innerText));
+    await page.getByText('Für später bestellen').click();
+    await page.locator('.pc-time select').last().waitFor();
+    assert.equal(await page.locator('.pc-time select').last().locator('option').count(), 2);
+    if (process.env.SHOTS) await page.screenshot({path: process.env.SHOTS + '/delivery-checkout.png', fullPage: true});
+    await page.getByText('So schnell wie möglich').click();
+    await page.locator('#pc-name').fill('Kim');
+    await page.locator('#pc-phone').fill('0170 5550001');
+    // Switched off a moment ago: said plainly, and pickup is what is left.
+    answer = {status: 409, json: {error: 'No', reason: 'delivery-off'}};
+    now = {...drives, delivery: []};
+    await pay.click();
+    await page.getByText('Wir liefern gerade nicht.').waitFor();
+    await page.locator('input[value=pickup]:checked').waitFor({state: 'attached'});
+    assert.equal(await page.locator('input[value=delivery]').count(), 0);
+    answer = {json: {id, number: 9, total: 23.8, status: 'NEW', dueAt: null}};
+    now = drives;
+    await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+    await page.locator('input[value=delivery]:checked').waitFor({state: 'attached'});
+    await pay.click();
+    await page.locator('.pc-status').waitFor();
+    const [, {key, ...body}] = sent.at(-1);
+    assert.deepEqual(body, {name: 'Kim', phone: '0170 5550001', note: '', mode: 'delivery', street: 'Hauptstraße 7', zip: '89518', extra: '2. OG', expectedCents: 2380, items: [{id: '3', quantity: 2, options: []}]});
+    assert.match(await plain(page.locator('.pc-details')), /Lieferadresse \| Hauptstraße 7 \| 89518 Heidenheim \| 2\. OG[^]*Du bezahlst bar an der Haustür/);
+    assert.match(await plain(page.locator('.pc-aside')), /Zwischensumme \| 21,80 € \| Lieferung \| 2,00 € \|[^]*23,80 €/);
+    await everyWidth('delivery confirmation');
+    const wake = () => page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+    const due = at(20), left = at(22), clock = (value, plus) => new Date(Date.parse(value) + plus * 60_000).toLocaleTimeString('de-DE', {timeZone: 'Europe/Berlin', hour: '2-digit', minute: '2-digit'});
+    order = {...order, status: 'PREPARING', dueAt: due};
+    await wake();
+    // Near midnight the arrival names the day as well.
+    await page.locator('.pc-status h2').filter({hasText: clock(due, 15)}).waitFor();
+    assert.match(await plain(page.locator('.pc-status')), /^Bei dir: etwa [^]*bringt sie dir\.$/);
+    order = {...order, status: 'READY'};
+    await wake();
+    await page.getByText('macht sich gleich auf den Weg').waitFor();
+    order = {...order, leftAt: left};
+    await wake();
+    await page.getByText('Unterwegs zu dir').waitFor();
+    assert.match(await plain(page.locator('.pc-status')), new RegExp('Ankunft etwa ' + clock(left, 15)));
+    if (process.env.SHOTS) await page.screenshot({path: process.env.SHOTS + '/delivery-status.png', fullPage: true});
+    assert.deepEqual([...new Set(asked)], [null, '89518', '89520']);
+    // Nothing about where the guest lives stays behind.
+    assert.equal(await page.evaluate(() => sessionStorage.getItem('order-address')), null);
+    await page.goto('/konto/');
+    await page.getByText('Unterwegs zu dir').waitFor();
+    await page.context().close();
+  };
+
   // Offers: named above the menu and on their dishes, taken off in the basket, and never more charged than shown.
   const offers = async () => {
     const promo = {description: '', percent: 0, amount_cents: 0, min_order_cents: 0, dishes: [], categories: [], orderMode: 'any', customer: 'any', oncePerCustomer: false,
@@ -418,9 +534,9 @@ const id = '00000000-0000-4000-8000-000000000001';
   };
 
   try {
-    await Promise.all([flow(), table(), booked(), language(), closed(), refusals(), offers()]);
+    await Promise.all([flow(), table(), booked(), delivered(), language(), closed(), refusals(), offers()]);
     await Promise.all(widths.map(layout));
-    console.log(JSON.stringify({widths, choices: true, basket: true, pickupTime: true, coupon: true, table: true, booked: true, language: true, closed: true, refusals: true, offers: true, live: true, issues}, null, 1));
+    console.log(JSON.stringify({widths, choices: true, basket: true, pickupTime: true, coupon: true, table: true, booked: true, delivered: true, language: true, closed: true, refusals: true, offers: true, live: true, issues}, null, 1));
     assert.deepEqual(issues, []);
   } finally { await browser.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });

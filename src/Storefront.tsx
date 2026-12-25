@@ -17,6 +17,7 @@ import {berlinDate,dayLabel,langOf,moment} from './lib/guest-time';
 import {closedOn,closedText,openingsOf,phoneHref,routeHref,usePickupDays,useShop,type Opening} from './lib/shop';
 import {apiUrl,isFlagship,tenantKey,withTenant} from './lib/tenant';
 import {readBookedTable,storeBookedTable} from './lib/booked-table';
+import {areaOf,DELIVERY,feeFor,isStreet,nowhere,readAddress,storeAddress} from './lib/delivery';
 import {CategoryRail} from './CategoryRail';
 import {QuantityControl} from './QuantityControl';
 import {Select,SelectContent,SelectGroup,SelectItem,SelectLabel,SelectTrigger} from '@/components/ui/select';
@@ -32,7 +33,7 @@ import { Empty, EmptyHeader, EmptyTitle, EmptyDescription, EmptyMedia } from '@/
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Spinner } from '@/components/ui/spinner';
-import { Clock3, ArrowLeft, ChevronDown, NotebookPen, Store, PencilLine, PauseCircle, User, Phone, Globe, X, Plus, UtensilsCrossed} from 'lucide-react';
+import { Banknote, Bike, Clock3, ArrowLeft, ChevronDown, NotebookPen, Store, PencilLine, PauseCircle, User, Phone, Globe, X, Plus, UtensilsCrossed} from 'lucide-react';
 
 import {parseOrderReceipt,type OrderReceipt} from './lib/order-receipt';
 import {addMyOrder} from './lib/my-orders';
@@ -242,9 +243,9 @@ export function Storefront(){
  const [customer,setCustomer]=useState({name:'',phone:'',note:''});
  const [arrived]=useState(readBookedTable);
  const [booked,setBooked]=useState(arrived.table);
- const [mode,setMode]=useState<'pickup'|'table'|'booking'>(()=>{
+ const [mode,setMode]=useState<'pickup'|'delivery'|'table'|'booking'>(()=>{
    if(arrived.linked)return 'booking';
-   try {if(arrived.table && sessionStorage.getItem(tenantKey('order-mode'))==='booking')return 'booking';return linkedTable()||sessionStorage.getItem(tenantKey('order-mode'))==='table'?'table':'pickup'} catch {return 'pickup'}
+   try {if(arrived.table && sessionStorage.getItem(tenantKey('order-mode'))==='booking')return 'booking';const last=sessionStorage.getItem(tenantKey('order-mode'));return linkedTable()||last==='table'?'table':last==='delivery'?last:'pickup'} catch {return 'pickup'}
  });
  const [tableNumber,setTableNumber]=useState(linkedTable);
  // The dishes are for the evening of the booking, so a pause or closed doors right now do not matter.
@@ -266,6 +267,13 @@ export function Storefront(){
  // Someone at a table orders for right now; that needs an open kitchen.
  const atTable=mode==='table' && open && restaurant.tableOrders;
  const dineIn=atTable||!!forBooking;
+ // Brought by the shop: only where it goes, for its fee, and from its minimum on.
+ const delivering=mode==='delivery' && restaurant.delivery.length>0;
+ const [address,setAddress]=useState(readAddress);
+ useEffect(()=>storeAddress(address),[address]);
+ const area=delivering?areaOf(restaurant.delivery,address.zip):undefined;
+ const {days:driveDays,refresh:refreshDrives}=usePickupDays(area&&!demo?restaurant.orderAhead:0,area?.zip);
+ const D=DELIVERY[lang];
 
  const requestKey=useRef(uuid());
  const loadMenu=useCallback(async()=>{
@@ -313,14 +321,15 @@ export function Storefront(){
  /** The API turned the order down: bring the page up to date and say why. */
  const refused=async(status:number,reason?:string)=>{
    setVerifyOpen(false);
-   if(reason==='pickup-time'){formError(REFUSED[lang].time);return refreshTimes()}
+   if(reason==='pickup-time'){formError(delivering?D.time:REFUSED[lang].time);await Promise.all([refreshTimes(),refreshDrives()]);return}
+   if(reason?.startsWith('delivery-')){formError(reason==='delivery-off'?D.off:D.changed);await Promise.all([refreshShop(),loadMenu()]);return}
    if(reason==='item-unavailable'||reason==='options'){formError(REFUSED[lang].dish);return loadMenu()}
    if(reason?.startsWith('coupon-'))return coupon.drop(true);
    if(reason==='total'){formError(REFUSED[lang].total);await Promise.all([loadMenu(),loadPromos()]);return}
    if(reason==='booking'){formError(BOOKED[lang].gone);setBooked(null);storeBookedTable(null);return setMode('pickup')}
    if(reason==='table-off'){formError(REFUSED[lang].table);return refreshShop()}
    if(reason){
-     const [now]=await Promise.all([refreshShop(),refreshTimes()]);
+     const [now]=await Promise.all([refreshShop(),refreshTimes(),refreshDrives()]);
      return formError(now&&!now.acceptingNow?closedText(now,lang,now.orderAhead>0):t('orderingPaused'));
    }
    if(status===409){
@@ -337,7 +346,7 @@ export function Storefront(){
    const CO=CHECKOUT_TEXT[lang];
    const wrongCode=()=>{setCodeError(CO.wrongCode);setCode('')};
    const items=orderItems.map((item,index)=>({...item,note:notes[lines[index].key]?.trim()||undefined}));
-   const contact=forBooking?{mode:'booking',booking:forBooking.id,note:customer.note}:atTable?{mode,tableNumber:tableNumber.trim(),note:customer.note}:{...customer,...(pickupAt?{pickupAt}:{})};
+   const contact=forBooking?{mode:'booking',booking:forBooking.id,note:customer.note}:atTable?{mode,tableNumber:tableNumber.trim(),note:customer.note}:{...customer,...(area?{mode,...home}:{}),...(pickupAt?{pickupAt}:{})};
    try {
      let paid:OrderReceipt;
      if(demo){
@@ -347,7 +356,7 @@ export function Storefront(){
        paid={id:uuid(),number:12,total:payable,discount:discountCents/100,promotion:discountName};
      } else {
        const response=await fetch(apiUrl('orders'),{method:'POST',headers:{'Content-Type':'application/json'},
-         body:JSON.stringify({...contact,key:requestKey.current,items,...(coupon.discountCents?{coupon:coupon.code}:{}),expectedCents:subtotalCents-discountCents,...(phoneCode?{phoneCode}:{})})});
+         body:JSON.stringify({...contact,key:requestKey.current,items,...(coupon.discountCents?{coupon:coupon.code}:{}),expectedCents:payableCents,...(phoneCode?{phoneCode}:{})})});
        const data=await response.json().catch(()=>null);
        if(response.status===429)return formError(rateLimitMessage(response));
        if(response.status===401||data?.error==='invalid_code')return wrongCode();
@@ -359,7 +368,7 @@ export function Storefront(){
        // Reloading from here on shows the order under /konto/ instead of an empty checkout.
        history.replaceState(null,'',withTenant('/konto/'));
      }
-     setReceipt({...paid,requestedAt:forBooking?.at??(atTable?null:pickupAt),guests:forBooking?.guests,
+     setReceipt({...paid,delivery:area&&{address:[home.street,`${area.zip} ${area.place}`,home.extra].filter(Boolean),feeCents,minutes:area.minutes},requestedAt:forBooking?.at??(atTable?null:pickupAt),guests:forBooking?.guests,
        items:lines.map(({key,item,quantity,options,unit})=>({key,name:displayName(item),quantity,options:options.map(option=>optionName(option.name)),
          note:notes[key]?.trim()||undefined,total:unit*quantity,thumb:thumbFor(item)})),
        tableNumber:atTable?tableNumber.trim():undefined, customer:dineIn?{name:'',phone:'',note:customer.note}:customer});
@@ -367,6 +376,7 @@ export function Storefront(){
      coupon.drop();
      setCart({});
      setNotes({});
+     setAddress(nowhere);
      if(forBooking){setBooked(null);storeBookedTable(null)}
      setMode(linkedTable()?'table':'pickup');
      requestKey.current=uuid();
@@ -482,9 +492,10 @@ export function Storefront(){
  const count=lines.reduce((sum,{quantity})=>sum+quantity,0);
  // The pickup time: as soon as possible unless the guest picked one, or has to because the shop is closed.
  const [later,setLater]=useState<string|null>(null);
- const times=days?.flatMap(day=>day.times)??[];
+ const slots=delivering?area?driveDays:[]:days;
+ const times=slots?.flatMap(day=>day.times)??[];
  const pickupAt=dineIn||(open&&!later)?null:later&&times.includes(later)?later:times[0]??null;
- const order={...berlinParts(),orderMode:dineIn?'table' as const:'pickup' as const,lines:basketLines(lines)};
+ const order={...berlinParts(),orderMode:dineIn?'table' as const:delivering?'delivery' as const:'pickup' as const,lines:basketLines(lines)};
  const subtotalCents=subtotalOf(order.lines),total=subtotalCents/100;
  const offers=promos.filter(promo=>isRunning(promo,order)),publicOffers=offers.filter(forEveryone);
  const promoPick=pickAutoPromotion(publicOffers,order);
@@ -494,7 +505,10 @@ export function Storefront(){
  const couponWins=coupon.discountCents>0 && coupon.discountCents>=(promoPick?.discountCents??0);
  const discountCents=couponWins?coupon.discountCents:promoPick?.discountCents??0;
  const discountName=couponWins?coupon.code:promoPick?.promo.name;
- const payable=(subtotalCents-discountCents)/100;
+ const feeCents=area&&lines.length?feeFor(area,subtotalCents):0;
+ const payableCents=subtotalCents-discountCents+feeCents,payable=payableCents/100;
+ const missingCents=area&&lines.length?Math.max(0,area.minOrderCents-subtotalCents):0;
+ const home={street:address.street.trim(),zip:address.zip,extra:address.extra.trim()};
  const qty=useCallback<QuantityChange>((key,delta)=>{
    // While ordering is paused nothing goes into the cart; taking things out still works.
    if(delta>0 && paused)return;
@@ -517,13 +531,16 @@ export function Storefront(){
    const previous=document.body.style.overflow;document.body.style.overflow='hidden';
    return ()=>{document.removeEventListener('keydown',onKey);document.body.style.overflow=previous};
  },[cartOpen,detail]);
- const [touched,setTouched]=useState<Partial<Record<keyof typeof customer|'table',boolean>>>({});
+ const [touched,setTouched]=useState<Partial<Record<keyof typeof customer|'table'|'street'|'zip',boolean>>>({});
  if (checkoutPage) {
    const regular = lines.reduce((sum, line) => sum + Math.round(line.regular * 100) * line.quantity, 0) / 100;
    const fields = [
      {key:'name', label:t('name'), autoComplete:'name', valid:customer.name.trim().length>=2},
      {key:'phone', label:t('phone'), autoComplete:'tel', valid:customer.phone.replace(/\D/g,'').length>=7},
    ] as const;
+   const streetValid=isStreet(address.street);
+   // Closed for now, and no driver is free later either: nothing to order for.
+   const noDrive=!!area && !open && driveDays?.length===0;
    const validContact = forBooking ? true : atTable ? /^[A-Za-z0-9][A-Za-z0-9-]{0,15}$/.test(tableNumber.trim()) : fields.every(field=>field.valid);
    const CO=CHECKOUT_TEXT[lang];
    const secondsLeft=Math.max(0,Math.ceil((resendAt-tick)/1000));
@@ -544,10 +561,12 @@ export function Storefront(){
      <OrderSuccess receipt={receipt} shop={restaurant} demo={demo} onClose={()=>location.assign(withTenant(paths.order))}/>
    </main></ReducedMotionConfig>;
 
+   const fees=restaurant.delivery.map(({feeCents})=>feeCents).sort((a,b)=>a-b);
+   const zipWrong=!area && (address.zip.length===5 || !!touched.zip);
    const fieldError=(key:'name'|'phone')=>key==='name'?CO.nameError:CO.phoneError;
    const focusFirstInvalid=()=>{
-     setTouched({name:true,phone:true,table:true});
-     const id=atTable?'pc-table':'pc-'+(fields.find(field=>!field.valid)?.key??'name');
+     setTouched({name:true,phone:true,table:true,street:true,zip:true});
+     const id=atTable?'pc-table':delivering&&!streetValid?'pc-street':delivering&&!area?'pc-zip':'pc-'+(fields.find(field=>!field.valid)?.key??'name');
      requestAnimationFrame(()=>document.getElementById(id)?.focus());
    };
    return <ReducedMotionConfig><main className="order-menu pickup-checkout">
@@ -622,7 +641,7 @@ export function Storefront(){
                <div><dt>{t('subtotal')}</dt><dd>{money(regular)}</dd></div>
                {regular>total && <div className="pc-saving"><dt>{t('discount')}</dt><dd>−{money(regular-total)}</dd></div>}
                {discountCents>0 && <div className="pc-saving"><dt>{discountName}</dt><dd>−{money(discountCents/100)}</dd></div>}
-               {!dineIn && <div><dt>{t('pickupMode')}</dt><dd>{CO.free}</dd></div>}
+               {!dineIn && <div><dt>{delivering?D.fee:t('pickupMode')}</dt><dd>{delivering&&!area?'–':feeCents?money(feeCents/100):CO.free}</dd></div>}
              </dl>
              <div className="pc-grand" aria-live="polite">
                <span>{t('total')}<small>{CO.vat}</small></span>
@@ -635,7 +654,8 @@ export function Storefront(){
            event.preventDefault();
            // A code that is still being checked would be left out of the order.
            if (busy || coupon.busy) return;
-           if (!validContact) return focusFirstInvalid();
+           if (!validContact || (delivering && !(streetValid && area))) return focusFirstInvalid();
+           if (missingCents || noDrive) return document.getElementById('pc-delivery-stop')?.scrollIntoView({block:'center',behavior:'smooth'});
            // Table guests are in the restaurant; pickup guests confirm their phone number first, where the shop asks for it.
            if (dineIn || !needsCode) void submit(); else void requestCode();
          }}>
@@ -651,12 +671,18 @@ export function Storefront(){
                    <span className="pc-radio" aria-hidden/>
                    <span className="pc-option-copy"><b>{BOOKED[lang].mode}</b><small>{BOOKED[lang].detail(moment(booked.at,lang),booked.guests)}</small></span>
                  </label>}
-                 <label className="pc-option" data-checked={!dineIn||undefined}>
-                   <input type="radio" name="pc-mode" value="pickup" checked={!dineIn} onChange={()=>setMode('pickup')}/>
+                 <label className="pc-option" data-checked={!dineIn&&!delivering||undefined}>
+                   <input type="radio" name="pc-mode" value="pickup" checked={!dineIn&&!delivering} onChange={()=>setMode('pickup')}/>
                    <span className="pc-radio" aria-hidden/>
                    <span className="pc-option-copy"><b>{t('pickupMode')}</b><small>{restaurant.name} · {restaurant.address}</small></span>
                    <span className="pc-option-end">{CO.free}</span>
                  </label>
+                 {restaurant.delivery.length>0 && <label className="pc-option" data-checked={delivering||undefined}>
+                   <input type="radio" name="pc-mode" value="delivery" checked={delivering} onChange={()=>setMode('delivery')}/>
+                   <span className="pc-radio" aria-hidden/>
+                   <span className="pc-option-copy"><b>{D.mode}</b><small>{D.detail}</small></span>
+                   <span className="pc-option-end">{area?feeCents?money(feeCents/100):CO.free:fees[0]===fees.at(-1)?fees[0]?money(fees[0]/100):CO.free:D.from(money(fees[0]/100))}</span>
+                 </label>}
                  {open && restaurant.tableOrders && <label className="pc-option" data-checked={atTable||undefined}>
                    <input type="radio" name="pc-mode" value="table" checked={atTable} onChange={()=>setMode('table')}/>
                    <span className="pc-radio" aria-hidden/>
@@ -665,8 +691,40 @@ export function Storefront(){
                </div>
              </section>
 
+             {delivering && <section className="pc-section" aria-labelledby="pc-address-title">
+               <h2 id="pc-address-title">{D.title}</h2>
+               <div className="pc-fields pc-address">
+                 <Field className="gap-1.5" data-invalid={touched.street&&!streetValid||undefined}>
+                   <FieldLabel htmlFor="pc-street">{D.street}</FieldLabel>
+                   <Input id="pc-street" autoComplete="address-line1" maxLength={120} placeholder={D.streetExample} value={address.street}
+                     aria-invalid={touched.street&&!streetValid||undefined} aria-describedby={touched.street&&!streetValid?'pc-street-error':undefined}
+                     onBlur={()=>setTouched(prev=>({...prev,street:true}))} onChange={e=>setAddress({...address,street:e.target.value})}/>
+                   {touched.street&&!streetValid && <p className="pc-error" id="pc-street-error">{D.streetError}</p>}
+                 </Field>
+                 <Field className="gap-1.5" data-invalid={zipWrong||undefined}>
+                   <FieldLabel htmlFor="pc-zip">{D.zip}</FieldLabel>
+                   <Input id="pc-zip" autoComplete="postal-code" inputMode="numeric" maxLength={5} placeholder={restaurant.delivery[0].zip} value={address.zip}
+                     aria-invalid={zipWrong||undefined} aria-describedby="pc-zip-help"
+                     onBlur={()=>setTouched(prev=>({...prev,zip:true}))} onChange={e=>setAddress({...address,zip:e.target.value.replace(/\D/g,'').slice(0,5)})}/>
+                 </Field>
+                 {/* Said as soon as the postcode is complete: whether, for how much, and from which order value on. */}
+                 <div id="pc-zip-help" role="status">
+                   {area
+                     ? <p className="pc-help"><b>{area.zip} {area.place}</b> · {[feeCents?money(feeCents/100):CO.free,open&&D.area(restaurant.preparation_minutes+area.minutes),area.minOrderCents>0&&D.minimum(money(area.minOrderCents/100)),feeCents>0&&area.freeFromCents!==null&&D.freeFrom(money(area.freeFromCents/100))].filter(Boolean).join(' · ')}</p>
+                     : <>{zipWrong && <p className="pc-error">{address.zip.length===5?D.not(address.zip):D.zipError}</p>}
+                       <p className="pc-help">{D.served}: {restaurant.delivery.map(({zip,place})=>zip+' '+place).join(', ')}</p></>}
+                 </div>
+                 <Field className="gap-1.5">
+                   <FieldLabel htmlFor="pc-extra">{D.extra} <span>({CO.optional})</span></FieldLabel>
+                   <Input id="pc-extra" autoComplete="address-line2" maxLength={120} value={address.extra} onChange={e=>setAddress({...address,extra:e.target.value})}/>
+                 </Field>
+               </div>
+               {(missingCents>0||noDrive) && <p className="pc-closed" id="pc-delivery-stop" role="status"><ShoppingBag aria-hidden/><span>{noDrive?D.noTime
+                 :<>{D.missing(money(missingCents/100),money(area!.minOrderCents/100))} <a className="pc-link" href={withTenant(paths.order)}>{D.more}</a></>}</span></p>}
+             </section>}
+
              {closedNotice && <p className="pc-closed" role="status"><Clock3 aria-hidden/>{closedNotice}</p>}
-             {!dineIn && !!days?.length && <PickupTime days={days} value={pickupAt} soon={open} minutes={restaurant.preparation_minutes} lang={lang} onChange={setLater}/>}
+             {!dineIn && !!slots?.length && <PickupTime days={slots} value={pickupAt} soon={open} minutes={restaurant.preparation_minutes+(area?.minutes??0)} home={delivering} lang={lang} onChange={setLater}/>}
 
              <section className="pc-section" aria-labelledby="pc-contact-title">
                <h2 id="pc-contact-title" className={forBooking?'sr-only':undefined}>{forBooking?CO.addNote:atTable?t('tableNumber'):CO.contact}</h2>
@@ -706,8 +764,8 @@ export function Storefront(){
              <section className="pc-section" aria-labelledby="pc-payment-title">
                <h2 id="pc-payment-title">{CO.payment}</h2>
                <div className="pc-paybox">
-                 <Store aria-hidden/>
-                 <span><b>{CO.payOnSite}</b><small>{dineIn?CO.payTableSub:CO.paySub}</small></span>
+                 {delivering?<Banknote aria-hidden/>:<Store aria-hidden/>}
+                 <span><b>{delivering?D.pay:CO.payOnSite}</b><small>{delivering?D.paySub:dineIn?CO.payTableSub:CO.paySub}</small></span>
                </div>
              </section>
 
@@ -715,7 +773,7 @@ export function Storefront(){
 
              {/* Phones and tablets: the summary is folded away at the top, so the total sits right above the button. */}
              <div className="pc-form-total" aria-hidden><span>{t('total')}<small>{CO.vat}</small></span><strong>{money(payable)}</strong></div>
-             <MotionButton className="pc-submit" type="submit" disabled={busy||coupon.busy} whileTap={{scale:0.985}} transition={spring.press}>
+             <MotionButton className="pc-submit" type="submit" disabled={busy||coupon.busy||(!!area&&!open&&driveDays===null)} whileTap={{scale:0.985}} transition={spring.press}>
                {busy && <Spinner/>}
                <span>{codeSending?CO.sendingCode:sending?t('sending'):CO.placeOrder}</span>
                {!busy && <span className="pc-submit-amount">{money(payable)}</span>}
@@ -812,18 +870,18 @@ export function Storefront(){
        <motion.footer layout={reduced?false:"position"} transition={spring.reflow} className="om-basket-foot">
          {!paused && lines.length>0 && !discountCents && <OfferHint promos={publicOffers} basket={order} menu={liveItems} name={displayName} lang={lang}
            add={item=>hasChoice(item.optionGroups)?openDish(item):qty(lineKey(item.id,presetOptions(item.optionGroups)),1)}/>}
-         {discountCents>0 && <>
-           <p className="om-subtotal"><span>{t('subtotal')}</span><span>{money(total)}</span></p>
-           <p className="om-saving"><span><Tag size={14} aria-hidden/>{discountName}</span><b>−{money(discountCents/100)}</b></p>
-         </>}
+         {(discountCents>0||feeCents>0) && <p className="om-subtotal"><span>{t('subtotal')}</span><span>{money(total)}</span></p>}
+         {discountCents>0 && <p className="om-saving"><span><Tag size={14} aria-hidden/>{discountName}</span><b>−{money(discountCents/100)}</b></p>}
+         {feeCents>0 && <p className="om-subtotal"><span>{D.fee}</span><span>{money(feeCents/100)}</span></p>}
          <div className="om-total" aria-live="polite"><b>{t('total')}</b><strong><span className="order-amount" key={payable}>{money(payable)}</span></strong></div>
+         {missingCents>0 && <p className="om-basket-note" role="status">{D.missing(money(missingCents/100),money(area!.minOrderCents/100))}</p>}
          {paused
            ? <p className="om-basket-paused" role="status"><PauseCircle size={16} aria-hidden/>{DISH_TEXT[lang].paused}</p>
            : <MotionButton className="om-pay om-basket-pay" disabled={!lines.length} onClick={checkout}>
                <span>{t('checkoutPage')}</span>
                {lines.length>0 && <strong><span className="order-amount" key={payable}>{money(payable)}</span></strong>}
              </MotionButton>}
-         <p className="om-basket-note"><Store size={14} aria-hidden/>{forBooking?BOOKED[lang].mode+' · '+moment(forBooking.at,lang):atTable?t('tableMode')+' '+tableNumber:t('pickupMode')+' · '+restaurant.address}</p>
+         <p className="om-basket-note">{delivering?<Bike size={14} aria-hidden/>:<Store size={14} aria-hidden/>}{forBooking?BOOKED[lang].mode+' · '+moment(forBooking.at,lang):delivering?[D.mode,area&&area.zip+' '+area.place].filter(Boolean).join(' · '):atTable?t('tableMode')+' '+tableNumber:t('pickupMode')+' · '+restaurant.address}</p>
        </motion.footer>
  </>;
  if(shopState==='missing')return <main className="order-menu"><Empty className="om-missing"><EmptyHeader><EmptyMedia variant="icon"><Store/></EmptyMedia><EmptyTitle role="status">{NO_SHOP[lang]}</EmptyTitle></EmptyHeader></Empty></main>;
@@ -852,6 +910,10 @@ export function Storefront(){
      {restaurant.address && <p className="om-infoline"><MapPin size={18}/>{restaurant.address}</p>}
      {restaurant.phone && <p className="om-infoline"><Phone size={18}/><a href={phoneHref(restaurant.phone)}>{restaurant.phone}</a></p>}
      {restaurant.address && <a className="om-infobtn" href={directionsUrl} target="_blank" rel="noopener noreferrer">{L.directions}</a>}
+     {restaurant.delivery.length>0 && <div className="om-drives"><h2>{D.mode}</h2>
+       <div className="om-hours">{restaurant.delivery.map(place=><div key={place.zip}><span>{place.zip} {place.place}</span>
+         <span>{[place.feeCents?money(place.feeCents/100):CHECKOUT_TEXT[lang].free,place.minOrderCents>0&&D.minimum(money(place.minOrderCents/100))].filter(Boolean).join(' · ')}</span></div>)}</div>
+     </div>}
    </div></div></section>}
    {pageView==='hours' && <section className="om-panel"><div className="om-wrap"><div className="om-infocard">
      <h2>{L.hours}</h2>
@@ -868,6 +930,7 @@ export function Storefront(){
          <div className="om-info-brand">
            <h2>{restaurant.name}</h2>
            {restaurant.address && <a href={directionsUrl} target="_blank" rel="noopener noreferrer"><MapPin size={15}/>{restaurant.address}</a>}
+           {restaurant.delivery.length>0 && <p className="om-info-ways"><Bike size={15} aria-hidden/>{D.both}</p>}
          </div>
        </div>
        {openings.length>0 && <><div className="om-info-today">
@@ -894,6 +957,7 @@ export function Storefront(){
        <div className="om-hp-brand">
          <h2 className="om-hp-title">{restaurant.name}</h2>
          {restaurant.address && <p className="om-hp-sub"><MapPin size={15}/>{restaurant.address}</p>}
+         {restaurant.delivery.length>0 && <p className="om-hp-sub"><Bike size={15} aria-hidden/>{D.both}</p>}
        </div>
      </div>
      {heroPhoto && <div className="om-hp-media"><img src={heroPhoto} alt="" loading="eager"/>

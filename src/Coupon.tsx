@@ -25,7 +25,7 @@ const TEXT: Record<Lang, {open: string; label: string; apply: string; invalid: s
 const KEY = tenantKey('order-coupon');
 
 export type CouponState = ReturnType<typeof useCoupon>;
-type Order = {items: {id: string; quantity: number; options: string[]}[]; mode: 'pickup' | 'table'; pickupAt?: string};
+type Order = {items: {id: string; quantity: number; options: string[]}[]; mode: 'pickup' | 'table' | 'delivery'; pickupAt?: string};
 /** Keeps the entered code for this visit and re-checks it whenever the order changes. */
 export function useCoupon(enabled: boolean, order: Order, lang: Lang) {
   const [code, setCode] = useState(() => { try { return sessionStorage.getItem(KEY) ?? ''; } catch { return ''; } });

@@ -454,7 +454,7 @@ const fakePush = () => {
     await page.getByRole('button', {name: 'Lưu cài đặt'}).waitFor({state: 'detached'});
     const day = [['11:00', '15:00'], ['17:00', '22:00']];
     assert.deepEqual(sent.splice(0), [['admin-settings', 'PUT', {name: shop.name, address: shop.address, phone: shop.phone, preparation_minutes: 25,
-      acceptSchedule: Array(7).fill(day), holidays: [{from: '2027-01-06', to: '2027-01-06', note: ''}], orderAhead: 2, autoAccept: true, answerMinutes: 30, logo: '', accent: '', tableOrders: false, language: 'vi'}]]);
+      acceptSchedule: Array(7).fill(day), holidays: [{from: '2027-01-06', to: '2027-01-06', note: ''}], orderAhead: 2, autoAccept: true, answerMinutes: 30, logo: '', accent: '', tableOrders: false, deliveryAreas: [], language: 'vi'}]]);
 
     // The way to the ordering page: one code for the counter, one for every table.
     await page.locator('.ow-manage').click();
@@ -668,6 +668,103 @@ const fakePush = () => {
     await page.context().close();
   };
 
+  // Delivered by the shop's own people: where to, whom to call, when the driver leaves and is back; and a day without a driver.
+  const drives = async width => {
+    const sent = [], area = {zip: '89518', place: 'Heidenheim', feeCents: 200, minOrderCents: 1500, freeFromCents: null, minutes: 15};
+    let state = {...shop, delivery: [area], deliveryOff: false}, settings = {...shop, accepting: true, autoAccept: false, answerMinutes: 15, delivery: false, deliveryAreas: []};
+    let bestellung = order({id: 'o9', number: 9, status: 'NEW', customer_name: 'Kim', phone: '0170 5550001', address: 'Hauptstr. 7\n89518 Heidenheim\n2. OG', delivery_fee_cents: 200, delivery_minutes: 15, left_at: null, total_cents: 1500});
+    const page = await open(width, 812, (action, method, body) => {
+      if (method !== 'GET') {
+        sent.push([action, method, body]);
+        if (action === 'admin-orders') bestellung = {...bestellung, status: body.left ? 'READY' : body.status, due_at: bestellung.due_at ?? at(body.minutes), left_at: body.left ? at(0) : bestellung.left_at};
+        if (action === 'admin-settings' && method === 'PATCH') return state = {...state, delivery: body.delivery ? [area] : [], deliveryOff: !body.delivery};
+        if (action === 'admin-settings') settings = {...settings, ...body};
+        return {ok: true};
+      }
+      return {session: {authenticated: true}, restaurant: state, 'admin-settings': settings, 'admin-counts': {reservations: 0, forms: 0}, 'admin-orders': [bestellung]}[action] ?? [];
+    });
+    await page.addInitScript(() => { window.print = () => { window.printed = document.querySelector('.ow-paper')?.textContent; }; });
+    await page.goto('/admin');
+    const card = page.locator('.ow-card'), tap = name => card.getByRole('button', {name, exact: true}).click();
+    const tidy = async () => assert.deepEqual(await page.evaluate(() => [document.documentElement.scrollWidth - innerWidth,
+      [...document.querySelectorAll('.ow-to a, .ow-decide [data-slot=button]')].filter(el => { const box = el.getBoundingClientRect(); return box.height < 43.5 || box.right > innerWidth || box.left < 0; }).length]), [0, 0]);
+    await card.waitFor();
+    assert.match(await card.innerText(), /Giao tận nơi[^]*Hauptstr\. 7\s+89518 Heidenheim\s+2\. OG[^]*Thêm 15 phút đi đường, khách nhận khoảng \d\d:\d\d/);
+    assert.doesNotMatch(await card.innerText(), /lấy/);
+    assert.deepEqual(await card.locator('.ow-to a').evaluateAll(all => all.map(a => a.getAttribute('href'))),
+      ['tel:01705550001', 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent('Hauptstr. 7, 89518 Heidenheim')]);
+    await tidy();
+    if (process.env.SHOTS) await page.screenshot({path: process.env.SHOTS + `/admin-delivery-new-${width}.png`});
+    await card.getByRole('button', {name: /^Nhận · /}).click();
+    await page.getByRole('tab', {name: /Đang làm/}).click();
+    await card.getByText(/^Khách nhận khoảng/).waitFor();
+    await tap('Xong món');
+    await card.getByText('Món xong, chờ đi giao').waitFor();
+    await card.locator('.ow-card-head').click();
+    const sheet = page.getByRole('dialog');
+    assert.match((await sheet.innerText()).replace(/\u00a0/g, ' '), /Chờ đi giao[^]*Phí giao\s+2,00 €\s+Thu của khách\s+15,00 €/);
+    await sheet.getByRole('button', {name: 'In Bon'}).click();
+    assert.match(await page.evaluate(() => window.printed.replace(/\u00a0/g, ' ')), /^#9 · Giao tận nơi[^]*Hauptstr\. 789518 Heidenheim2\. OG0170 5550001Thu 15,00 €$/);
+    await page.keyboard.press('Escape');
+    await sheet.waitFor({state: 'detached'});
+    await tap('Đi giao');
+    await card.getByText(/^Đang giao · đi lúc/).waitFor();
+    await tidy();
+    if (process.env.SHOTS) await page.screenshot({path: process.env.SHOTS + `/admin-delivery-away-${width}.png`});
+    await tap('Đã giao');
+    await card.waitFor({state: 'detached'});
+    await page.getByRole('tab', {name: 'Đã xong'}).click();
+    await page.locator('.ow-search input').fill('hauptstr');
+    assert.match(await page.locator('.ow-rows li').innerText(), /Kim[^]*Đã giao/);
+    assert.deepEqual(sent.splice(0).map(([, , {id, ...change}]) => change), [{from: 'NEW', status: 'PREPARING', minutes: 20}, {from: 'PREPARING', status: 'READY'}, {from: 'READY', left: true}, {from: 'READY', status: 'DONE'}]);
+    // No driver today. Pickup goes on.
+    const way = page.getByRole('region', {name: 'Giao tận nơi'});
+    await way.getByRole('button', {name: 'Tắt giao'}).click();
+    await way.getByText('Khách chỉ tự đến lấy').waitFor();
+    await way.getByRole('button', {name: 'Bật giao'}).click();
+    await way.getByText('89518').waitFor();
+    assert.deepEqual(sent.splice(0), [['admin-settings', 'PATCH', {delivery: false}], ['admin-settings', 'PATCH', {delivery: true}]]);
+
+    // Set up once: switched on, one postcode with its fee and minimum.
+    await page.goto('/admin#settings');
+    await page.getByRole('switch', {name: 'Nhận đơn giao tận nơi'}).click();
+    await page.getByRole('button', {name: 'Lưu cài đặt'}).click();
+    await page.getByText('Giao tận nơi: thêm ít nhất một khu vực giao.').waitFor();
+    const add = async (zip, place, fee, minimum) => {
+      await page.getByRole('button', {name: 'Thêm khu vực giao'}).click();
+      await sheet.getByLabel('Mã bưu điện (PLZ)').fill(zip);
+      if (place) await sheet.getByLabel('Nơi giao').fill(place);
+      await sheet.getByLabel('Phí giao (€)', {exact: true}).fill(fee);
+      await sheet.getByLabel('Đơn tối thiểu (€)').fill(minimum);
+      await sheet.getByRole('button', {name: 'Xong'}).click();
+    };
+    await add('8952', 'Heidenheim', '3,5', '20');
+    await sheet.getByText('Mã bưu điện gồm 5 số.').waitFor();
+    if (process.env.SHOTS) await page.screenshot({path: process.env.SHOTS + `/admin-delivery-area-${width}.png`});
+    await sheet.getByLabel('Mã bưu điện (PLZ)').fill('89520');
+    await sheet.getByLabel('Miễn phí giao từ (€)').fill('45');
+    await sheet.getByRole('button', {name: 'Xong'}).click();
+    await sheet.waitFor({state: 'detached'});
+    await add('89520', '', '', '');
+    await sheet.getByText('Mã bưu điện này đã có trong danh sách.').waitFor();
+    await sheet.getByLabel('Mã bưu điện (PLZ)').fill('89518');
+    await sheet.getByRole('button', {name: 'Xong'}).click();
+    await sheet.waitFor({state: 'detached'});
+    assert.deepEqual((await page.locator('.ow-areas li').allInnerTexts()).map(x => x.replace(/\s+/g, ' ')), ['89518 Heidenheim miễn phí', '89520 Heidenheim phí 3,50 € · đơn từ 20,00 €']);
+    await tidy();
+    if (process.env.SHOTS) await page.locator('.ow-areas').screenshot({path: process.env.SHOTS + `/admin-delivery-areas-${width}.png`});
+    await page.getByRole('button', {name: 'Lưu cài đặt'}).click();
+    await page.getByRole('button', {name: 'Lưu cài đặt'}).waitFor({state: 'detached'});
+    const [[, , {delivery, deliveryAreas}]] = sent.splice(0);
+    assert.deepEqual([delivery, deliveryAreas], [true, [{zip: '89518', place: 'Heidenheim', feeCents: 0, minOrderCents: 0, freeFromCents: null, minutes: 15}, {zip: '89520', place: 'Heidenheim', feeCents: 350, minOrderCents: 2000, freeFromCents: 4500, minutes: 15}]]);
+    // Saved again for another reason: the switch is not sent, a driver sent home meanwhile stays there.
+    await page.getByLabel('Thời gian chuẩn bị (phút)').fill('25');
+    await page.getByRole('button', {name: 'Lưu cài đặt'}).click();
+    await page.getByRole('button', {name: 'Lưu cài đặt'}).waitFor({state: 'detached'});
+    assert.equal('delivery' in sent.splice(0)[0][2], false);
+    await page.context().close();
+  };
+
   // The operator sees which shop leaves its guests waiting, calls it, and can be told on the phone.
   const operator = async width => {
     const sent = [];
@@ -752,8 +849,8 @@ const fakePush = () => {
 
   try {
     await Promise.all([flow(), offers(), guests(), kitchen(), iphone(), stale(), missed(), preorders(), operator(375), operator(1366), ...widths.slice(0, 3).map(layout)]);
-    await Promise.all(widths.slice(3).map(layout));
-    console.log(JSON.stringify({pages: pages.length, widths, orders: true, pause: true, soldOut: true, settings: true, menuOrder: true, menuEdit: true, allergens: true, offers: true, customers: true, preorders: true, overview: true, autoAccepted: true, notices: true, codes: true, stale: true, kitchen: true, print: true, autoPrint: true, csv: true, issues}, null, 1));
+    await Promise.all([drives(320), drives(1366), ...widths.slice(3).map(layout)]);
+    console.log(JSON.stringify({pages: pages.length, widths, orders: true, pause: true, soldOut: true, settings: true, menuOrder: true, menuEdit: true, allergens: true, offers: true, customers: true, preorders: true, drives: true, overview: true, autoAccepted: true, notices: true, codes: true, stale: true, kitchen: true, print: true, autoPrint: true, csv: true, issues}, null, 1));
     assert.deepEqual(issues, []);
   } finally { await browser.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });

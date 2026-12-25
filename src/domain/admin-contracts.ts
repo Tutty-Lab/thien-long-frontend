@@ -34,6 +34,10 @@ export const optionGroupInput=z.object({
 const acceptWindow=z.tuple([categoryTime,categoryTime]).refine(([a,b])=>a<b,'End after start');
 const acceptSchedule=z.array(z.array(acceptWindow).max(4)).length(7).nullable();
 const holiday=z.object({from:z.iso.date(),to:z.iso.date(),note:z.string().trim().max(120).default('')}).refine(x=>x.from<=x.to,'End before start');
+/** A German postcode. */
+const zip=z.string().trim().regex(/^\d{5}$/);
+const cents=z.number().int().min(0).max(100000);
+export const deliveryArea=z.object({zip,place:z.string().trim().min(2).max(60).regex(/^[^\n]*$/),feeCents:cents,minOrderCents:cents,freeFromCents:cents.min(1).nullable(),minutes:z.number().int().min(5).max(120)}).strict();
 // Fields added later are optional: a page that does not know them must not reset them.
 export const restaurantInput=z.object({name:z.string().trim().min(2).max(120),address:z.string().trim().min(3).max(300),phone:z.string().max(40),preparation_minutes:z.number().int().min(5).max(180),acceptSchedule:acceptSchedule.default(null),
  accepting:z.boolean().optional(),
@@ -45,6 +49,8 @@ export const restaurantInput=z.object({name:z.string().trim().min(2).max(120),ad
  accent:z.string().regex(/^(#[\da-f]{6})?$/i).optional(),
  tableOrders:z.boolean().optional(),
  language:z.enum(['de','vi','en']).optional(),
+ delivery:z.boolean().optional(),
+ deliveryAreas:z.array(deliveryArea).max(40).refine(x=>new Set(x.map(a=>a.zip)).size===x.length,'Postcode twice').optional(),
 });
 export const settingsPatch=z.union([
  z.object({accepting:z.boolean()}).strict(),

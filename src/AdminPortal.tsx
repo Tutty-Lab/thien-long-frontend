@@ -78,7 +78,7 @@ const localPreview = import.meta.env.DEV && ['127.0.0.1', 'localhost', '[::1]'].
 const preview = localPreview && location.pathname.replace(/\/+$/, '') === '/admin/preview';
 const previewShop: ShopState = {
   slug: 'mau', name: 'Quán mẫu', address: '', phone: '', logo: '', accent: '', language: 'de', preparation_minutes: 20, acceptSchedule: null, holidays: [],
-  acceptingNow: true, closedReason: null, closedMessage: '', opensAt: null, orderAhead: 1, phoneVerification: false, coupons: false, tableOrders: true, reservations: true,
+  acceptingNow: true, closedReason: null, closedMessage: '', opensAt: null, orderAhead: 1, phoneVerification: false, coupons: false, tableOrders: true, reservations: true, delivery: [{ zip: '12345', place: 'Musterstadt', feeCents: 200, minOrderCents: 1500, freeFromCents: 4000, minutes: 15 }], deliveryOff: false,
 };
 const previewPush: Push = { state: 'off', busy: false, toggle: async () => {} };
 const noBadges: Badges = { reservations: preview ? 1 : 0, forms: preview ? 1 : 0 };
