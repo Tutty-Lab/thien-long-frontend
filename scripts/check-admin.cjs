@@ -97,7 +97,7 @@ const fakePush = () => {
       order({id: 'o2', number: 2}),
       order({id: 'o1', number: 1, status: 'DONE', customer_name: '=cmd'}),
     ].map(o => ({status: 'NEW', ...o}));
-    let state = shop, key = null, menu = dishes;
+    let state = shop, key = null, menu = dishes, groups = categories;
     const page = await open(375, 812, (action, method, body) => {
       if (method !== 'GET') sent.push([action, method, body]);
       if (action === 'session') return {authenticated: true};
@@ -111,9 +111,17 @@ const fakePush = () => {
       if (action === 'admin-settings' && method === 'PUT') return {ok: true};
       if (action === 'admin-settings' && 'tableOrders' in body) return state = {...shop, ...body};
       if (action === 'admin-settings') return state = body.pause === 'resume' ? shop : {...shop, acceptingNow: false, closedReason: 'paused', opensAt: at(30)};
-      if (action === 'admin-menu') return method === 'GET' ? menu : {ok: true};
+      if (action === 'admin-menu') {
+        if (method === 'POST') menu = [...menu, body];
+        if (method === 'DELETE') menu = menu.filter(x => x.id !== body.id);
+        return method === 'GET' ? menu : {ok: true};
+      }
       if (action === 'admin-menu-order') { menu = body.items.map(id => dishes.find(x => x.id === id)); return {ok: true}; }
-      if (action === 'admin-categories') return categories;
+      if (action === 'admin-categories') {
+        if (method === 'PUT') { groups = groups.map(x => x.name === body.name ? {...x, name: body.newName} : x); menu = menu.map(x => x.category === body.name ? {...x, category: body.newName} : x); }
+        if (method === 'DELETE') groups = groups.filter(x => x.name !== body.name);
+        return method === 'GET' ? groups : {ok: true};
+      }
       if (action === 'admin-push') return method === 'GET' ? {key: 'B'.repeat(87)} : {ok: true};
       if (action === 'admin-option-groups') return [];
       if (action === 'admin-counts') return {reservations: 0, forms: 0};
@@ -215,9 +223,9 @@ const fakePush = () => {
     await page.getByRole('button', {name: 'Bật màn hình bếp'}).click();
     await page.getByRole('img', {name: 'Mã QR mở màn hình bếp'}).waitFor();
     assert.deepEqual(sent.splice(0), [['admin-kitchen', 'POST', null]]);
-    // The back button of the phone goes one page back, not out of the app.
-    await page.keyboard.press('Escape');
+    // The back button of the phone goes one page back, not out of the app, and takes an open sheet along.
     await page.goBack();
+    await page.getByRole('dialog').waitFor({state: 'detached'});
     await page.locator('.ow-bar b').filter({hasText: 'Hết món'}).waitFor();
     await page.locator('.ow-manage').click();
     await page.locator('.ow-more [data-page=settings]').click();
@@ -278,6 +286,50 @@ const fakePush = () => {
     assert.deepEqual(await sheet.locator('.ow-sort b').allInnerTexts(), ['Bún chả', 'Phở bò']);
     assert.deepEqual(sent.splice(0), [['admin-menu-order', 'PUT', {category: 'Món chính', items: ['d2', 'd1']}]]);
     await page.keyboard.press('Escape');
+    // A copied dish, one that goes for good, and a category that changes its name and one that goes.
+    await page.getByRole('button', {name: 'Sửa Phở bò'}).click();
+    await page.getByRole('button', {name: 'Nhân đôi món'}).click();
+    await page.getByLabel('Tên món').fill('Phở gà');
+    await page.getByRole('button', {name: 'Lưu thay đổi'}).click();
+    await page.getByRole('button', {name: 'Sửa Phở gà'}).waitFor();
+    await page.getByRole('button', {name: 'Sửa Bún chả'}).click();
+    await page.getByRole('button', {name: 'Xoá món'}).click();
+    assert.equal(sent.length, 1, 'deleting asks first');
+    await page.getByRole('alertdialog').getByRole('button', {name: 'Xóa'}).click();
+    await page.getByRole('button', {name: 'Sửa Bún chả'}).waitFor({state: 'detached'});
+    const [[, copied, copy], removed] = sent.splice(0);
+    assert.deepEqual([copied, copy.name, copy.price_cents, copy.category], ['POST', 'Phở gà', 1150, 'Món chính']);
+    assert.notEqual(copy.id, 'd1');
+    assert.deepEqual(removed, ['admin-menu', 'DELETE', {id: 'd2'}]);
+    await page.getByRole('button', {name: 'Danh mục', exact: true}).click();
+    await page.getByRole('button', {name: 'Sửa danh mục Món chính'}).click();
+    assert.equal(await page.getByRole('button', {name: 'Xoá danh mục'}).count(), 0, 'a category with dishes stays');
+    await page.getByLabel('Tên danh mục').fill('Vorspeisen');
+    await page.getByRole('button', {name: 'Lưu danh mục'}).click();
+    await page.getByText('Đã có danh mục tên này.').waitFor();
+    assert.equal(sent.length, 0);
+    await page.getByLabel('Tên danh mục').fill('Hauptgerichte');
+    await page.getByRole('button', {name: 'Lưu danh mục'}).click();
+    await page.getByRole('button', {name: 'Sửa danh mục Hauptgerichte'}).waitFor();
+    assert.deepEqual(sent.splice(0).map(([action, method, body]) => [action, method, body.newName ?? body.name]),
+      [['admin-categories', 'PATCH', 'Món chính'], ['admin-categories', 'PUT', 'Hauptgerichte']]);
+    await page.getByRole('button', {name: 'Sửa danh mục Vorspeisen'}).click();
+    await page.getByRole('button', {name: 'Xoá danh mục'}).click();
+    await page.getByRole('alertdialog').getByRole('button', {name: 'Xóa'}).click();
+    await page.getByRole('button', {name: 'Sửa danh mục Vorspeisen'}).waitFor({state: 'detached'});
+    assert.deepEqual(sent.splice(0), [['admin-categories', 'DELETE', {name: 'Vorspeisen'}]]);
+    await page.getByRole('button', {name: 'Xong', exact: true}).click();
+    // An order picked on the overview opens, not just the list it is in.
+    await page.locator('.ow-manage').click();
+    await page.locator('.ow-more [data-page=overview]').click();
+    await page.getByRole('button', {name: 'Xem đơn #3'}).click();
+    await page.getByRole('dialog').getByText('Đơn #3').waitFor();
+    await page.keyboard.press('Escape');
+    // Taken on without anybody's tap ("Tự nhận đơn"): the owner still hears about it.
+    const now = at(0);
+    orders = [order({id: 'o7', number: 7, status: 'PREPARING', created_at: now, accepted_at: now, due_at: at(20)}), ...orders];
+    await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+    await page.getByText('Đơn mới #7 đã vào bếp').waitFor();
     // The device with the printer: only what goes to the kitchen from now on comes out, by itself.
     await page.evaluate(() => { window.printed = ''; });
     orders = [order({id: 'o6', number: 6, status: 'PREPARING', due_at: at(20)}), order({id: 'o5', number: 5, status: 'NEW'}), ...orders];
@@ -366,7 +418,7 @@ const fakePush = () => {
   try {
     await Promise.all([flow(), kitchen(), iphone(), stale(), ...widths.slice(0, 3).map(layout)]);
     await Promise.all(widths.slice(3).map(layout));
-    console.log(JSON.stringify({pages: pages.length, widths, orders: true, pause: true, soldOut: true, settings: true, menuOrder: true, notices: true, codes: true, stale: true, kitchen: true, print: true, autoPrint: true, csv: true, issues}, null, 1));
+    console.log(JSON.stringify({pages: pages.length, widths, orders: true, pause: true, soldOut: true, settings: true, menuOrder: true, menuEdit: true, overview: true, autoAccepted: true, notices: true, codes: true, stale: true, kitchen: true, print: true, autoPrint: true, csv: true, issues}, null, 1));
     assert.deepEqual(issues, []);
   } finally { await browser.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });
