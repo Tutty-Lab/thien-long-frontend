@@ -11,6 +11,8 @@ export type Order = {
   number: number | null;
   customer_name: string;
   tableNumber?: string | null;
+  /** The dishes are for a booked table with this many guests. */
+  guests?: number | null;
   phone: string;
   address: string;
   note: string;
@@ -44,12 +46,12 @@ export const refusals: Record<string, string> = {
 };
 /** Nobody answered in time, so the shop's settings gave up on the order. */
 export const MISSED = 'no-answer';
-export const refusalText = (reason: string) => (reason === MISSED ? 'Không ai nhận' : refusals[reason] ?? reason);
+export const refusalText = (reason: string) => (reason === MISSED ? 'Không ai nhận' : reason === 'booking' ? 'Bàn đã hủy' : refusals[reason] ?? reason);
 
 export const money = (cents: number) => (cents / 100).toLocaleString('de-DE', { style: 'currency', currency: 'EUR' });
 export const orderNo = (order: { id: string; number: number | null }) => '#' + (order.number ?? order.id.slice(0, 8));
-export const orderLabel = (order: { tableNumber?: string | null }) =>
-  order.tableNumber ? 'Bàn ' + order.tableNumber : 'Tự đến lấy';
+export const orderLabel = (order: { tableNumber?: string | null; guests?: number | null }) =>
+  order.tableNumber ? 'Bàn ' + order.tableNumber : order.guests ? 'Bàn đặt · ' + order.guests + ' khách' : 'Tự đến lấy';
 export const dishCount = (order: { items: { quantity: number }[] }) =>
   order.items.reduce((sum, item) => sum + item.quantity, 0);
 

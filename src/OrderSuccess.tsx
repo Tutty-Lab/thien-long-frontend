@@ -16,19 +16,19 @@ type Props = { receipt: OrderReceipt; shop: ShopState; /** A walk-through that n
 const TEXT = {
   de: {
     thanks: (name: string) => name ? `Danke, ${name}!` : 'Danke für deine Bestellung!', sorry: 'Das hat leider nicht geklappt',
-    details: 'Bestelldetails', pickup: 'Abholung', time: 'Abholzeit', contact: 'Kontakt', payment: 'Bezahlung', payOnSite: 'Im Restaurant',
+    details: 'Bestelldetails', pickup: 'Abholung', time: 'Abholzeit', contact: 'Kontakt', payment: 'Bezahlung', payOnSite: 'Im Restaurant', booked: 'Reservierter Tisch', arrival: 'Reserviert für', people: (n: number) => n === 1 ? '1 Person' : `${n} Personen`,
     directions: 'Route planen', help: 'Fragen zur Bestellung?', call: 'Ruf uns an:', orders: 'Meine Bestellungen',
     summary: 'Deine Bestellung', discount: 'Rabatt', vat: 'inkl. MwSt.',
   },
   en: {
     thanks: (name: string) => name ? `Thank you, ${name}!` : 'Thank you for your order!', sorry: 'Sorry, that didn’t work out',
-    details: 'Order details', pickup: 'Pickup', time: 'Pickup time', contact: 'Contact', payment: 'Payment', payOnSite: 'At the restaurant',
+    details: 'Order details', pickup: 'Pickup', time: 'Pickup time', contact: 'Contact', payment: 'Payment', payOnSite: 'At the restaurant', booked: 'Booked table', arrival: 'Booked for', people: (n: number) => n === 1 ? '1 guest' : `${n} guests`,
     directions: 'Get directions', help: 'Questions about your order?', call: 'Call us:', orders: 'My orders',
     summary: 'Your order', discount: 'Discount', vat: 'incl. VAT',
   },
   vi: {
     thanks: (name: string) => name ? `Cảm ơn ${name}!` : 'Cảm ơn bạn đã đặt món!', sorry: 'Rất tiếc, đơn không thành công',
-    details: 'Chi tiết đơn', pickup: 'Nhận món', time: 'Giờ lấy món', contact: 'Liên hệ', payment: 'Thanh toán', payOnSite: 'Tại nhà hàng',
+    details: 'Chi tiết đơn', pickup: 'Nhận món', time: 'Giờ lấy món', contact: 'Liên hệ', payment: 'Thanh toán', payOnSite: 'Tại nhà hàng', booked: 'Bàn đã đặt', arrival: 'Giờ đặt bàn', people: (n: number) => `${n} khách`,
     directions: 'Chỉ đường', help: 'Có thắc mắc về đơn?', call: 'Gọi cho chúng tôi:', orders: 'Xem đơn đã đặt',
     summary: 'Món bạn đã chọn', discount: 'Ưu đãi', vat: 'đã gồm VAT',
   },
@@ -36,7 +36,7 @@ const TEXT = {
 
 export function OrderSuccess({ receipt, shop, demo, onClose }: Props) {
   const { t, i18n } = useTranslation();
-  const { customer, items = [], total, tableNumber, discount = 0, promotion } = receipt;
+  const { customer, items = [], total, tableNumber, guests, discount = 0, promotion } = receipt;
   const language = i18n.resolvedLanguage || 'vi';
   const lang = langOf(language);
   const T = TEXT[lang];
@@ -44,7 +44,7 @@ export function OrderSuccess({ receipt, shop, demo, onClose }: Props) {
   const live = useOrders(demo ? [] : [receipt.id], 10_000)[receipt.id];
   // Until the first answer arrives, show the state the order was stored in.
   const order = live ?? {
-    status: receipt.status ?? 'NEW', tableNumber: tableNumber ?? null, requestedAt: receipt.requestedAt ?? null, dueAt: receipt.dueAt ?? null,
+    status: receipt.status ?? 'NEW', tableNumber: tableNumber ?? null, guests: guests ?? null, requestedAt: receipt.requestedAt ?? null, dueAt: receipt.dueAt ?? null,
     cancelReason: '', createdAt: new Date().toISOString(),
   };
   const refused = order.status === 'CANCELLED';
@@ -70,13 +70,13 @@ export function OrderSuccess({ receipt, shop, demo, onClose }: Props) {
           <h2>{T.details}</h2>
           <dl className="pc-details">
             <div>
-              <dt>{tableNumber ? t('tableNumber') : T.pickup}</dt>
+              <dt>{tableNumber ? t('tableNumber') : guests ? T.booked : T.pickup}</dt>
               {tableNumber
                 ? <dd>{tableNumber}</dd>
-                : <dd>{shop.name}<br/>{shop.address}<br/><a className="pc-link" href={routeHref(shop.address)} target="_blank" rel="noopener noreferrer">{T.directions}<ArrowUpRight aria-hidden/></a></dd>}
+                : <dd>{guests && <>{T.people(guests)}<br/></>}{shop.name}<br/>{shop.address}<br/><a className="pc-link" href={routeHref(shop.address)} target="_blank" rel="noopener noreferrer">{T.directions}<ArrowUpRight aria-hidden/></a></dd>}
             </div>
-            {!tableNumber && customer && <div><dt>{T.contact}</dt><dd>{customer.name}<br/>{customer.phone}</dd></div>}
-            {order.requestedAt && !isOver(order.status) && <div><dt>{T.time}</dt><dd>{moment(order.requestedAt, lang)}</dd></div>}
+            {!tableNumber && !guests && customer && <div><dt>{T.contact}</dt><dd>{customer.name}<br/>{customer.phone}</dd></div>}
+            {order.requestedAt && !isOver(order.status) && <div><dt>{guests ? T.arrival : T.time}</dt><dd>{moment(order.requestedAt, lang)}</dd></div>}
             <div><dt>{T.payment}</dt><dd>{T.payOnSite}</dd></div>
             {customer?.note && <div className="pc-details-wide"><dt>{t('orderNote')}</dt><dd>{customer.note}</dd></div>}
           </dl>

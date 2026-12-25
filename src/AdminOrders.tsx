@@ -35,7 +35,7 @@ function Status({ order }: { order: Order }) {
   return <Badge variant="secondary" className={'ad-badge ad-' + order.status.toLowerCase()}><i/>{order.cancel_reason === MISSED ? 'Lỡ đơn' : statusLabels[order.status]}</Badge>;
 }
 
-function Dishes({ order, prices = false }: { order: Order; prices?: boolean }) {
+export function Dishes({ order, prices = false }: { order: Pick<Order, 'items' | 'note'>; prices?: boolean }) {
   return (
     <>
       <ul className="ow-dishes">
@@ -112,9 +112,10 @@ function NewOrder({ order, now, prep, busy, act, open }: { order: Order; now: nu
     <article className="ow-card new">
       <CardHead order={order} now={now} open={open}/>
       <p className={'ow-wish' + (planned ? ' planned' : '')}>
-        <Timer aria-hidden/>{planned ? 'Khách hẹn lấy ' + when(planned, now) : 'Càng sớm càng tốt'}
+        <Timer aria-hidden/>{planned ? (order.guests ? 'Món cho bàn đặt ' : 'Khách hẹn lấy ') + when(planned, now) : 'Càng sớm càng tốt'}
       </p>
       <Dishes order={order}/>
+      {!!order.guests && <p className="ow-hint">Nhận món là xác nhận luôn bàn này.</p>}
       {refusing ? (
         <Refuse label="Từ chối đơn" busy={busy} back={() => setRefusing(false)}
           submit={(reason) => void act(order, { status: 'CANCELLED', reason }, 'Đã từ chối đơn ' + orderNo(order))}/>
@@ -148,7 +149,7 @@ function OpenOrder({ order, now, busy, act, open, retime }: { order: Order; now:
       <CardHead order={order} now={now} open={open}/>
       <p className={'ow-wish' + (ready ? ' done' : late ? ' late' : '')}>
         {ready ? <Check aria-hidden/> : <Timer aria-hidden/>}
-        {ready ? 'Sẵn sàng, chờ khách lấy'
+        {ready ? order.guests ? 'Sẵn sàng, mang ra bàn' : 'Sẵn sàng, chờ khách lấy'
           : order.due_at ? 'Xong lúc ' + when(order.due_at, now) + (late ? ' · trễ ' + span(-left) : left < 60 ? ' · còn ' + left + ' phút' : '')
           : statusLabels[order.status]}
       </p>
@@ -156,7 +157,7 @@ function OpenOrder({ order, now, busy, act, open, retime }: { order: Order; now:
       <div className="ow-decide">
         {ready ? (
           <Button disabled={busy} onClick={() => void act(order, { status: 'DONE' }, 'Đơn ' + orderNo(order) + ' đã giao khách')}>
-            <Check/>{order.tableNumber ? 'Đã mang ra bàn' : 'Khách đã lấy'}
+            <Check/>{order.tableNumber || order.guests ? 'Đã mang ra bàn' : 'Khách đã lấy'}
           </Button>
         ) : (
           <>

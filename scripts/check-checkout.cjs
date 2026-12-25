@@ -227,6 +227,65 @@ const id = '00000000-0000-4000-8000-000000000001';
     await late.page.context().close();
   };
 
+  // A booked table: opened with the booking, dishes for that evening even while the shop is closed; no name, phone or pickup time.
+  const booked = async () => {
+    const booking = '00000000-0000-4000-8000-0000000000b1', evening = days[1].times[1];
+    const link = '/online-bestellen/?' + new URLSearchParams({reservierung: booking, um: evening, personen: '5'});
+    const shut = {...shop, acceptingNow: false, closedReason: 'hours', opensAt: at(600), orderAhead: 0};
+    let order = {id, number: 9, status: 'NEW', totalCents: 1090, discountCents: 0, tableNumber: null, guests: 5, createdAt: at(0), requestedAt: evening, dueAt: null, cancelReason: '', items: []};
+    const {page, sent} = await open(375, {restaurant: shut, 'pickup-times': {days: []}, orders: () => ({json: {id, number: 9, total: 10.9, status: 'NEW', dueAt: null}}), order: () => ({json: order})}, 'de');
+    await page.goto(link);
+    await page.getByText(/Du wählst Gerichte für deinen reservierten Tisch/).first().waitFor();
+    await fits(page, 'booked menu');
+    await page.locator('.om-search input').fill('bún chả');
+    await dish(page, 'Bún chả').locator('.add').click();
+    await openBasket(page);
+    assert.match(await page.locator('.om-cart-panel .om-basket-note').innerText(), /Zu deinem reservierten Tisch/);
+    await page.locator('.om-cart-panel .om-basket-pay').click();
+    await page.locator('input[value=booking]:checked').waitFor({state: 'attached'});
+    assert.match(await page.locator('.pc-options').innerText(), /5 Personen/);
+    assert.equal(await page.locator('#pc-name, #pc-phone, #pc-table, .pc-closed').count(), 0);
+    await fits(page, 'booked checkout');
+    await page.locator('.pc-note-toggle').click();
+    await page.locator('.pc-note textarea').fill('Kinderstuhl');
+    if (process.env.SHOTS) await page.screenshot({path: process.env.SHOTS + '/booked-checkout.png', fullPage: true});
+    await page.locator('.pc-submit').click();
+    await page.getByText(/bestätigt Tisch und Essen zusammen/).waitFor();
+    const [[, {key, ...body}]] = sent;
+    assert.deepEqual(body, {mode: 'booking', booking, note: 'Kinderstuhl', expectedCents: 1090, items: [{id: '3', quantity: 1, options: []}]});
+    assert.match(await page.locator('.pc-details').innerText(), /Reservierter Tisch\s+5 Personen/);
+    const wake = () => page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+    order = {...order, status: 'PREPARING', dueAt: evening};
+    await wake();
+    await page.getByText('Tisch und Essen sind bestätigt').waitFor();
+    await fits(page, 'booked confirmation');
+    order = {...order, status: 'CANCELLED', cancelReason: 'booking'};
+    await wake();
+    await page.getByText('Deine Reservierung wurde abgesagt').waitFor();
+    // The next order is an ordinary one.
+    assert.deepEqual(await page.evaluate(() => [sessionStorage.getItem('order-booking'), sessionStorage.getItem('order-mode')]), [null, 'pickup']);
+    await page.context().close();
+
+    // Called off in the meantime: said once, the basket stays, and only the usual ways are left. The guest may also change to pickup.
+    const late = await open(375, {orders: () => ({status: 409, json: {error: 'No', reason: 'booking'}})}, 'de');
+    await late.page.addInitScript(() => sessionStorage.setItem('pickup-cart', '{"3":1}'));
+    await late.page.goto('/checkout' + link.slice(link.indexOf('?')));
+    await late.page.locator('input[value=pickup]').check({force: true});
+    await late.page.locator('#pc-phone').waitFor();
+    await late.page.locator('input[value=booking]').check({force: true});
+    await late.page.locator('.pc-submit').click();
+    await late.page.locator('[data-sonner-toast]').filter({hasText: 'Für diesen Tisch kannst du hier keine Gerichte mehr bestellen.'}).waitFor();
+    await late.page.locator('#pc-phone').waitFor();
+    assert.equal(await late.page.locator('input[value=booking]').count(), 0);
+    // A link whose evening is over, or that is no booking, is an ordinary visit.
+    for (const query of [{reservierung: booking, um: at(-60), personen: '5'}, {reservierung: 'x', um: evening, personen: '5'}, {reservierung: booking, um: evening, personen: '0'}]) {
+      await late.page.goto('/checkout?' + new URLSearchParams(query));
+      await late.page.locator('#pc-phone').waitFor();
+      assert.equal(await late.page.locator('input[value=booking]').count(), 0);
+    }
+    await late.page.context().close();
+  };
+
   // The shop's own language greets a new guest; a language the guest has chosen stays.
   const language = async () => {
     const restaurant = {...shop, language: 'vi'};
@@ -359,9 +418,9 @@ const id = '00000000-0000-4000-8000-000000000001';
   };
 
   try {
-    await Promise.all([flow(), table(), language(), closed(), refusals(), offers()]);
+    await Promise.all([flow(), table(), booked(), language(), closed(), refusals(), offers()]);
     await Promise.all(widths.map(layout));
-    console.log(JSON.stringify({widths, choices: true, basket: true, pickupTime: true, coupon: true, table: true, language: true, closed: true, refusals: true, offers: true, live: true, issues}, null, 1));
+    console.log(JSON.stringify({widths, choices: true, basket: true, pickupTime: true, coupon: true, table: true, booked: true, language: true, closed: true, refusals: true, offers: true, live: true, issues}, null, 1));
     assert.deepEqual(issues, []);
   } finally { await browser.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });

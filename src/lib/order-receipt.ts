@@ -11,6 +11,8 @@ export type OrderReceipt = {
   dueAt?: string | null;
   requestedAt?: string | null;
   tableNumber?: string;
+  /** The dishes are for a booked table with this many guests. */
+  guests?: number;
   items?: {key: string; name: string; quantity: number; options: string[]; note?: string; total?: number; thumb?: {src: string; logo: boolean} | null}[];
   customer?: {name: string; phone: string; note: string};
 };

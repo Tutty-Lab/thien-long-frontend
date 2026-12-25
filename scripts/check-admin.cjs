@@ -637,6 +637,37 @@ const fakePush = () => {
     await page.context().close();
   };
 
+  // Dishes for a booked table: seen with the booking and in the orders, never as something to pick up; the shop switches it on.
+  const preorders = async () => {
+    const sent = [], evening = at(120), dishes = [{name: 'Sommerrollen', quantity: 2, unitCents: 500, note: 'Không hành'}, {name: 'Phở', quantity: 1, unitCents: 1200}];
+    let table = {id: 'b1', name: 'Familie Kim', phone: '0170 1', party_size: 5, reserved_at: evening, status: 'pending', note: '',
+      orders: [{number: 4, status: 'NEW', total_cents: 2200, note: 'Kinderstuhl', items: dishes}]};
+    const settings = {reservations_enabled: true, slot_minutes: 30, max_party: 10, lead_minutes: 60, window_days: 30, capacity_per_slot: null, preorder: false, schedule: Array(7).fill([['11:00', '22:00']])};
+    const page = await open(375, 812, (action, method, body) => {
+      if (method !== 'GET') { sent.push([action, method, body]); if (action === 'admin-reservations') table = {...table, ...body}; return {ok: true}; }
+      return {session: {authenticated: true}, restaurant: shop, 'admin-counts': {reservations: 1, forms: 0}, 'admin-reservation-settings': settings, 'admin-reservations': [table].filter(b => b.status === 'pending'),
+        'admin-orders': [order({id: 'o4', number: 4, status: 'NEW', customer_name: 'Familie Kim', guests: 5, requested_at: evening, items: dishes})]}[action] ?? [];
+    });
+    await page.goto('/admin');
+    const card = page.locator('.ow-card.new');
+    await card.getByText(/^Món cho bàn đặt/).waitFor();
+    assert.match(await card.innerText(), /Bàn đặt · 5 khách[^]*Nhận món là xác nhận luôn bàn này/);
+    assert.doesNotMatch(await card.innerText(), /lấy/);
+    await page.goto('/admin#reservations');
+    await card.getByText('Món đặt trước · đơn #4').waitFor();
+    assert.match(await card.innerText(), /2×[^]*Sommerrollen[^]*Không hành[^]*Kinderstuhl/);
+    if (process.env.SHOTS) await page.screenshot({path: process.env.SHOTS + '/admin-table.png'});
+    await page.getByRole('button', {name: 'Cài đặt', exact: true}).click();
+    await page.getByRole('switch', {name: /Cho chọn món khi đặt bàn/}).click();
+    await page.getByRole('dialog').getByRole('button', {name: 'Lưu', exact: true}).click();
+    await page.getByRole('dialog').waitFor({state: 'detached'});
+    await card.getByRole('button', {name: 'Xác nhận'}).click();
+    await card.waitFor({state: 'detached'});
+    assert.deepEqual(sent, [['admin-reservation-settings', 'PUT', {...settings, preorder: true}], ['admin-reservations', 'PATCH', {status: 'confirmed'}]]);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0);
+    await page.context().close();
+  };
+
   // The operator sees which shop leaves its guests waiting, calls it, and can be told on the phone.
   const operator = async width => {
     const sent = [];
@@ -720,9 +751,9 @@ const fakePush = () => {
   };
 
   try {
-    await Promise.all([flow(), offers(), guests(), kitchen(), iphone(), stale(), missed(), operator(375), operator(1366), ...widths.slice(0, 3).map(layout)]);
+    await Promise.all([flow(), offers(), guests(), kitchen(), iphone(), stale(), missed(), preorders(), operator(375), operator(1366), ...widths.slice(0, 3).map(layout)]);
     await Promise.all(widths.slice(3).map(layout));
-    console.log(JSON.stringify({pages: pages.length, widths, orders: true, pause: true, soldOut: true, settings: true, menuOrder: true, menuEdit: true, allergens: true, offers: true, customers: true, overview: true, autoAccepted: true, notices: true, codes: true, stale: true, kitchen: true, print: true, autoPrint: true, csv: true, issues}, null, 1));
+    console.log(JSON.stringify({pages: pages.length, widths, orders: true, pause: true, soldOut: true, settings: true, menuOrder: true, menuEdit: true, allergens: true, offers: true, customers: true, preorders: true, overview: true, autoAccepted: true, notices: true, codes: true, stale: true, kitchen: true, print: true, autoPrint: true, csv: true, issues}, null, 1));
     assert.deepEqual(issues, []);
   } finally { await browser.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });

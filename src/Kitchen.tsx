@@ -21,6 +21,7 @@ export type Ticket = {
   number: number | null;
   status: string;
   tableNumber: string | null;
+  guests?: number | null;
   customer: string;
   note: string;
   createdAt: string;

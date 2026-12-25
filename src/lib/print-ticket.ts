@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
-import { clock, dayAndTime, orderLabel, orderNo, type Order } from '../admin-data';
+import { dayAndTime, orderLabel, orderNo, when, type Order } from '../admin-data';
 import { printPaper } from './paper';
 
 type Printable = {
   id: string;
   number: number | null;
   tableNumber?: string | null;
+  guests?: number | null;
   customer: string;
   note: string;
   createdAt: string;
@@ -30,7 +31,7 @@ export function printTickets(orders: Printable[]) {
       return node;
     };
     add('h1', orderNo(order) + ' · ' + orderLabel(order));
-    if (order.dueAt) add('h2', 'Xong lúc ' + clock(order.dueAt));
+    if (order.dueAt) add('h2', 'Xong lúc ' + when(order.dueAt));
     add('p', [order.customer, 'đặt ' + dayAndTime(order.createdAt)].filter(Boolean).join(' · '));
     const list = document.createElement('ul');
     ticket.append(list);

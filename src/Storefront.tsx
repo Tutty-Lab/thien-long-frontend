@@ -13,9 +13,10 @@ import {dishOffer,forEveryone,OfferHint,Offers} from './Offers';
 import {basketLines,cartLines,hasChoice,lineKey,MAX_QUANTITY,parseLineKey,presetOptions,price,startingPrice,type Cart,type CartLine} from './lib/cart';
 import {FACTS,markSearch,markText} from './lib/allergens';
 import {hasPhoto,localize,money,spiceLabel,spiceOf} from './lib/dish';
-import {berlinDate,dayLabel,langOf} from './lib/guest-time';
+import {berlinDate,dayLabel,langOf,moment} from './lib/guest-time';
 import {closedOn,closedText,openingsOf,phoneHref,routeHref,usePickupDays,useShop,type Opening} from './lib/shop';
 import {apiUrl,isFlagship,tenantKey,withTenant} from './lib/tenant';
+import {readBookedTable,storeBookedTable} from './lib/booked-table';
 import {CategoryRail} from './CategoryRail';
 import {QuantityControl} from './QuantityControl';
 import {Select,SelectContent,SelectGroup,SelectItem,SelectLabel,SelectTrigger} from '@/components/ui/select';
@@ -131,6 +132,11 @@ const REFUSED:Record<'de'|'vi'|'en',{time:string;dish:string;total:string;table:
  en:{total:'A price or offer has just changed. Please check the new total and order again.',time:'This pickup time is no longer available. Please choose another one.',dish:'A dish is no longer available. Please check your cart.',table:'You can’t order at the table here right now. Please ask our staff.',twice:'Your order may have arrived already. Check “Your orders” or give us a call before ordering again.'},
 };
 const AT_TABLE:Record<'de'|'vi'|'en',(table:string)=>string>={de:table=>`Du bestellst an Tisch ${table}.`,vi:table=>`Bạn đang gọi món ở bàn ${table}.`,en:table=>`You are ordering at table ${table}.`};
+const BOOKED:Record<'de'|'vi'|'en',{choosing:(at:string)=>string;mode:string;detail:(at:string,guests:number)=>string;gone:string}>={
+ de:{choosing:at=>`Du wählst Gerichte für deinen reservierten Tisch: ${at}.`,mode:'Zu deinem reservierten Tisch',detail:(at,guests)=>`${at} · ${guests} ${guests===1?'Person':'Personen'}`,gone:'Für diesen Tisch kannst du hier keine Gerichte mehr bestellen. Bitte ruf uns kurz an.'},
+ vi:{choosing:at=>`Bạn đang chọn món cho bàn đã đặt: ${at}.`,mode:'Dọn ra bàn đã đặt',detail:(at,guests)=>`${at} · ${guests} khách`,gone:'Không đặt món cho bàn này ở đây được nữa. Mời bạn gọi cho nhà hàng.'},
+ en:{choosing:at=>`You are choosing dishes for your booked table: ${at}.`,mode:'At your booked table',detail:(at,guests)=>`${at} · ${guests} ${guests===1?'guest':'guests'}`,gone:'You can’t order dishes for this table here anymore. Please give us a call.'},
+};
 const NO_SHOP:Record<'de'|'vi'|'en',string>={de:'Dieses Restaurant gibt es hier nicht.',vi:'Không tìm thấy nhà hàng này.',en:'We couldn’t find this restaurant.'};
 type QuantityChange=(key:string,delta:number)=>void;
 const MenuDish=memo(function MenuDish({item,offer,quantity,eager,paused,onChange,onOpen,thumbSrc,thumbLogo}:{
@@ -227,8 +233,6 @@ export function Storefront(){
  const open=restaurant.acceptingNow;
  // Closed for now, but a later pickup time may still be free. While the times load, assume there is one.
  const ahead=restaurant.orderAhead>0 && (days===null || days.length>0);
- const paused=!open && !ahead;
- const closedNotice=open?'':closedText(restaurant,lang,ahead);
  const [liveItems,setLiveItems]=useState<Item[]>([]),[menuError,setMenuError]=useState(''),[ready,setReady]=useState(false),[sending,setSending]=useState(false);
  const [promos,setPromos]=useState<Promotion[]>([]);
  const loadPromos=useCallback(()=>fetch(apiUrl('promotions')).then(r=>r.ok?r.json():null).then(d=>{if(Array.isArray(d))setPromos(d as Promotion[])}).catch(()=>{}),[]);
@@ -236,12 +240,20 @@ export function Storefront(){
  const categories=useMemo(()=>['Ưu đãi',...inMenuOrder(liveItems.map(x=>x.category))],[liveItems]);
  const [receipt,setReceipt]=useState<OrderReceipt|null>(null);
  const [customer,setCustomer]=useState({name:'',phone:'',note:''});
- const [mode,setMode]=useState<'pickup'|'table'>(()=>{
-   try {return linkedTable()||sessionStorage.getItem(tenantKey('order-mode'))==='table'?'table':'pickup'} catch {return 'pickup'}
+ const [arrived]=useState(readBookedTable);
+ const [booked,setBooked]=useState(arrived.table);
+ const [mode,setMode]=useState<'pickup'|'table'|'booking'>(()=>{
+   if(arrived.linked)return 'booking';
+   try {if(arrived.table && sessionStorage.getItem(tenantKey('order-mode'))==='booking')return 'booking';return linkedTable()||sessionStorage.getItem(tenantKey('order-mode'))==='table'?'table':'pickup'} catch {return 'pickup'}
  });
  const [tableNumber,setTableNumber]=useState(linkedTable);
+ // The dishes are for the evening of the booking, so a pause or closed doors right now do not matter.
+ const canPreorder=!!booked && restaurant.closedReason!=='off';
+ const forBooking=mode==='booking' && canPreorder?booked:null;
+ const paused=!open && !ahead && !forBooking;
+ const closedNotice=open||forBooking?'':closedText(restaurant,lang,ahead);
  const seated=mode==='table' && open && restaurant.tableOrders && /^[A-Za-z0-9][A-Za-z0-9-]{0,15}$/.test(tableNumber);
- const notice=closedNotice||(seated?AT_TABLE[lang](tableNumber):'');
+ const notice=closedNotice||(forBooking?BOOKED[lang].choosing(moment(forBooking.at,lang)):seated?AT_TABLE[lang](tableNumber):'');
  const NoticeIcon=closedNotice?PauseCircle:UtensilsCrossed;
  const [notes,setNotes]=useState<Record<string,string>>(()=>{
    try {
@@ -253,6 +265,7 @@ export function Storefront(){
  const {spring,transition}=useMotionTokens();
  // Someone at a table orders for right now; that needs an open kitchen.
  const atTable=mode==='table' && open && restaurant.tableOrders;
+ const dineIn=atTable||!!forBooking;
 
  const requestKey=useRef(uuid());
  const loadMenu=useCallback(async()=>{
@@ -304,6 +317,7 @@ export function Storefront(){
    if(reason==='item-unavailable'||reason==='options'){formError(REFUSED[lang].dish);return loadMenu()}
    if(reason?.startsWith('coupon-'))return coupon.drop(true);
    if(reason==='total'){formError(REFUSED[lang].total);await Promise.all([loadMenu(),loadPromos()]);return}
+   if(reason==='booking'){formError(BOOKED[lang].gone);setBooked(null);storeBookedTable(null);return setMode('pickup')}
    if(reason==='table-off'){formError(REFUSED[lang].table);return refreshShop()}
    if(reason){
      const [now]=await Promise.all([refreshShop(),refreshTimes()]);
@@ -323,13 +337,13 @@ export function Storefront(){
    const CO=CHECKOUT_TEXT[lang];
    const wrongCode=()=>{setCodeError(CO.wrongCode);setCode('')};
    const items=orderItems.map((item,index)=>({...item,note:notes[lines[index].key]?.trim()||undefined}));
-   const contact=atTable?{mode,tableNumber:tableNumber.trim(),note:customer.note}:{...customer,...(pickupAt?{pickupAt}:{})};
+   const contact=forBooking?{mode:'booking',booking:forBooking.id,note:customer.note}:atTable?{mode,tableNumber:tableNumber.trim(),note:customer.note}:{...customer,...(pickupAt?{pickupAt}:{})};
    try {
      let paid:OrderReceipt;
      if(demo){
        // Demo: nothing is sent; wait a moment so the sending state shows, then answer like the server would.
        await new Promise(resolve=>setTimeout(resolve,900));
-       if(!atTable && phoneCode!==DEMO_CODE)return wrongCode();
+       if(!dineIn && phoneCode!==DEMO_CODE)return wrongCode();
        paid={id:uuid(),number:12,total:payable,discount:discountCents/100,promotion:discountName};
      } else {
        const response=await fetch(apiUrl('orders'),{method:'POST',headers:{'Content-Type':'application/json'},
@@ -345,15 +359,16 @@ export function Storefront(){
        // Reloading from here on shows the order under /konto/ instead of an empty checkout.
        history.replaceState(null,'',withTenant('/konto/'));
      }
-     setReceipt({...paid,requestedAt:atTable?null:pickupAt,
+     setReceipt({...paid,requestedAt:forBooking?.at??(atTable?null:pickupAt),guests:forBooking?.guests,
        items:lines.map(({key,item,quantity,options,unit})=>({key,name:displayName(item),quantity,options:options.map(option=>optionName(option.name)),
          note:notes[key]?.trim()||undefined,total:unit*quantity,thumb:thumbFor(item)})),
-       tableNumber:atTable?tableNumber.trim():undefined, customer:atTable?{name:'',phone:'',note:customer.note}:customer});
+       tableNumber:atTable?tableNumber.trim():undefined, customer:dineIn?{name:'',phone:'',note:customer.note}:customer});
      setVerifyOpen(false);
      coupon.drop();
      setCart({});
      setNotes({});
-     if(!linkedTable())setMode('pickup');
+     if(forBooking){setBooked(null);storeBookedTable(null)}
+     setMode(linkedTable()?'table':'pickup');
      requestKey.current=uuid();
    } catch {formError(t('sendError'));if(phoneCode)setCodeError(t('sendError'))} finally {setSending(false)}
  };
@@ -468,13 +483,13 @@ export function Storefront(){
  // The pickup time: as soon as possible unless the guest picked one, or has to because the shop is closed.
  const [later,setLater]=useState<string|null>(null);
  const times=days?.flatMap(day=>day.times)??[];
- const pickupAt=atTable||(open&&!later)?null:later&&times.includes(later)?later:times[0]??null;
- const order={...berlinParts(),orderMode:atTable?'table' as const:'pickup' as const,lines:basketLines(lines)};
+ const pickupAt=dineIn||(open&&!later)?null:later&&times.includes(later)?later:times[0]??null;
+ const order={...berlinParts(),orderMode:dineIn?'table' as const:'pickup' as const,lines:basketLines(lines)};
  const subtotalCents=subtotalOf(order.lines),total=subtotalCents/100;
  const offers=promos.filter(promo=>isRunning(promo,order)),publicOffers=offers.filter(forEveryone);
  const promoPick=pickAutoPromotion(publicOffers,order);
  const orderItems=lines.map(({item,quantity,options})=>({id:item.id,quantity,options:options.map(option=>option.id)}));
- const coupon=useCoupon(checkoutPage&&restaurant.coupons,{items:orderItems,mode:order.orderMode,...(pickupAt?{pickupAt}:{})},lang);
+ const coupon=useCoupon(checkoutPage&&restaurant.coupons,{items:orderItems,mode:order.orderMode,...(forBooking?{pickupAt:forBooking.at}:pickupAt?{pickupAt}:{})},lang);
  // One discount per order, the better one, as the API calculates it.
  const couponWins=coupon.discountCents>0 && coupon.discountCents>=(promoPick?.discountCents??0);
  const discountCents=couponWins?coupon.discountCents:promoPick?.discountCents??0;
@@ -509,7 +524,7 @@ export function Storefront(){
      {key:'name', label:t('name'), autoComplete:'name', valid:customer.name.trim().length>=2},
      {key:'phone', label:t('phone'), autoComplete:'tel', valid:customer.phone.replace(/\D/g,'').length>=7},
    ] as const;
-   const validContact = atTable ? /^[A-Za-z0-9][A-Za-z0-9-]{0,15}$/.test(tableNumber.trim()) : fields.every(field=>field.valid);
+   const validContact = forBooking ? true : atTable ? /^[A-Za-z0-9][A-Za-z0-9-]{0,15}$/.test(tableNumber.trim()) : fields.every(field=>field.valid);
    const CO=CHECKOUT_TEXT[lang];
    const secondsLeft=Math.max(0,Math.ceil((resendAt-tick)/1000));
    const busy=sending||codeSending;
@@ -607,7 +622,7 @@ export function Storefront(){
                <div><dt>{t('subtotal')}</dt><dd>{money(regular)}</dd></div>
                {regular>total && <div className="pc-saving"><dt>{t('discount')}</dt><dd>−{money(regular-total)}</dd></div>}
                {discountCents>0 && <div className="pc-saving"><dt>{discountName}</dt><dd>−{money(discountCents/100)}</dd></div>}
-               {!atTable && <div><dt>{t('pickupMode')}</dt><dd>{CO.free}</dd></div>}
+               {!dineIn && <div><dt>{t('pickupMode')}</dt><dd>{CO.free}</dd></div>}
              </dl>
              <div className="pc-grand" aria-live="polite">
                <span>{t('total')}<small>{CO.vat}</small></span>
@@ -622,7 +637,7 @@ export function Storefront(){
            if (busy || coupon.busy) return;
            if (!validContact) return focusFirstInvalid();
            // Table guests are in the restaurant; pickup guests confirm their phone number first, where the shop asks for it.
-           if (atTable || !needsCode) void submit(); else void requestCode();
+           if (dineIn || !needsCode) void submit(); else void requestCode();
          }}>
            <FieldSet className="pc-form-in gap-0" disabled={sending}>
              <FieldLegend className="sr-only">{CO.title}</FieldLegend>
@@ -631,8 +646,13 @@ export function Storefront(){
              <section className="pc-section" aria-labelledby="pc-method-title">
                <h2 id="pc-method-title">{CO.method}</h2>
                <div className="pc-options" role="radiogroup" aria-labelledby="pc-method-title">
-                 <label className="pc-option" data-checked={!atTable||undefined}>
-                   <input type="radio" name="pc-mode" value="pickup" checked={!atTable} onChange={()=>setMode('pickup')}/>
+                 {booked && canPreorder && <label className="pc-option" data-checked={!!forBooking||undefined}>
+                   <input type="radio" name="pc-mode" value="booking" checked={!!forBooking} onChange={()=>setMode('booking')}/>
+                   <span className="pc-radio" aria-hidden/>
+                   <span className="pc-option-copy"><b>{BOOKED[lang].mode}</b><small>{BOOKED[lang].detail(moment(booked.at,lang),booked.guests)}</small></span>
+                 </label>}
+                 <label className="pc-option" data-checked={!dineIn||undefined}>
+                   <input type="radio" name="pc-mode" value="pickup" checked={!dineIn} onChange={()=>setMode('pickup')}/>
                    <span className="pc-radio" aria-hidden/>
                    <span className="pc-option-copy"><b>{t('pickupMode')}</b><small>{restaurant.name} · {restaurant.address}</small></span>
                    <span className="pc-option-end">{CO.free}</span>
@@ -645,12 +665,12 @@ export function Storefront(){
                </div>
              </section>
 
-             {!open && <p className="pc-closed" role="status"><Clock3 aria-hidden/>{closedNotice}</p>}
-             {!atTable && !!days?.length && <PickupTime days={days} value={pickupAt} soon={open} minutes={restaurant.preparation_minutes} lang={lang} onChange={setLater}/>}
+             {closedNotice && <p className="pc-closed" role="status"><Clock3 aria-hidden/>{closedNotice}</p>}
+             {!dineIn && !!days?.length && <PickupTime days={days} value={pickupAt} soon={open} minutes={restaurant.preparation_minutes} lang={lang} onChange={setLater}/>}
 
              <section className="pc-section" aria-labelledby="pc-contact-title">
-               <h2 id="pc-contact-title">{atTable?t('tableNumber'):CO.contact}</h2>
-               <div className="pc-fields">
+               <h2 id="pc-contact-title" className={forBooking?'sr-only':undefined}>{forBooking?CO.addNote:atTable?t('tableNumber'):CO.contact}</h2>
+               {!forBooking && <div className="pc-fields">
                  {atTable ? <Field className="gap-1.5" data-invalid={touched.table&&!validContact||undefined}>
                    <FieldLabel htmlFor="pc-table">{t('tableNumber')}</FieldLabel>
                    <Input id="pc-table" autoComplete="off" value={tableNumber} maxLength={16} placeholder={t('tableExample')}
@@ -670,8 +690,8 @@ export function Storefront(){
                      {invalid && <p className="pc-error" id={`pc-${key}-error`}>{fieldError(key)}</p>}
                    </Field>
                  })}
-               </div>
-               {!atTable && needsCode && <p className="pc-help" id="pc-phone-help">{CO.smsHint}</p>}
+               </div>}
+               {!dineIn && needsCode && <p className="pc-help" id="pc-phone-help">{CO.smsHint}</p>}
                <Collapsible className="pc-note" defaultOpen={!!customer.note}>
                  <CollapsibleTrigger asChild>
                    <button type="button" className="pc-link pc-note-toggle"><Plus aria-hidden/>{CO.addNote} <span>({CO.optional})</span></button>
@@ -687,7 +707,7 @@ export function Storefront(){
                <h2 id="pc-payment-title">{CO.payment}</h2>
                <div className="pc-paybox">
                  <Store aria-hidden/>
-                 <span><b>{CO.payOnSite}</b><small>{atTable?CO.payTableSub:CO.paySub}</small></span>
+                 <span><b>{CO.payOnSite}</b><small>{dineIn?CO.payTableSub:CO.paySub}</small></span>
                </div>
              </section>
 
@@ -803,7 +823,7 @@ export function Storefront(){
                <span>{t('checkoutPage')}</span>
                {lines.length>0 && <strong><span className="order-amount" key={payable}>{money(payable)}</span></strong>}
              </MotionButton>}
-         <p className="om-basket-note"><Store size={14} aria-hidden/>{atTable?t('tableMode')+' '+tableNumber:t('pickupMode')+' · '+restaurant.address}</p>
+         <p className="om-basket-note"><Store size={14} aria-hidden/>{forBooking?BOOKED[lang].mode+' · '+moment(forBooking.at,lang):atTable?t('tableMode')+' '+tableNumber:t('pickupMode')+' · '+restaurant.address}</p>
        </motion.footer>
  </>;
  if(shopState==='missing')return <main className="order-menu"><Empty className="om-missing"><EmptyHeader><EmptyMedia variant="icon"><Store/></EmptyMedia><EmptyTitle role="status">{NO_SHOP[lang]}</EmptyTitle></EmptyHeader></Empty></main>;

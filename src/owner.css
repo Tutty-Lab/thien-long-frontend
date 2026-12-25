@@ -116,6 +116,7 @@
 .ow-wish.late{background:#fdecea;color:#9b1c14}
 .ow-wish.late svg{color:#d92d20}
 .ow-dishes{display:grid;gap:.5rem}
+.ow-preorder{display:grid;gap:.75rem}
 .ow-dishes li{display:flex;gap:.5rem;line-height:1.4}
 .ow-dishes li>b{min-width:1.9rem;color:var(--primary)}
 .ow-dishes li>div{flex:1;min-width:0;font-weight:500;overflow-wrap:anywhere}

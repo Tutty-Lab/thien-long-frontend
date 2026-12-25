@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { CalendarCheck, CalendarDays, Check, ChevronLeft, ChevronRight, Mail, Phone, Settings2, X } from 'lucide-react';
+import { CalendarCheck, CalendarDays, Check, ChevronLeft, ChevronRight, Mail, Phone, Settings2, UtensilsCrossed, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -11,7 +11,8 @@ import { WeekHours } from '@/components/WeekHours';
 import { formError } from '@/lib/feedback';
 import { useLive } from '@/lib/live';
 import { api } from '@/lib/api';
-import { clock, dayOf } from './admin-data';
+import { clock, dayOf, dishCount, money } from './admin-data';
+import { Dishes } from './AdminOrders';
 import { Toggle } from './AdminSettings';
 import { settingsInput, type Booking, type Settings } from './domain/reservations-contract';
 
@@ -31,11 +32,12 @@ const people = (list: Booking[]) =>
   list.filter((b) => b.status !== 'cancelled' && b.status !== 'no_show').reduce((sum, b) => sum + b.party_size, 0);
 
 const sample: Booking[] = [
-  { id: 'demo', key: 'demo', name: 'Khách minh họa', party_size: 4, phone: '—', status: 'pending', note: 'Bàn gần cửa sổ', reserved_at: new Date(Date.now() + 7_200_000).toISOString() },
+  { id: 'demo', key: 'demo', name: 'Khách minh họa', party_size: 4, phone: '—', status: 'pending', note: 'Bàn gần cửa sổ', reserved_at: new Date(Date.now() + 7_200_000).toISOString(),
+    orders: [{ number: 7, status: 'NEW', total_cents: 3350, note: '', items: [{ name: 'Phở bò tái lăn đặc biệt', quantity: 2, unitCents: 1250 }, { name: 'Nem cua bể giòn rụm (2 cuốn)', quantity: 1, unitCents: 850 }] }] },
   { id: 'demo2', key: 'demo2', name: 'Familie Weber', party_size: 6, phone: '—', status: 'confirmed', note: '', reserved_at: new Date(Date.now() + 9_000_000).toISOString() },
 ];
 const defaults: Settings = {
-  reservations_enabled: false, slot_minutes: 30, max_party: 10, lead_minutes: 60, window_days: 30, capacity_per_slot: null,
+  reservations_enabled: false, slot_minutes: 30, max_party: 10, lead_minutes: 60, window_days: 30, capacity_per_slot: null, preorder: false,
   schedule: Array.from({ length: 7 }, () => []),
 };
 
@@ -46,6 +48,17 @@ const numbers = {
   slot_minutes: 'Cách nhau giữa hai giờ đặt (phút)',
   capacity_per_slot: 'Tối đa mấy khách cùng một giờ (trống = không giới hạn)',
 } as const;
+
+const dishesOf = (b: Booking) => (b.orders ?? []).reduce((sum, order) => sum + dishCount(order), 0);
+/** What the guests have chosen for their table. */
+function TableDishes({ booking }: { booking: Booking }) {
+  return booking.orders?.map((order) => (
+    <section className="ow-preorder" key={order.number}>
+      <p className="ow-wish"><UtensilsCrossed aria-hidden/>Món đặt trước · đơn #{order.number} · {money(order.total_cents)}</p>
+      <Dishes order={order}/>
+    </section>
+  ));
+}
 
 function BookingSettings({ value, preview, saved, close }: { value: Settings; preview: boolean; saved: (next: Settings) => void; close: () => void }) {
   const [s, setSettings] = useState(value);
@@ -70,6 +83,7 @@ function BookingSettings({ value, preview, saved, close }: { value: Settings; pr
   return (
     <Sheet title="Cài đặt đặt bàn" close={close}>
       <Toggle title="Nhận đặt bàn trên web" hint="Khách gửi yêu cầu, bạn duyệt." checked={s.reservations_enabled} change={(reservations_enabled) => set({ reservations_enabled })}/>
+      <Toggle title="Cho chọn món khi đặt bàn" hint="Khách đặt bàn xong chọn món luôn. Xác nhận bàn là nhận cả món." checked={s.preorder} change={(preorder) => set({ preorder })}/>
       <WeekHours schedule={s.schedule} change={(schedule) => set({ schedule })}/>
       {Object.entries(numbers).map(([key, label]) => (
         <Label className="ow-field" key={key}>
@@ -138,6 +152,7 @@ export function Reservations({ preview, onChange }: { preview: boolean; onChange
           </div>
           <p className="ow-wish planned"><CalendarDays aria-hidden/>{spoken(dayOf(b.reserved_at), today)}, {clock(b.reserved_at)}</p>
           {b.note && <p className="ow-note"><b>Ghi chú</b> {b.note}</p>}
+          <TableDishes booking={b}/>
           <div className="ow-decide">
             <Button variant="outline" disabled={busy === b.id} onClick={() => void answer(b, 'cancelled')}><X/>Từ chối</Button>
             <Button disabled={busy === b.id} onClick={() => void answer(b, 'confirmed')}><Check/>Xác nhận</Button>
@@ -167,7 +182,7 @@ export function Reservations({ preview, onChange }: { preview: boolean; onChange
               <li key={b.id}>
                 <button type="button" onClick={() => setSelected(b.id)}>
                   <strong>{clock(b.reserved_at)}</strong>
-                  <span><b>{b.name}</b><small>{b.party_size} khách{b.note && ' · ' + b.note}</small></span>
+                  <span><b>{b.name}</b><small>{b.party_size} khách{!!dishesOf(b) && ' · ' + dishesOf(b) + ' món'}{b.note && ' · ' + b.note}</small></span>
                   <Badge variant="secondary" className={'ow-tag ' + b.status}>{labels[b.status]}</Badge>
                 </button>
               </li>
@@ -180,6 +195,7 @@ export function Reservations({ preview, onChange }: { preview: boolean; onChange
       {detail && (
         <Sheet title={detail.name} description={spoken(dayOf(detail.reserved_at), today) + ', ' + clock(detail.reserved_at) + ' · ' + detail.party_size + ' khách · ' + labels[detail.status]} close={() => setSelected('')}>
           {detail.note && <p className="ow-note"><b>Ghi chú</b> {detail.note}</p>}
+          <TableDishes booking={detail}/>
           <Button asChild variant="outline" className="ow-wide"><a href={'tel:' + detail.phone}><Phone/>{detail.phone}</a></Button>
           {detail.email && <Button asChild variant="outline" className="ow-wide"><a href={'mailto:' + detail.email}><Mail/>{detail.email}</a></Button>}
           <div className="ow-chips ow-chips-2" role="group" aria-label="Trạng thái">
