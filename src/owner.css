@@ -402,3 +402,9 @@
  .ow-codes.one span{font-size:26px}
  .ow-codes.one small{margin-top:4mm;font-size:16px}
 }
+.ow-dish-more{display:flex;flex-wrap:wrap;gap:8px}
+.ow-dish-more>*{flex:1 1 9rem;min-height:2.75rem}
+.ow-dish-more .danger{color:var(--destructive)}
+.ad-editor-body .ad-opt-chip{display:inline-flex;flex-direction:row;align-items:center;gap:8px;border-radius:12px}
+.ad-opt-chip>span{min-width:0;overflow-wrap:anywhere}
+.ad-opt-chip small{display:block;color:var(--muted-foreground);font-weight:400}

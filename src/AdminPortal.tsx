@@ -1,4 +1,5 @@
-import { lazy, Suspense, useCallback, useEffect, useState, type FormEvent } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
+import { toast } from 'sonner';
 import {
   ArrowRight, ArrowUpRight, BadgePercent, BellOff, BellRing, CalendarDays, ChartColumn, ChefHat, ChevronLeft, ChevronRight, CircleOff,
   ClipboardList, Eye, EyeOff, Images, LayoutDashboard, LayoutGrid, LogOut, Mail, Megaphone, Newspaper, PanelsTopLeft, QrCode, Settings,
@@ -20,7 +21,7 @@ import { useAutoPrint } from '@/lib/print-ticket';
 import { clearNotices, forgetDevice, usePush, type Push } from '@/lib/push';
 import { useBell } from '@/lib/ring';
 import { apiUrl, isFlagship, tenant, withTenant } from '@/lib/tenant';
-import { clock, dayOf, money, previewOrders, type Order } from './admin-data';
+import { clock, dayOf, money, orderNo, previewOrders, type Order } from './admin-data';
 import './admin-theme.css';
 import './admin.css';
 import './admin-layout.css';
@@ -264,6 +265,28 @@ function Sidebar({ page, navigate, counts, name }: { page: Page; navigate: (page
   );
 }
 
+/** With "Tự nhận đơn" nobody has to answer, so an order that went straight to the kitchen rings only briefly. */
+function useAutoAccepted(orders: Order[], loaded: boolean) {
+  const known = useRef<Set<string> | null>(null);
+  const [ringing, setRinging] = useState(false);
+  useEffect(() => {
+    if (!loaded) return;
+    const seen = known.current;
+    known.current = new Set(orders.map((o) => o.id));
+    if (!seen) return;
+    const fresh = orders.filter((o) => !seen.has(o.id) && o.status === 'PREPARING' && !!o.accepted_at && Date.parse(o.accepted_at) === Date.parse(o.created_at));
+    if (!fresh.length) return;
+    setRinging(true);
+    toast.success(fresh.length > 1 ? fresh.length + ' đơn mới đã vào bếp' : 'Đơn mới ' + orderNo(fresh[0]) + ' đã vào bếp');
+  }, [orders, loaded]);
+  useEffect(() => {
+    if (!ringing) return;
+    const timer = setTimeout(() => setRinging(false), 5_900);
+    return () => clearTimeout(timer);
+  }, [ringing]);
+  return ringing;
+}
+
 const greeting = (now: number) => {
   const hour = Number(clock(now).slice(0, 2));
   return hour < 11 ? 'Chào buổi sáng' : hour < 14 ? 'Chào buổi trưa' : hour < 18 ? 'Chào buổi chiều' : 'Chào buổi tối';
@@ -275,7 +298,10 @@ export function AdminPortal() {
   const [missing, setMissing] = useState(false);
   const [busy, setBusy] = useState(false);
   const [sharing, setSharing] = useState(false);
+  const [opening, setOpening] = useState('');
   const [page, navigate] = usePage();
+  // The back button of a phone changes the page too: nothing opened on the old one may stay on top of the new one.
+  useEffect(() => () => { setSharing(false); setOpening(''); }, [page]);
   const compact = useCompact();
   const now = useNow();
   const signedIn = authenticated && !preview;
@@ -283,7 +309,8 @@ export function AdminPortal() {
   const shop = useLive<ShopState | null>(preview || missing ? null : 'restaurant', 60_000, preview ? previewShop : null);
   const badges = useLive<Badges>(signedIn ? 'admin-counts' : null, 60_000, noBadges);
   const waiting = orders.data.filter((o) => o.status === 'NEW').length;
-  const bell = useBell(authenticated && !preview && waiting > 0);
+  const autoAccepted = useAutoAccepted(orders.data, signedIn && orders.loaded);
+  const bell = useBell(signedIn && (waiting > 0 || autoAccepted));
   const devicePush = usePush(signedIn);
   const push = preview ? previewPush : devicePush;
   const printing = useAutoPrint(orders.data, orders.loaded);
@@ -400,7 +427,7 @@ export function AdminPortal() {
                 </button>
                 {!orders.loaded && !preview ? <p className="ow-loading" role="status"><Spinner/>Đang tải đơn…</p> : (
                   <AdminOrders orders={orders.data} setOrders={orders.setData} reload={orders.reload} loaded={orders.loaded || preview}
-                    prep={shop.data?.preparation_minutes ?? 20} preview={preview}/>
+                    prep={shop.data?.preparation_minutes ?? 20} preview={preview} opened={opening}/>
                 )}
               </div>
             )}
@@ -442,7 +469,7 @@ export function AdminPortal() {
             )}
             <Suspense fallback={<Spinner/>}>
               {page === 'overview' && <AdminDashboard badges={badges.data} onTask={navigate} preview={preview} orders={orders.data}
-                onReports={() => navigate('reports')} onOrders={() => navigate('orders')} onOpen={() => navigate('orders')}/>}
+                onReports={() => navigate('reports')} onOrders={() => navigate('orders')} onOpen={(id) => { setOpening(id); navigate('orders'); }}/>}
               {page === 'reports' && <Reports preview={preview}/>}
               {page === 'pages' && <PageEditor preview={preview}/>}
               {page === 'posts' && <PostEditor preview={preview}/>}

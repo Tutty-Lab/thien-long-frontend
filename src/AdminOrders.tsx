@@ -293,18 +293,20 @@ function None({ title, children }: { title: string; children: ReactNode }) {
 type Tab = 'new' | 'open' | 'past';
 
 /** Taking orders: what came in, what is being made, what is finished. */
-export function AdminOrders({ orders, setOrders, reload, loaded, prep, preview }: {
+export function AdminOrders({ orders, setOrders, reload, loaded, prep, preview, opened = '' }: {
   orders: Order[];
   setOrders: (orders: Order[]) => void;
   reload: () => Promise<void>;
   loaded: boolean;
   prep: number;
   preview: boolean;
+  /** The order somebody picked on another page. */
+  opened?: string;
 }) {
   const now = useNow();
   const [picked, setPicked] = useState<Tab | null>(null);
   const [busy, setBusy] = useState('');
-  const [selected, setSelected] = useState('');
+  const [selected, setSelected] = useState(opened);
   const [retiming, setRetiming] = useState('');
   const byDue = (a: Order, b: Order) => Date.parse(a.due_at ?? a.created_at) - Date.parse(b.due_at ?? b.created_at);
   const lists: Record<Tab, Order[]> = {

@@ -502,6 +502,8 @@
   .om-footer strong { font-size: 15px; }
 }
 @media (max-width: 360px) { .om-mobile button { padding-inline: 12px; font-size: 14px; gap: 6px; } }
+/* Room for the old price on a second line, which it needs once the stepper is there. */
+@media (max-width: 360px) { .om-dish .qty { min-height: 36px; } }
 
 /* Language picker: globe + code in the bar, a roomy menu with code chips and a check. */
 .order-menu .language-trigger[data-slot=select-trigger] {
@@ -550,6 +552,8 @@
   .om-dish .qty { width: 86px; justify-content: space-between; }
   .om-dish:lang(de) .qty { width: 118px; }
   .om-dish .qty button.add { width: 100%; border-radius: 10px; gap: 5px; font-size: 13px; font-weight: 600; height: 36px; }
+  /* As tall as the button it replaces, so the card keeps its height when a dish is added. */
+  .om-dish .qty button { height: 36px; }
   .om-dish .qty button.add::after { inset-inline: 0; }
   .om-dish .qty-add-label { display: inline; }
 }
