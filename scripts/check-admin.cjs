@@ -3,7 +3,7 @@ const {chromium} = require('playwright');
 const assert = require('node:assert/strict');
 const base = process.env.SITE ?? 'http://127.0.0.1:5174';
 const widths = [320, 375, 390, 768, 960, 961, 1366];
-const pages = ['orders', 'kitchen', 'soldout', 'menu', 'promotions', 'reservations', 'overview', 'reports', 'qr', 'settings', 'pages', 'posts', 'media', 'announcements', 'forms'];
+const pages = ['orders', 'kitchen', 'soldout', 'menu', 'allergens', 'promotions', 'reservations', 'overview', 'reports', 'qr', 'settings', 'pages', 'posts', 'media', 'announcements', 'forms'];
 const at = minutes => new Date(Date.now() + minutes * 60_000).toISOString();
 const dish = {name: 'Sommerrollen', quantity: 2, unitCents: 650, options: [{id: 'b', name: 'mit Tofu', price_cents: 0}], note: 'Không hành'};
 const order = extra => ({customer_name: 'Lan', phone: '0151 1', address: '', note: '', tableNumber: null, items: [dish], total_cents: 1300, discount_cents: 0,
@@ -11,9 +11,10 @@ const order = extra => ({customer_name: 'Lan', phone: '0151 1', address: '', not
 const shop = {slug: 'thien-long', name: 'Thiên Long', address: 'Test 1', phone: '07321 1', logo: '', accent: '', language: 'de', preparation_minutes: 20, acceptSchedule: null, holidays: [],
   acceptingNow: true, closedReason: null, closedMessage: '', opensAt: null, orderAhead: 2, phoneVerification: false, coupons: false, tableOrders: true, reservations: false};
 const dishes = [
-  {id: 'd1', name: 'Phở bò', description: '', category: 'Món chính', image: '', price_cents: 1150, sale_cents: null, available: true, hidden: false, back_at: null, spice: 0, i18n: null, optionGroupIds: []},
-  {id: 'd2', name: 'Bún chả', description: '', category: 'Món chính', image: '', price_cents: 1250, sale_cents: null, available: true, hidden: false, back_at: null, spice: 0, i18n: null, optionGroupIds: []},
+  {id: 'd1', name: 'Phở bò', description: '', category: 'Món chính', image: '', price_cents: 1150, sale_cents: null, available: true, hidden: false, back_at: null, spice: 0, i18n: null, optionGroupIds: [], allergens: null, marks: []},
+  {id: 'd2', name: 'Bún chả', description: '', category: 'Món chính', image: '', price_cents: 1250, sale_cents: null, available: true, hidden: false, back_at: null, spice: 0, i18n: null, optionGroupIds: ['g1'], allergens: null, marks: []},
 ];
+const sizes = [['g1', '0,3 l'], ['g2', '0,5 l']].map(([id, name]) => ({id, name: 'Größe', minSelect: 1, maxSelect: 1, options: [{id: id + 'o', name, price_cents: 0}]}));
 
 const categories = ['Vorspeisen', 'Món chính'].map(name => ({name, hidden: false, scheduleEnabled: false, days: [], fromTime: null, toTime: null}));
 
@@ -84,6 +85,21 @@ const fakePush = () => {
         await page.keyboard.press('Escape');
         await sheet.waitFor({state: 'detached'});
       }
+      if (id === 'allergens') {
+        await page.getByRole('button', {name: /^Chọn cả/}).click();
+        await page.locator('.ow-picked').getByRole('button', {name: /^Khai/}).click();
+        const sheet = page.getByRole('dialog');
+        await sheet.locator('[data-code=wheat]').click();
+        const cut = await sheet.evaluate(el => [...el.querySelectorAll('.ow-picks button, .ow-sort-save button')].filter(x => {
+          const box = x.getBoundingClientRect();
+          return box.right > innerWidth || box.left < 0 || box.height < 43.5 || x.scrollWidth > x.clientWidth + 1;
+        }).map(x => x.innerText));
+        if (cut.length) issues.push({id: 'allergens', width, cut});
+        // Shown, not stored: this is the sample shop.
+        await sheet.getByRole('button', {name: 'Lưu', exact: true}).click();
+        await sheet.waitFor({state: 'detached'});
+        await page.getByText('Tất cả món đã khai.').waitFor();
+      }
     }
     await page.context().close();
   };
@@ -123,7 +139,8 @@ const fakePush = () => {
         return method === 'GET' ? groups : {ok: true};
       }
       if (action === 'admin-push') return method === 'GET' ? {key: 'B'.repeat(87)} : {ok: true};
-      if (action === 'admin-option-groups') return [];
+      if (action === 'admin-option-groups') return sizes;
+      if (action === 'admin-allergens') { menu = menu.map(x => body.ids.includes(x.id) ? {...x, allergens: body.allergens} : x); return {ok: true}; }
       if (action === 'admin-counts') return {reservations: 0, forms: 0};
       if (action === 'admin-kitchen') { if (method === 'POST') key = 'k'.repeat(32); return {key}; }
       return [];
@@ -286,6 +303,54 @@ const fakePush = () => {
     assert.deepEqual(await sheet.locator('.ow-sort b').allInnerTexts(), ['Bún chả', 'Phở bò']);
     assert.deepEqual(sent.splice(0), [['admin-menu-order', 'PUT', {category: 'Món chính', items: ['d2', 'd1']}]]);
     await page.keyboard.press('Escape');
+
+    // What is in a dish: the form hands it on with the rest, the page states many dishes at once. Nothing is ever filled in by itself.
+    await page.getByRole('button', {name: 'Sửa Bún chả'}).click();
+    const editor = page.getByRole('dialog');
+    await editor.getByText('Chưa khai.', {exact: false}).waitFor();
+    assert.deepEqual(await editor.locator('.ad-opt-chip:visible').allInnerTexts().then(all => all.slice(-1)), ['Größe\n0,3 l'], 'only the groups of the dish are open');
+    await editor.locator('.ad-opt-chip', {hasText: 'Thuần chay'}).click();
+    await editor.getByRole('button', {name: 'Khai', exact: true}).click();
+    const contents = page.locator('.ow-sheet');
+    await contents.getByRole('button', {name: 'Xong: không có chất nào'}).waitFor();
+    assert.equal(await contents.locator('[aria-pressed=true]').count(), 0);
+    await contents.locator('[data-code=enhancer]').click();
+    await contents.getByRole('button', {name: 'Xong: không có chất gây dị ứng'}).waitFor();
+    await contents.locator('[data-code=fish]').click();
+    await contents.getByRole('button', {name: 'Xong', exact: true}).click();
+    await editor.getByText('Cá · chất điều vị (bột ngọt)').waitFor();
+    assert.equal(sent.length, 0);
+    await editor.getByRole('button', {name: 'Lưu thay đổi'}).click();
+    await editor.waitFor({state: 'detached'});
+    const {back_at: _, ...stored} = dishes[1];
+    assert.deepEqual(sent.splice(0), [['admin-menu', 'PUT', {...stored, allergens: ['enhancer', 'fish'], marks: ['vegan']}]]);
+    await page.locator('.ow-manage').click();
+    await page.locator('.ow-more [data-page=allergens]').click();
+    await page.getByRole('tab', {name: 'Chưa khai 2'}).waitFor();
+    await page.locator('.ow-switches label', {hasText: 'Phở bò'}).click();
+    await page.getByRole('button', {name: 'Khai 1 món'}).click();
+    await page.locator('[data-code=wheat]').click();
+    await page.locator('[data-code=cashews]').click();
+    await page.getByRole('dialog').getByRole('button', {name: 'Lưu', exact: true}).click();
+    await page.getByRole('tab', {name: 'Chưa khai 1'}).waitFor();
+    await page.locator('.ow-switches label', {hasText: 'Bún chả'}).click();
+    await page.getByRole('button', {name: 'Khai 1 món'}).click();
+    await page.getByText('Tính cả các lựa chọn thêm của món.', {exact: false}).waitFor();
+    await page.getByRole('button', {name: 'Lưu: không có chất nào'}).click();
+    await page.getByText('Tất cả món đã khai.').waitFor();
+    await page.getByRole('tab', {name: 'Đã khai 2'}).click();
+    assert.deepEqual(await page.locator('.ow-switches small').allInnerTexts(), ['Không có chất nào', 'Gluten (lúa mì), hạt (hạt điều)']);
+    await page.getByRole('button', {name: 'Chọn cả 2 món'}).click();
+    await page.getByRole('button', {name: 'Sửa 2 món'}).click();
+    await page.getByText('Các món này đang khai khác nhau.', {exact: false}).waitFor();
+    assert.equal(await page.locator('.ow-picks [aria-pressed=true]').count(), 0);
+    await page.keyboard.press('Escape');
+    assert.deepEqual(sent.splice(0), [
+      ['admin-allergens', 'PUT', {ids: ['d1'], allergens: ['wheat', 'cashews']}],
+      ['admin-allergens', 'PUT', {ids: ['d2'], allergens: []}],
+    ]);
+    await page.locator('.ow-manage').click();
+    await page.locator('.ow-more [data-page=menu]').click();
     // A copied dish, one that goes for good, and a category that changes its name and one that goes.
     await page.getByRole('button', {name: 'Sửa Phở bò'}).click();
     await page.getByRole('button', {name: 'Nhân đôi món'}).click();
@@ -300,6 +365,7 @@ const fakePush = () => {
     const [[, copied, copy], removed] = sent.splice(0);
     assert.deepEqual([copied, copy.name, copy.price_cents, copy.category], ['POST', 'Phở gà', 1150, 'Món chính']);
     assert.notEqual(copy.id, 'd1');
+    assert.deepEqual([copy.allergens, copy.marks], [null, []], 'what is in the new dish has to be stated anew');
     assert.deepEqual(removed, ['admin-menu', 'DELETE', {id: 'd2'}]);
     await page.getByRole('button', {name: 'Danh mục', exact: true}).click();
     await page.getByRole('button', {name: 'Sửa danh mục Món chính'}).click();
@@ -418,7 +484,7 @@ const fakePush = () => {
   try {
     await Promise.all([flow(), kitchen(), iphone(), stale(), ...widths.slice(0, 3).map(layout)]);
     await Promise.all(widths.slice(3).map(layout));
-    console.log(JSON.stringify({pages: pages.length, widths, orders: true, pause: true, soldOut: true, settings: true, menuOrder: true, menuEdit: true, overview: true, autoAccepted: true, notices: true, codes: true, stale: true, kitchen: true, print: true, autoPrint: true, csv: true, issues}, null, 1));
+    console.log(JSON.stringify({pages: pages.length, widths, orders: true, pause: true, soldOut: true, settings: true, menuOrder: true, menuEdit: true, allergens: true, overview: true, autoAccepted: true, notices: true, codes: true, stale: true, kitchen: true, print: true, autoPrint: true, csv: true, issues}, null, 1));
     assert.deepEqual(issues, []);
   } finally { await browser.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });

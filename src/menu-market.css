@@ -134,6 +134,16 @@
 .om-heat-chip { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px; background: #fdecec; color: #c0392b; font-weight: 700; font-size: 13.5px; }
 .om-heat-note { margin-top: 8px; font-size: 12.5px; line-height: 1.5; color: var(--om-muted); }
 .om-sheet-desc { margin-top: 14px; font-size: 14.5px; line-height: 1.55; color: #44403c; }
+.om-mark-badge { display: inline-block; margin-left: 7px; padding: 1px 7px; border-radius: 999px; background: #e6f4ea; color: #1c6434; font-size: 11.5px; font-weight: 700; line-height: 1.5; vertical-align: 1px; white-space: nowrap; }
+.om-sheet-marks { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 10px; }
+.om-sheet-marks span { padding: 5px 12px; border-radius: 999px; background: #e6f4ea; color: #1c6434; font-size: 13.5px; font-weight: 700; }
+.om-facts { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--om-rule); font-size: 13.5px; line-height: 1.5; color: #44403c; }
+.om-facts dl { margin: 0 0 6px; }
+.om-facts :is(dt,dd) { display: inline; margin: 0; }
+.om-facts dt { font-weight: 700; }
+.om-facts small { display: block; font-size: 12.5px; color: var(--om-muted); }
+.om-facts a { color: var(--om-accent-strong); font-weight: 600; white-space: nowrap; }
+.om-catalog .om-facts-hint { margin-bottom: 12px; font-size: 13px; line-height: 1.5; color: var(--om-muted); }
 .om-sheet-foot { position: sticky; bottom: 0; display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 16px 20px; margin-top: 16px; background: #fff; border-top: 1px solid var(--om-rule); }
 .om-sheet-price { display: flex; align-items: baseline; gap: 8px; font-size: 20px; font-weight: 800; color: var(--om-ink); }
 .om-sheet-price del { font-size: 14px; font-weight: 500; color: var(--om-muted); }

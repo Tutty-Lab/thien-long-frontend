@@ -33,6 +33,7 @@ import './superadmin.css';
 const steps = {
   contact: 'Địa chỉ và số điện thoại',
   menu: 'Thực đơn',
+  allergens: 'Dị ứng và phụ gia từng món',
   hours: 'Giờ nhận đơn',
   password: 'Mật khẩu riêng của tiệm',
   legal: 'Impressum và Datenschutz',

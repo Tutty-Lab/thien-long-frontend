@@ -10,6 +10,7 @@ import {uuid} from './lib/uuid';
 import {PickupTime} from './PickupTime';
 import {CouponField,useCoupon} from './Coupon';
 import {cartLines,hasChoice,lineKey,MAX_QUANTITY,parseLineKey,presetOptions,price,startingPrice,type Cart,type CartLine} from './lib/cart';
+import {FACTS,markSearch,markText} from './lib/allergens';
 import {hasPhoto,localize,money,spiceLabel,spiceOf} from './lib/dish';
 import {berlinDate,dayLabel,langOf} from './lib/guest-time';
 import {closedOn,closedText,openingsOf,phoneHref,routeHref,usePickupDays,useShop,type Opening} from './lib/shop';
@@ -148,7 +149,7 @@ const MenuDish=memo(function MenuDish({item,quantity,eager,paused,onChange,onOpe
     {thumbSrc && <img className="om-dish-thumb" src={thumbSrc} data-logo={thumbLogo || undefined} alt="" loading={eager?'eager':'lazy'} onClick={open} onError={event=>{event.currentTarget.hidden=true}}/>}
     <div className="om-copy" role="button" tabIndex={0} onClick={open}
       onKeyDown={event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();open()}}}>
-      <h3>{name}{fixed.length>0 && <span className="om-dish-size"> {fixed.join(', ')}</span>}{heat>0 && <span className="om-heat-badge" title={spiceLabel(heat,language)} aria-label={spiceLabel(heat,language)}>{'🌶️'.repeat(heat)}</span>}</h3>
+      <h3>{name}{fixed.length>0 && <span className="om-dish-size"> {fixed.join(', ')}</span>}{heat>0 && <span className="om-heat-badge" title={spiceLabel(heat,language)} aria-label={spiceLabel(heat,language)}>{'🌶️'.repeat(heat)}</span>}{markText(item.marks,langOf(language)).map(mark=><span className="om-mark-badge" key={mark}>{mark}</span>)}</h3>
       {description && <p>{description}</p>}
     </div>
     <div className="om-price"><strong>{start.varies && <small>{T.from} </small>}{money(start.amount)}</strong>
@@ -392,7 +393,7 @@ export function Storefront(){
    const grouped=new Map<string,Item[]>();
    const search=normalize(query.trim());
    for(const item of liveItems){
-     if(search&&!normalize([item.name,localize(item,'name',language),item.id].join(' ')).includes(search))continue;
+     if(search&&!normalize([item.name,localize(item,'name',language),item.id,markSearch(item.marks)].join(' ')).includes(search))continue;
      for(const key of item.sale!==null&&item.category!=='Ưu đãi'?[item.category,'Ưu đãi']:[item.category]){
        let group=grouped.get(key);
        if(!group){group=[];grouped.set(key,group)}
@@ -899,7 +900,8 @@ export function Storefront(){
          !ready ? <div role="status" aria-label={t('menuLoading')} className="grid gap-3">
            {[1,2,3,4].map(i=><Skeleton key={i} className="h-20 rounded-xl"/>)}
          </div> : <Empty role="status"><EmptyMedia variant="icon"><Search/></EmptyMedia><EmptyTitle>{t(liveItems.length?'empty':'menuUnavailable')}</EmptyTitle></Empty> :
-         shownGroups.map(group=><section className="om-group" id={'category-'+group.index} data-category={group.id} key={group.id}>
+         shownGroups.map((group,i)=><section className="om-group" id={'category-'+group.index} data-category={group.id} key={group.id}>
+           {i===0 && liveItems.some(item=>item.allergens) && <p className="om-facts-hint">{FACTS[lang].hint}</p>}
            <h2 className="om-group-title">{groupTitle(group.id)}</h2>
            {group.sections.map(section=><div className="om-sub" key={section.name}>
              {group.sections.length>1 && <div className="om-section-title">
@@ -958,7 +960,7 @@ export function Storefront(){
      </motion.div>
    </motion.div>}
    </AnimatePresence>
-   {detail && <DishSheet key={detail.line?.key??detail.item.id} item={detail.item} line={detail.line} language={language} paused={paused}
+   {detail && <DishSheet key={detail.line?.key??detail.item.id} item={detail.item} line={detail.line} language={language} phone={restaurant.phone} paused={paused}
      image={hasPhoto(detail.item)?{src:detail.item.image,logo:false}:placeholder?{src:placeholder,logo:true}:null}
      inCart={cart[lineKey(detail.item.id,presetOptions(detail.item.optionGroups))]??0}
      onStep={delta=>qty(lineKey(detail.item.id,presetOptions(detail.item.optionGroups)),delta)}

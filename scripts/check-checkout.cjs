@@ -7,7 +7,7 @@ const at = minutes => new Date(Date.now() + minutes * 60_000).toISOString();
 const berlin = days => new Date(Date.now() + days * 86_400_000).toLocaleDateString('sv-SE', {timeZone: 'Europe/Berlin'});
 const size = {id: 'size', name: 'Größe', minSelect: 1, maxSelect: 1, options: [{id: 's', name: 'Klein', price_cents: 0}, {id: 'l', name: 'Groß', price_cents: 150}]};
 const extras = {id: 'extra', name: 'Extras', minSelect: 0, maxSelect: 2, options: [{id: 'egg', name: 'Ei', price_cents: 100}, {id: 'beef', name: 'Rindfleisch', price_cents: 250, soldOut: true}]};
-const menu = require('./menu-fixture.cjs').map(x => x.id === '1' ? {...x, optionGroups: [size, extras]} : x.id === '4' ? {...x, soldOut: true} : x);
+const menu = require('./menu-fixture.cjs').map(x => x.id === '1' ? {...x, optionGroups: [size, extras], allergens: ['wheat', 'soy', 'enhancer'], marks: ['halal']} : x.id === '4' ? {...x, soldOut: true} : x);
 const shop = {slug: 'thien-long', name: 'Thiên Long', address: 'Olgastraße 5, 89518 Heidenheim', phone: '07321 9251054', logo: '', accent: '', language: 'de', preparation_minutes: 20, acceptSchedule: null, holidays: [],
   acceptingNow: true, closedReason: null, closedMessage: '', opensAt: null, orderAhead: 2, phoneVerification: false, coupons: true, tableOrders: true, reservations: true};
 const days = [{date: berlin(1), times: [at(1440), at(1455), at(1470)]}, {date: berlin(2), times: [at(2880), at(2895)]}];
@@ -99,6 +99,8 @@ const id = '00000000-0000-4000-8000-000000000001';
     await tabs.nth(3).waitFor();
     await tabs.filter({hasText: 'Khai vị'}).click();
     await page.locator('.om-tabs button[aria-current]').filter({hasText: 'Khai vị'}).waitFor();
+    // Where allergens are to be found is said before the first dish.
+    assert.match(await page.locator('.om-catalog').innerText(), /^Chất gây dị ứng/);
     // Sold out: visible, but nothing to tap.
     await page.locator('.om-search input').fill('com ga');
     assert.match(await dish(page, 'Cơm gà').innerText(), /Hết món/);
@@ -110,6 +112,7 @@ const id = '00000000-0000-4000-8000-000000000001';
     const sheet = page.locator('.om-sheet'), add = sheet.locator('.om-sheet-add');
     assert(await sheet.getByRole('radio').first().isChecked());
     assert.match(await add.innerText(), /11,50/);
+    assert.match(await sheet.innerText(), /Halal[^]*Chất gây dị ứng: gluten \(lúa mì\), đậu nành\s+Phụ gia: chất điều vị/);
     await sheet.getByRole('radio').nth(1).check({force: true});
     await sheet.getByRole('checkbox').first().check({force: true});
     assert(await sheet.getByRole('checkbox').nth(1).isDisabled());
@@ -117,6 +120,11 @@ const id = '00000000-0000-4000-8000-000000000001';
     assert.match(await add.innerText(), /28,00/);
     await add.click();
     await page.locator('.om-search input').fill('bun cha');
+    // Nothing stated is not the same as nothing in it: the guest is sent to the restaurant.
+    await dish(page, 'Bún chả').locator('.om-copy').click();
+    assert.match(await sheet.locator('.om-facts').innerText(), /^Quán chưa khai/);
+    assert.equal(await sheet.locator('.om-facts a').getAttribute('href'), 'tel:073219251054');
+    await page.keyboard.press('Escape');
     await dish(page, 'Bún chả').locator('.add').click();
     // Changing a choice from the basket keeps the line and its quantity.
     await openBasket(page);

@@ -3,11 +3,13 @@ import {useEffect, useRef, useState} from 'react';
 import {useTranslation} from 'react-i18next';
 import {QuantityControl} from './QuantityControl';
 import type {OptionGroup} from './domain/options';
+import {additiveText, allergenText, FACTS, markText} from './lib/allergens';
 import {hasChoice, MAX_QUANTITY, presetOptions, price, startingPrice, type CartLine} from './lib/cart';
 import {HEAT_NOTE, localize, money, spiceLabel, spiceOf} from './lib/dish';
 import {berlinDate, dayLabel, langOf, type Lang} from './lib/guest-time';
 import type {PublicMenuItem} from './lib/menu';
 import {translateMenuText} from './lib/menu-translations';
+import {phoneHref} from './lib/shop';
 
 export const DISH_TEXT: Record<Lang, {
   required: string; optional: string; choose: (n: number) => string; between: (from: number, to: number) => string; upTo: (n: number) => string; atLeast: (n: number) => string;
@@ -34,9 +36,24 @@ function rule({minSelect: min, maxSelect: max}: OptionGroup, lang: Lang): string
   return `${T.required}, ${max ? T.between(min, max) : T.atLeast(min)}`;
 }
 
-export function DishSheet({item, language, image, line, inCart, paused, onStep, onAdd, onClose}: {
+/** What the shop states is in the dish, or that it has said nothing yet: silence must not read like "none". */
+function Facts({codes, lang, phone}: {codes: string[] | null; lang: Lang; phone: string}) {
+  const F = FACTS[lang];
+  const additives = codes && additiveText(codes, lang);
+  return <div className="om-facts">
+    {codes && <dl>
+      <div><dt>{F.allergens}:</dt> <dd>{allergenText(codes, lang) || F.none}</dd></div>
+      {additives && <div><dt>{F.additives}:</dt> <dd>{additives}</dd></div>}
+    </dl>}
+    <small>{codes ? F.source : F.unknown}{phone ? <>: <a href={phoneHref(phone)}>{phone}</a></> : '.'}</small>
+  </div>;
+}
+
+export function DishSheet({item, language, phone, image, line, inCart, paused, onStep, onAdd, onClose}: {
   item: PublicMenuItem;
   language: string;
+  /** Where a guest with an allergy can ask. */
+  phone: string;
   image: {src: string; logo: boolean} | null;
   /** The basket line being changed, when the sheet was opened from the basket. */
   line?: CartLine;
@@ -93,6 +110,7 @@ export function DishSheet({item, language, image, line, inCart, paused, onStep, 
   const name = localize(item, 'name', language);
   const description = localize(item, 'description', language);
   const heat = spiceOf(item);
+  const marks = markText(item.marks, lang);
   const choices = hasChoice(groups);
   const start = startingPrice(item);
   return <div className="om-sheet" role="dialog" aria-modal="true" aria-label={name}
@@ -104,11 +122,13 @@ export function DishSheet({item, language, image, line, inCart, paused, onStep, 
       </div>}
       <div className="om-sheet-body">
         <h2 className="om-sheet-title">{name}</h2>
+        {marks.length > 0 && <div className="om-sheet-marks">{marks.map(mark => <span key={mark}>{mark}</span>)}</div>}
         {heat > 0 && <div className="om-sheet-heat">
           <span className="om-heat-chip">{'🌶️'.repeat(heat)} {spiceLabel(heat, language)}</span>
           <p className="om-heat-note">{HEAT_NOTE[lang]}</p>
         </div>}
         {description && <p className="om-sheet-desc">{description}</p>}
+        <Facts codes={item.allergens} lang={lang} phone={phone}/>
         {groups.map(group => {
           const single = group.minSelect === 1 && group.maxSelect === 1;
           const full = group.maxSelect > 1 && picked(group).length >= group.maxSelect;

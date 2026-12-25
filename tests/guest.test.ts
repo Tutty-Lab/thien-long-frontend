@@ -16,7 +16,7 @@ const {apiUrl, isFlagship, tenantKey, withTenant} = await import('../src/lib/ten
 const option = (id: string, price_cents = 0, soldOut = false) => ({id, name: id, price_cents, soldOut});
 const group = (id: string, minSelect: number, maxSelect: number, options: ReturnType<typeof option>[]): OptionGroup => ({id, name: id, minSelect, maxSelect, options});
 const dish = (id: string, extra: Partial<PublicMenuItem> = {}): PublicMenuItem =>
-  ({id, name: id, category: 'Suppen', description: '', image: '', price: 10, sale: null, spice: 0, optionGroups: [], i18n: null, ...extra});
+  ({id, name: id, category: 'Suppen', description: '', image: '', price: 10, sale: null, spice: 0, optionGroups: [], i18n: null, allergens: null, marks: [], ...extra});
 const size = group('size', 1, 1, [option('small'), option('large', 150)]);
 const extras = group('extras', 0, 2, [option('egg', 100), option('chili'), option('beef', 250, true)]);
 
