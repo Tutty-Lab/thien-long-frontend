@@ -9,6 +9,7 @@ import { Label } from '@/components/ui/label';
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { SearchField } from '@/components/SearchField';
+import { RowButton } from '@/components/RowButton';
 import { Sheet } from '@/components/Sheet';
 import { formError } from '@/lib/feedback';
 import { useNow } from '@/lib/live';
@@ -16,7 +17,7 @@ import { printTickets, ticketOf } from '@/lib/print-ticket';
 import { api, ApiFailure } from '@/lib/api';
 import { tenant } from '@/lib/tenant';
 import {
-  ago, clock, dayAndTime, dayOf, dishCount, money, orderLabel, orderNo, refusals, refusalText, span, statusLabels, when,
+  ago, clock, dayAndTime, dayOf, dishCount, MISSED, money, orderLabel, orderNo, refusals, refusalText, span, statusLabels, when,
   type Order,
 } from './admin-data';
 
@@ -31,7 +32,7 @@ const PAGE = 12;
 const folded = (value: string) => value.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replaceAll('đ', 'd');
 
 function Status({ order }: { order: Order }) {
-  return <Badge variant="secondary" className={'ad-badge ad-' + order.status.toLowerCase()}><i/>{statusLabels[order.status]}</Badge>;
+  return <Badge variant="secondary" className={'ad-badge ad-' + order.status.toLowerCase()}><i/>{order.cancel_reason === MISSED ? 'Lỡ đơn' : statusLabels[order.status]}</Badge>;
 }
 
 function Dishes({ order, prices = false }: { order: Order; prices?: boolean }) {
@@ -184,7 +185,7 @@ function Retime({ order, busy, act, close }: { order: Order; busy: boolean; act:
   );
 }
 
-function Details({ order, busy, preview, act, close }: { order: Order; busy: boolean; preview: boolean; act: Act; close: () => void }) {
+function Details({ order, prep, busy, preview, act, close }: { order: Order; prep: number; busy: boolean; preview: boolean; act: Act; close: () => void }) {
   const [cancelling, setCancelling] = useState(false);
   const closed = order.status === 'DONE' || order.status === 'CANCELLED';
   const times: [string, string | null][] = [
@@ -200,6 +201,12 @@ function Details({ order, busy, preview, act, close }: { order: Order; busy: boo
         <Status order={order}/>
       </div>
       {order.phone && order.phone !== '—' && <Button asChild variant="outline" className="ow-wide"><a href={'tel:' + order.phone}><Phone/>{order.phone}</a></Button>}
+      {order.cancel_reason === MISSED && (
+        <Button className="ow-wide" disabled={busy}
+          onClick={() => void act(order, { status: 'PREPARING', minutes: prep }, 'Đã nhận lại đơn ' + orderNo(order)).then((ok) => ok && close())}>
+          <Check/>Khách vẫn lấy, làm món
+        </Button>
+      )}
       {order.address && <p>{order.address}</p>}
       <Dishes order={order} prices/>
       <dl className="ow-facts">
@@ -278,6 +285,27 @@ function Past({ orders, open }: { orders: Order[]; open: (id: string) => void })
   );
 }
 
+/** Today's orders nobody answered. The guest has been told, but may still be glad about a call. */
+function Missed({ orders, open }: { orders: Order[]; open: (id: string) => void }) {
+  return (
+    <section className="ow-missed">
+      <h2>Lỡ hôm nay</h2>
+      <ul className="ow-rows">
+        {orders.map((o) => (
+          <li key={o.id}>
+            <RowButton onClick={() => open(o.id)}>
+              <strong>{orderNo(o)}</strong>
+              <span><b>{o.customer_name || orderLabel(o)}</b><small>{clock(o.created_at)} · {o.phone ? 'Gọi lại cho khách' : 'Không ai nhận'}</small></span>
+              <b>{money(o.total_cents)}</b>
+              <ChevronRight aria-hidden/>
+            </RowButton>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 function None({ title, children }: { title: string; children: ReactNode }) {
   return (
     <Empty className="ow-none" role="status">
@@ -314,6 +342,7 @@ export function AdminOrders({ orders, setOrders, reload, loaded, prep, preview, 
     open: orders.filter((o) => o.status === 'PREPARING' || o.status === 'READY').sort(byDue),
     past: orders.filter((o) => o.status === 'DONE' || o.status === 'CANCELLED'),
   };
+  const missed = lists.past.filter((o) => o.cancel_reason === MISSED && dayOf(o.requested_at ?? o.created_at) === dayOf(now));
   const tab = picked ?? (lists.new.length || !lists.open.length ? 'new' : 'open');
   // The first look opens the tab with something to do; after that the owner decides.
   useEffect(() => { if (loaded && !picked && orders.length) setPicked(tab); }, [loaded, picked, orders.length, tab]);
@@ -365,7 +394,8 @@ export function AdminOrders({ orders, setOrders, reload, loaded, prep, preview, 
           </div>
         ) : tab === 'new' ? <None title="Chưa có đơn mới">Đơn mới tự hiện ở đây và máy sẽ đổ chuông.</None>
         : <None title="Bếp đang rảnh">Đơn bạn đã nhận sẽ nằm ở đây.</None>}
-      {detail && <Details order={detail} busy={busy === detail.id} preview={preview} act={act} close={() => setSelected('')}/>}
+      {tab === 'new' && missed.length > 0 && <Missed orders={missed} open={setSelected}/>}
+      {detail && <Details order={detail} prep={prep} busy={busy === detail.id} preview={preview} act={act} close={() => setSelected('')}/>}
       {retime && <Retime order={retime} busy={busy === retime.id} act={act} close={() => setRetiming('')}/>}
     </>
   );

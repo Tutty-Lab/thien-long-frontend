@@ -151,6 +151,8 @@
 .ow-rows [data-slot=badge]{flex:none}
 .ow-rows span b{display:block;font-weight:600;overflow-wrap:anywhere}
 .ow-rows small{display:block;overflow:hidden;text-overflow:ellipsis}
+.ow-app .ow-missed h2{margin:0 .25rem .5rem;font-size:1.05rem;font-weight:700;color:var(--destructive)}
+.ow-missed .ow-rows svg{flex:none;width:18px;height:18px;color:var(--muted-foreground)}
 .ow-rows .ow-sum{flex:none;display:grid;justify-items:end;gap:3px}
 
 /* Bottom sheets */

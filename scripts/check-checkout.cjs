@@ -193,7 +193,7 @@ const id = '00000000-0000-4000-8000-000000000001';
   const table = async () => {
     const {page, sent} = await open(375, {
       orders: () => ({json: {id, number: 8, total: 10.9, status: 'NEW', dueAt: null}}),
-      order: {id, number: 8, status: 'CANCELLED', totalCents: 1090, discountCents: 0, tableNumber: 'A2', createdAt: at(0), requestedAt: null, dueAt: null, cancelReason: 'busy', items: []},
+      order: {id, number: 8, status: 'CANCELLED', totalCents: 1090, discountCents: 0, tableNumber: 'A2', createdAt: at(0), requestedAt: null, dueAt: null, cancelReason: 'no-answer', items: []},
     }, 'de');
     await page.goto('/online-bestellen/?tisch=A2');
     await page.getByText('Du bestellst an Tisch A2.').waitFor();
@@ -206,7 +206,7 @@ const id = '00000000-0000-4000-8000-000000000001';
     assert.equal(await page.locator('#pc-phone').count(), 0);
     assert.equal(await page.getByText('Abholzeit').count(), 0);
     await page.locator('.pc-submit').click();
-    await page.getByText('In der Küche ist gerade zu viel los.').waitFor();
+    await page.getByText('Das Restaurant hat nicht geantwortet.').waitFor();
     const [[, {key, ...body}]] = sent;
     assert.deepEqual(body, {mode: 'table', tableNumber: 'A2', note: '', items: [{id: '3', quantity: 1, options: []}]});
     assert.equal(await page.locator('.pc-done-check').count(), 0);

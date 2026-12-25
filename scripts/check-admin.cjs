@@ -1,4 +1,4 @@
-// The owner's pages and the kitchen screen, phone first: layout on sample data, then every button that changes something, with a mocked API.
+// The owner's pages, the kitchen screen and the operator's warnings, phone first: layout on sample data, then every button that changes something, with a mocked API.
 const {chromium} = require('playwright');
 const assert = require('node:assert/strict');
 const base = process.env.SITE ?? 'http://127.0.0.1:5174';
@@ -21,13 +21,13 @@ const categories = ['Vorspeisen', 'Món chính'].map(name => ({name, hidden: fal
 /** Stands in for the browser's notices: the real push service is not part of this check. */
 const fakePush = () => {
   let registered = false, subscription = null;
-  const registration = {scope: location.origin + '/admin/', active: {state: 'activated'}, getNotifications: async () => [], pushManager: {
+  const registration = {active: {state: 'activated'}, getNotifications: async () => [], pushManager: {
     getSubscription: async () => subscription,
     subscribe: async ({applicationServerKey}) => subscription = {endpoint: 'https://fcm.googleapis.com/fcm/send/test', options: {applicationServerKey: applicationServerKey.buffer},
       getKey: name => new Uint8Array(name === 'auth' ? 16 : 65).buffer, unsubscribe: async () => { subscription = null; return true; }},
   }};
   Object.defineProperty(navigator, 'serviceWorker', {value: Object.assign(new EventTarget(), {getRegistration: async () => registered ? registration : undefined,
-    register: async (script, {scope}) => { window.worker = [script, scope]; registered = true; return registration; }})});
+    register: async (script, {scope}) => { window.worker = [script, scope]; registration.scope = location.origin + scope; registered = true; return registration; }})});
   window.Notification = {permission: 'default', requestPermission: async () => window.Notification.permission = 'granted'};
   window.PushManager ??= class {};
 };
@@ -123,7 +123,7 @@ const fakePush = () => {
         return {ok: true};
       }
       if (action === 'admin-orders') return orders;
-      if (action === 'admin-settings' && method === 'GET') return {...shop, accepting: true, pausedUntil: null, pauseMessage: '', autoAccept: false, state: shop};
+      if (action === 'admin-settings' && method === 'GET') return {...shop, accepting: true, pausedUntil: null, pauseMessage: '', autoAccept: false, answerMinutes: 15, state: shop};
       if (action === 'admin-settings' && method === 'PUT') return {ok: true};
       if (action === 'admin-settings' && 'tableOrders' in body) return state = {...shop, ...body};
       if (action === 'admin-settings') return state = body.pause === 'resume' ? shop : {...shop, acceptingNow: false, closedReason: 'paused', opensAt: at(30)};
@@ -256,7 +256,9 @@ const fakePush = () => {
     await page.waitForFunction(() => document.querySelector('[aria-label="Báo cả khi tắt màn hình"]').getAttribute('aria-checked') === 'true');
     sent.length = 0;
     assert.equal(await page.getByRole('button', {name: 'Lưu cài đặt'}).count(), 0);
+    await page.getByLabel('Đơn không ai nhận').selectOption('30');
     await page.getByRole('switch', {name: 'Tự nhận đơn'}).click();
+    assert.equal(await page.getByLabel('Đơn không ai nhận').count(), 0); // nothing waits any more
     await page.getByRole('switch', {name: 'Chỉ nhận trong giờ'}).click();
     await page.getByRole('switch', {name: 'Tự in Bon'}).click();
     await page.getByRole('switch', {name: 'Gọi món tại bàn'}).click();
@@ -269,7 +271,7 @@ const fakePush = () => {
     await page.getByRole('button', {name: 'Lưu cài đặt'}).waitFor({state: 'detached'});
     const day = [['11:00', '15:00'], ['17:00', '22:00']];
     assert.deepEqual(sent.splice(0), [['admin-settings', 'PUT', {name: shop.name, address: shop.address, phone: shop.phone, preparation_minutes: 25,
-      acceptSchedule: Array(7).fill(day), holidays: [{from: '2027-01-06', to: '2027-01-06', note: ''}], orderAhead: 2, autoAccept: true, logo: '', accent: '', tableOrders: false, language: 'vi'}]]);
+      acceptSchedule: Array(7).fill(day), holidays: [{from: '2027-01-06', to: '2027-01-06', note: ''}], orderAhead: 2, autoAccept: true, answerMinutes: 30, logo: '', accent: '', tableOrders: false, language: 'vi'}]]);
 
     // The way to the ordering page: one code for the counter, one for every table.
     await page.locator('.ow-manage').click();
@@ -432,6 +434,59 @@ const fakePush = () => {
     await page.context().close();
   };
 
+  // Nobody answered in time. The owner sees it next to the new orders, can call and still make the food.
+  const missed = async () => {
+    const sent = [];
+    const page = await open(375, 812, (action, method, body) => {
+      if (method !== 'GET') { sent.push([action, method, body]); return {ok: true}; }
+      return {session: {authenticated: true}, restaurant: shop, 'admin-counts': {reservations: 0, forms: 0}, 'admin-orders': sent.length ? []
+        : [order({id: 'o1', number: 1, status: 'CANCELLED', cancel_reason: 'no-answer'}), order({id: 'o0', number: 9, status: 'CANCELLED', cancel_reason: 'no-answer', created_at: at(-3000)})]}[action] ?? [];
+    });
+    await page.goto('/admin');
+    const list = page.locator('.ow-missed');
+    await list.getByText('Lỡ hôm nay').waitFor();
+    assert.equal(await list.getByRole('button').count(), 1);
+    await list.getByRole('button').click();
+    assert.equal(await page.getByRole('dialog').getByRole('link').getAttribute('href'), 'tel:0151 1');
+    await page.getByRole('dialog').getByRole('button', {name: 'Khách vẫn lấy, làm món'}).click();
+    await list.waitFor({state: 'detached'});
+    assert.deepEqual(sent, [['admin-orders', 'PATCH', {id: 'o1', from: 'CANCELLED', status: 'PREPARING', minutes: 20}]]);
+    await page.context().close();
+  };
+
+  // The operator sees which shop leaves its guests waiting, calls it, and can be told on the phone.
+  const operator = async width => {
+    const sent = [];
+    let signedIn = true;
+    const setup = {contact: true, menu: true, allergens: false, hours: true, password: true, alerts: false, legal: false, live: true};
+    const tiem = {id: 't1', slug: 'pho-moi', name: 'Phở Mới', domain: null, active: true, flagship: false, created_at: at(-9000), address: 'Test 2', phone: '07321 2', accepting: true, acceptingNow: true,
+      closedReason: null, reservations: true, menu_items: 3, orders: 12, orders_today: 2, orders_30d: 12, revenue_30d_cents: 41200, missed_30d: 3, last_order_at: at(-7), setup};
+    const page = await open(width, 812, (action, method, body) => {
+      if (action === 'super-session') return {authenticated: signedIn, configured: true};
+      if (!signedIn) return {status: 401, json: {error: 'Unauthorized'}};
+      if (method !== 'GET') { sent.push([action, method, body]); return {ok: true}; }
+      return {tenants: [tiem], 'super-push': {key: 'B'.repeat(87)}, 'super-waiting': [{id: 't1', name: tiem.name, phone: tiem.phone, orders: 2, since: at(-7.5), requested: null}]}[action];
+    });
+    await page.addInitScript(fakePush);
+    await page.goto('/superadmin');
+    const waiting = page.locator('.sa-waiting');
+    await waiting.getByText('2 đơn · khách chờ 7 phút').waitFor();
+    assert.equal(await waiting.getByRole('link', {name: 'Gọi tiệm'}).getAttribute('href'), 'tel:07321 2');
+    await page.getByText('Lỡ 3 đơn').waitFor();
+    assert.equal(await page.locator('link[rel=manifest]').getAttribute('href'), '/api/index?action=manifest&app=superadmin');
+    const found = await page.evaluate(() => [document.documentElement.scrollWidth - innerWidth, ...[...document.querySelectorAll('button,a,[role=tab]')]
+      .filter(el => innerWidth < 700 && el.getClientRects().length && !el.closest('label') && el.getBoundingClientRect().height < 40).map(el => 'small ' + el.innerText.slice(0, 20))]);
+    if (found.length > 1 || found[0] > 0) issues.push({id: 'superadmin', width, found});
+    await page.getByRole('switch', {name: 'Báo cho máy này'}).click();
+    await page.waitForFunction(() => document.querySelector('.sa-alerts [role=switch]').getAttribute('aria-checked') === 'true');
+    assert.deepEqual(await page.evaluate(() => window.worker), ['/sw.js?superadmin', '/superadmin/']);
+    assert.deepEqual(sent, [['super-push', 'POST', {endpoint: 'https://fcm.googleapis.com/fcm/send/test', p256dh: 'A'.repeat(87), auth: 'A'.repeat(22), hello: true}]]);
+    signedIn = false; // the session ran out: the page asks for the key again
+    await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+    await page.getByLabel('Khoá superadmin').waitFor();
+    await page.context().close();
+  };
+
   // Left open while a newer version went online, a page misses its files: the rest stays usable, and a reload helps.
   const stale = async () => {
     const page = await open(375, 812, action => ({session: {authenticated: true}, restaurant: shop, 'admin-counts': {reservations: 0, forms: 0}})[action] ?? []);
@@ -482,7 +537,7 @@ const fakePush = () => {
   };
 
   try {
-    await Promise.all([flow(), kitchen(), iphone(), stale(), ...widths.slice(0, 3).map(layout)]);
+    await Promise.all([flow(), kitchen(), iphone(), stale(), missed(), operator(375), operator(1366), ...widths.slice(0, 3).map(layout)]);
     await Promise.all(widths.slice(3).map(layout));
     console.log(JSON.stringify({pages: pages.length, widths, orders: true, pause: true, soldOut: true, settings: true, menuOrder: true, menuEdit: true, allergens: true, overview: true, autoAccepted: true, notices: true, codes: true, stale: true, kitchen: true, print: true, autoPrint: true, csv: true, issues}, null, 1));
     assert.deepEqual(issues, []);

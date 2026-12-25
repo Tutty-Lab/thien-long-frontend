@@ -24,6 +24,7 @@ type Settings = {
   holidays: Holiday[];
   orderAhead: number;
   autoAccept: boolean;
+  answerMinutes: number;
   logo: string;
   accent: string;
   tableOrders: boolean;
@@ -38,13 +39,18 @@ const AHEAD: [days: number, label: string][] = [
   [7, 'Có, trước 7 ngày'],
   [14, 'Có, trước 14 ngày'],
 ];
+const UNANSWERED: [minutes: number, label: string][] = [
+  [15, 'Hủy và báo khách sau 15 phút'],
+  [30, 'Hủy và báo khách sau 30 phút'],
+  [0, 'Để khách chờ'],
+];
 const LANGUAGES = { de: 'Tiếng Đức', vi: 'Tiếng Việt', en: 'Tiếng Anh' };
 const TERRACOTTA = '#c0532e';
 
 const sample: Settings = {
   name: 'Quán mẫu', address: 'Musterstraße 1, 12345 Musterstadt', phone: '', preparation_minutes: 20,
   acceptSchedule: Array.from({ length: 7 }, (_, i): Windows => (i === 1 ? [] : [['11:00', '15:00'], ['17:00', '22:00']])),
-  holidays: [], orderAhead: 1, autoAccept: false, logo: '', accent: '', tableOrders: true, language: 'de',
+  holidays: [], orderAhead: 1, autoAccept: false, answerMinutes: 15, logo: '', accent: '', tableOrders: true, language: 'de',
 };
 
 function Group({ title, hint, children }: { title: string; hint?: string; children: ReactNode }) {
@@ -87,9 +93,9 @@ export function AdminSettings({ preview, onSaved }: { preview: boolean; onSaved:
     set({ holidays: value.holidays.map((h, i) => (i === at ? { ...h, ...next } : h)) });
   const save = async () => {
     // Sent without `accepting`: the switch lives on the order page and may have moved meanwhile.
-    const { name, address, phone, preparation_minutes, acceptSchedule, holidays, orderAhead, autoAccept, logo, accent, tableOrders, language } = value;
+    const { name, address, phone, preparation_minutes, acceptSchedule, holidays, orderAhead, autoAccept, answerMinutes, logo, accent, tableOrders, language } = value;
     const parsed = restaurantInput.safeParse({
-      name, address, phone, preparation_minutes, acceptSchedule, orderAhead, autoAccept, logo, accent, tableOrders, language,
+      name, address, phone, preparation_minutes, acceptSchedule, orderAhead, autoAccept, answerMinutes, logo, accent, tableOrders, language,
       holidays: holidays.map((h) => ({ ...h, to: h.to || h.from })),
     });
     if (!parsed.success) {
@@ -129,6 +135,13 @@ export function AdminSettings({ preview, onSaved }: { preview: boolean; onSaved:
     <form className="ow-settings" onSubmit={(e) => { e.preventDefault(); void save(); }}>
       <Group title="Nhận đơn">
         <Toggle title="Tự nhận đơn" hint="Đơn mới vào thẳng bếp, bạn không cần bấm Nhận." checked={value.autoAccept} change={(autoAccept) => set({ autoAccept })}/>
+        {!value.autoAccept && <Label className="ow-field">
+          Đơn không ai nhận
+          <NativeSelect value={value.answerMinutes} onChange={(e) => set({ answerMinutes: Number(e.target.value) })}>
+            {UNANSWERED.map(([minutes, label]) => <NativeSelectOption key={minutes} value={minutes}>{label}</NativeSelectOption>)}
+          </NativeSelect>
+          <small>Trong lúc đó máy của tiệm vẫn kêu.</small>
+        </Label>}
         <Toggle title="Gọi món tại bàn" hint="Khách quét mã QR trên bàn rồi gọi món bằng điện thoại." checked={value.tableOrders} change={(tableOrders) => set({ tableOrders })}/>
         <Label className="ow-field">
           Thời gian chuẩn bị (phút)

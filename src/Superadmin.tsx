@@ -2,8 +2,8 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { toast } from 'sonner';
 import {
-  ArrowRight, ArrowUpRight, Check, Circle, ClipboardList, Copy, Euro, Eye, EyeOff, KeyRound, LogIn, LogOut,
-  Pencil, Plus, Power, RefreshCw, Search, ShoppingBag, Store, Trash2,
+  ArrowRight, ArrowUpRight, BellRing, Check, Circle, ClipboardList, Copy, Euro, Eye, EyeOff, KeyRound, LogIn, LogOut,
+  Pencil, Phone, Plus, Power, RefreshCw, Search, ShoppingBag, Store, Trash2,
 } from 'lucide-react';
 import { ConfirmDelete } from '@/components/ConfirmDelete';
 import { Modal } from '@/components/Modal';
@@ -20,9 +20,13 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Spinner } from '@/components/ui/spinner';
+import { Switch } from '@/components/ui/switch';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { clearFormError, formError, rateLimitMessage } from '@/lib/feedback';
-import { money } from './admin-data';
+import { homeScreen } from '@/lib/home-screen';
+import { useLive, useNow } from '@/lib/live';
+import { OPERATOR, usePush, type PushState } from '@/lib/push';
+import { dayAndTime, money, span } from './admin-data';
 import { berlinTime } from './Studio';
 import './admin-theme.css';
 import './admin.css';
@@ -36,6 +40,7 @@ const steps = {
   allergens: 'Dị ứng và phụ gia từng món',
   hours: 'Giờ nhận đơn',
   password: 'Mật khẩu riêng của tiệm',
+  alerts: 'Bật báo đơn trên điện thoại',
   legal: 'Impressum và Datenschutz',
   live: 'Mở nhận đơn online',
 };
@@ -46,9 +51,11 @@ type Shop = {
   id: string; slug: string; name: string; domain: string | null; active: boolean; flagship: boolean;
   created_at: string; address: string; phone: string;
   accepting: boolean; acceptingNow: boolean; closedReason: keyof typeof closed | null; reservations: boolean;
-  menu_items: number; orders: number; orders_today: number; orders_30d: number; revenue_30d_cents: number;
+  menu_items: number; orders: number; orders_today: number; orders_30d: number; revenue_30d_cents: number; missed_30d: number;
   last_order_at: string | null; setup: Record<Step, boolean>;
 };
+/** A shop whose guests wait for an answer right now. */
+type Unanswered = { id: string; name: string; phone: string; orders: number; since: string; requested: string | null };
 type Credentials = { title: string; slug: string; password: string };
 
 const doneSteps = (shop: Shop) => stepKeys.filter((step) => shop.setup[step]).length;
@@ -104,6 +111,7 @@ export function Superadmin() {
   useEffect(() => {
     document.title = 'Superadmin';
     document.documentElement.classList.add('ad-document');
+    homeScreen('superadmin');
     call<{ authenticated: boolean; configured: boolean }>('super-session')
       .then((session) => { setConfigured(session.configured); setState(session.authenticated ? 'in' : 'out'); })
       .catch((error: Error) => { setState('out'); formError(error.message); });
@@ -229,6 +237,7 @@ function Shops({ onSignOut }: { onSignOut: () => void }) {
           <Button className="ad-primary" onClick={() => { clearFormError(); setAdding(true); }}><Plus/>Thêm tiệm</Button>
         </div>
       </div>
+      <Waiting onSignOut={onSignOut}/>
       <Card className="ad-totals">
         <Total icon={<Euro size={17}/>} label="Doanh thu 30 ngày" value={money(sum('revenue_30d_cents'))}/>
         <Total icon={<ClipboardList size={17}/>} label="Đơn 30 ngày" value={sum('orders_30d')}/>
@@ -252,6 +261,7 @@ function Shops({ onSignOut }: { onSignOut: () => void }) {
         </ul>
         : <Empty className="ad-surface gap-2"><Search size={26}/><EmptyTitle>Không có tiệm nào khớp</EmptyTitle>
           <EmptyDescription>Thử từ khoá hoặc bộ lọc khác.</EmptyDescription></Empty>}
+      <Alerts/>
       <p className="ad-muted sa-note">Doanh thu chỉ tính các đơn đã hoàn tất, giống báo cáo trong trang quản trị của tiệm.</p>
     </main>
     {adding && <AddShop shops={all} busy={busy} run={run} close={() => setAdding(false)} onCreated={setCredentials}/>}
@@ -259,6 +269,37 @@ function Shops({ onSignOut }: { onSignOut: () => void }) {
       onEnter={() => void enter(open)} onCredentials={setCredentials}/>}
     {credentials && <CredentialsDialog {...credentials} close={() => setCredentials(null)}/>}
   </div>;
+}
+
+/** Shops that leave a guest without an answer, for a call. Their own phones have been ringing for five minutes by then. */
+function Waiting({ onSignOut }: { onSignOut: () => void }) {
+  const { data: shops, problem } = useLive<Unanswered[]>('super-waiting', 30_000, []);
+  const now = useNow();
+  useEffect(() => { if (problem === 'signed-out') onSignOut(); }, [problem, onSignOut]);
+  if (!shops.length) return null;
+  return <section className="sa-waiting" role="status">
+    <h2>Chưa ai nhận đơn</h2>
+    <ul>{shops.map((shop) => <li key={shop.id}>
+      <div><b>{shop.name}</b>
+        <span>{shop.orders} đơn · {shop.requested ? 'hẹn lấy ' + dayAndTime(shop.requested) : 'khách chờ ' + span((now - Date.parse(shop.since)) / 60_000)}</span></div>
+      {shop.phone && <Button asChild><a href={'tel:' + shop.phone}><Phone/>Gọi tiệm</a></Button>}
+    </li>)}</ul>
+  </section>;
+}
+
+const alertHints: Partial<Record<PushState, string>> = {
+  blocked: 'Trình duyệt đang chặn thông báo của trang này. Hãy cho phép rồi mở lại trang.',
+  unsupported: 'Trình duyệt này không báo được khi đã đóng trang.',
+  install: 'Trên iPhone: bấm Chia sẻ, chọn Thêm vào MH chính, rồi mở trang từ biểu tượng đó.',
+};
+/** The operator's own phone, told when a shop does not answer. */
+function Alerts() {
+  const { state, busy, toggle } = usePush(true, OPERATOR);
+  return <Label className="sa-alerts">
+    <BellRing aria-hidden/>
+    <span><b>Báo cho máy này</b><small>{alertHints[state] ?? 'Khi có tiệm để khách chờ quá 5 phút hoặc lỡ đơn.'}</small></span>
+    {state !== 'install' && <Switch checked={state === 'on'} disabled={busy || (state !== 'on' && state !== 'off')} onCheckedChange={() => void toggle()} aria-label="Báo cho máy này"/>}
+  </Label>;
 }
 
 const Total = ({ icon, label, value }: { icon: ReactNode; label: string; value: ReactNode }) =>
@@ -283,6 +324,7 @@ function ShopRow({ shop, busy, onOpen, onEnter }: { shop: Shop; busy: boolean; o
     </div>
     <div className="sa-shop-status">
       <Status shop={shop}/>
+      {shop.missed_30d > 0 && <Badge variant="secondary" className="ad-badge ad-cancelled">Lỡ {shop.missed_30d} đơn</Badge>}
       {shop.reservations && <Badge variant="secondary" className="ad-badge">Đặt bàn</Badge>}
     </div>
     <div className="sa-setup">
@@ -378,6 +420,7 @@ function ShopDetail({ shop, shops, busy, run, close, onEnter, onCredentials }: {
   const facts = [
     shop.menu_items + ' món', shop.orders + ' đơn từ trước đến nay',
     shop.last_order_at ? 'đơn gần nhất ' + berlinTime(shop.last_order_at) : '',
+    shop.missed_30d ? 'lỡ ' + shop.missed_30d + ' đơn trong 30 ngày qua' : '',
   ].filter(Boolean).join(' · ');
 
   if (confirm !== null) return <Modal title={'Xoá ' + shop.name} close={() => { if (!busy) setConfirm(null); }}>

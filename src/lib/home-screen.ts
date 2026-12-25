@@ -1,6 +1,6 @@
 import { apiUrl } from './tenant';
 
-const APPS = { order: '', admin: '/app/admin-180.png', kitchen: '/app/bep-180.png' };
+const APPS = { order: '', admin: '/app/admin-180.png', kitchen: '/app/bep-180.png', superadmin: '/app/admin-180.png' };
 
 function put(tag: 'link' | 'meta', key: 'rel' | 'name', value: string, attribute: 'href' | 'content', content: string) {
   const node = document.head.querySelector(`${tag}[${key}="${value}"]`) ?? document.createElement(tag);

@@ -40,7 +40,9 @@ export const refusals: Record<string, string> = {
   busy: 'Quá đông',
   closing: 'Sắp đóng cửa',
 };
-export const refusalText = (reason: string) => refusals[reason] ?? reason;
+/** Nobody answered in time, so the shop's settings gave up on the order. */
+export const MISSED = 'no-answer';
+export const refusalText = (reason: string) => (reason === MISSED ? 'Không ai nhận' : refusals[reason] ?? reason);
 
 export const money = (cents: number) => (cents / 100).toLocaleString('de-DE', { style: 'currency', currency: 'EUR' });
 export const orderNo = (order: { id: string; number: number | null }) => '#' + (order.number ?? order.id.slice(0, 8));
@@ -60,7 +62,7 @@ export const dayAndTime = (at: string | number | Date) =>
 export const when = (at: string, now = Date.now()) => (dayOf(at) === dayOf(now) ? clock(at) : dayAndTime(at));
 /** "8 phút", "3 giờ", "2 ngày". */
 export const span = (minutes: number) =>
-  minutes < 60 ? minutes + ' phút' : minutes < 1440 ? Math.floor(minutes / 60) + ' giờ' : Math.floor(minutes / 1440) + ' ngày';
+  minutes < 60 ? Math.floor(minutes) + ' phút' : minutes < 1440 ? Math.floor(minutes / 60) + ' giờ' : Math.floor(minutes / 1440) + ' ngày';
 export function ago(at: string, now: number) {
   const minutes = Math.floor((now - Date.parse(at)) / 60_000);
   return minutes < 1 ? 'vừa xong' : span(minutes);

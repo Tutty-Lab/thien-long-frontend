@@ -56,7 +56,8 @@ const COPY: Record<Lang, Copy> = {
     readyTable: {title: 'Fertig', text: 'Deine Bestellung kommt gleich an den Tisch.'},
     done: {title: 'Abgeschlossen', text: 'Guten Appetit!'},
     refused: 'Leider nicht angenommen', cancelled: 'Storniert',
-    reasons: {'sold-out': 'Ein Gericht ist leider ausverkauft.', busy: 'In der Küche ist gerade zu viel los.', closing: 'Das Restaurant schließt gleich.'},
+    reasons: {'sold-out': 'Ein Gericht ist leider ausverkauft.', busy: 'In der Küche ist gerade zu viel los.', closing: 'Das Restaurant schließt gleich.',
+      'no-answer': 'Das Restaurant hat nicht geantwortet. Deine Bestellung wird nicht zubereitet.'},
     noReason: 'Das Restaurant kann diese Bestellung nicht annehmen.', call: 'Noch keine Antwort? Ruf kurz an:', requested: 'Gewünscht:',
   },
   vi: {
@@ -67,7 +68,8 @@ const COPY: Record<Lang, Copy> = {
     readyTable: {title: 'Món đã xong', text: 'Món sắp được mang ra bàn.'},
     done: {title: 'Hoàn tất', text: 'Chúc bạn ngon miệng!'},
     refused: 'Nhà hàng không nhận được đơn này', cancelled: 'Đơn đã hủy',
-    reasons: {'sold-out': 'Rất tiếc, có món đã hết.', busy: 'Bếp đang quá đông khách.', closing: 'Nhà hàng sắp đóng cửa.'},
+    reasons: {'sold-out': 'Rất tiếc, có món đã hết.', busy: 'Bếp đang quá đông khách.', closing: 'Nhà hàng sắp đóng cửa.',
+      'no-answer': 'Nhà hàng không trả lời nên đơn này không được làm.'},
     noReason: 'Nhà hàng không thể nhận đơn này.', call: 'Chưa thấy trả lời? Gọi cho nhà hàng:', requested: 'Giờ hẹn:',
   },
   en: {
@@ -78,7 +80,8 @@ const COPY: Record<Lang, Copy> = {
     readyTable: {title: 'Ready', text: 'Your order is on its way to your table.'},
     done: {title: 'Completed', text: 'Enjoy your meal!'},
     refused: 'Unfortunately not accepted', cancelled: 'Cancelled',
-    reasons: {'sold-out': 'One of the dishes is sold out.', busy: 'The kitchen is too busy right now.', closing: 'The restaurant is about to close.'},
+    reasons: {'sold-out': 'One of the dishes is sold out.', busy: 'The kitchen is too busy right now.', closing: 'The restaurant is about to close.',
+      'no-answer': 'The restaurant didn’t answer. Your order won’t be prepared.'},
     noReason: 'The restaurant can’t accept this order.', call: 'No answer yet? Give them a call:', requested: 'Requested:',
   },
 };
