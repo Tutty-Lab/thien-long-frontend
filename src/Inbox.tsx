@@ -1,15 +1,19 @@
-import {Badge} from '@/components/ui/badge';
 import { EmptyList } from '@/components/EmptyList';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
+import { RowButton } from '@/components/RowButton';
+import { Sheet } from '@/components/Sheet';
+import { Mail, Phone } from 'lucide-react';
 import { useState } from 'react';
-import { api, berlinTime, useAction, useResource } from './Studio';
+import { useLive } from '@/lib/live';
+import { api, berlinTime, useAction } from './Studio';
 import type { Message } from './domain/forms-contract';
 const labels = { new: 'Chưa đọc', read: 'Đã đọc', archived: 'Lưu trữ' };
+const moves = { new: 'Đánh dấu chưa đọc', read: 'Để lại hộp thư', archived: 'Cất vào lưu trữ' };
 export function Inbox({ preview, onChange }: { preview: boolean; onChange: () => void }) {
-  const { data, set, loading, refresh } = useResource<Message[]>(
-    'admin-forms',
-    preview,
+  const { data, setData, loaded } = useLive<Message[]>(
+    preview ? null : 'admin-forms',
+    60_000,
     preview
       ? [
           {
@@ -33,14 +37,11 @@ export function Inbox({ preview, onChange }: { preview: boolean; onChange: () =>
         await api('admin-forms', 'PATCH', { id: m.id, status });
         onChange();
       }
-      set(data.map((x) => (x === m ? { ...m, status } : x)));
+      setData(data.map((x) => (x === m ? { ...m, status } : x)));
     }, '');
   return (
     <section className="studio">
-      <div className="studio-row">
-        <h1>Hộp thư liên hệ</h1>
-        <Button variant="outline" onClick={refresh}>Cập nhật</Button>
-      </div>
+      <h1>Hộp thư liên hệ</h1>
       <div className="tools">
         {Object.entries(labels).map(([k, l]) => (
           <Button variant="outline"
@@ -55,60 +56,41 @@ export function Inbox({ preview, onChange }: { preview: boolean; onChange: () =>
           </Button>
         ))}
       </div>
-      <div className="split">
-        <Card className="panel">
-          {!list.length && <EmptyList loading={loading}>Không có thư</EmptyList>}
+      {!list.length ? <Card className="panel"><EmptyList loading={!preview && !loaded}>Không có thư</EmptyList></Card> : (
+        <ul className="ow-rows">
           {list.map((m) => (
-            <Button variant="outline"
-              key={m.id}
-              className="item"
-              aria-pressed={m.id === id}
-              onClick={() => {
-                open(m.id);
-                if (m.status === 'new') void change(m, 'read');
-              }}
-            >
-              {m.name}
-              <small>{berlinTime(m.created_at)}</small>
-            </Button>
+            <li key={m.id}>
+              <RowButton
+                onClick={() => {
+                  open(m.id);
+                  if (m.status === 'new') void change(m, 'read');
+                }}
+              >
+                <span><b>{m.name}</b><small className="truncate">{m.message}</small></span>
+                <small>{berlinTime(m.created_at)}</small>
+              </RowButton>
+            </li>
           ))}
-        </Card>
-        <Card className="panel">
-          {current ? (
-            <>
-              <div className="studio-row">
-                <h2>{current.name}</h2>
-                <Badge variant="secondary" className="whitespace-normal">{labels[current.status]}</Badge>
-              </div>
-              <small>{berlinTime(current.created_at)} · Berlin</small>
-              <p style={{ whiteSpace: 'pre-wrap' }}>{current.message}</p>
-              <div className="tools">
-                {current.email && (
-                  <Button asChild variant="outline"><a href={'mailto:' + current.email}>
-                    {current.email}
-                  </a></Button>
-                )}
-                {current.phone && (
-                  <Button asChild variant="outline"><a href={'tel:' + current.phone}>
-                    {current.phone}
-                  </a></Button>
-                )}
-              </div>
-              <div className="tools">
-                {Object.entries(labels)
-                  .filter(([k]) => k !== current.status)
-                  .map(([k, l]) => (
-                    <Button variant="outline" key={k} disabled={busy} onClick={() => change(current, k as Message['status'])}>
-                      {l}
-                    </Button>
-                  ))}
-              </div>
-            </>
-          ) : (
-            <EmptyList>Chọn thư để xem nội dung</EmptyList>
-          )}
-        </Card>
-      </div>
+        </ul>
+      )}
+      {current && (
+        <Sheet title={current.name} description={berlinTime(current.created_at) + ' · ' + labels[current.status]} close={() => open('')}>
+          <p className="whitespace-pre-wrap wrap-anywhere">{current.message}</p>
+          <div className="ow-choices">
+            {current.phone && <Button asChild><a href={'tel:' + current.phone.replace(/[^+\d]/g, '')}><Phone/>{current.phone}</a></Button>}
+            {current.email && <Button asChild variant={current.phone ? 'outline' : 'default'}><a href={'mailto:' + current.email}><Mail/>{current.email}</a></Button>}
+          </div>
+          <div className="ow-quiet">
+            {Object.entries(moves)
+              .filter(([k]) => k !== current.status)
+              .map(([k, l]) => (
+                <Button variant="ghost" key={k} disabled={busy} onClick={() => change(current, k as Message['status'])}>
+                  {l}
+                </Button>
+              ))}
+          </div>
+        </Sheet>
+      )}
     </section>
   );
 }

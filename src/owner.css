@@ -1,7 +1,7 @@
 /* Screens for owners and kitchens, made for a phone in one hand: the layout follows Timmo HRM (floating pill
    navigation, large cards, bottom sheets), the colours come from admin-workspace.css. */
 .ow-app{-webkit-tap-highlight-color:transparent;font-size:15px}
-.ow-app :where(button:not([data-slot])),.ow-sheet :where(button:not([data-slot])){margin:0;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:inherit;cursor:pointer;touch-action:manipulation}
+.ow-app :where(button:not([data-slot])),:is(.ow-sheet,.ad-editor) :where(button:not([data-slot])){margin:0;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:inherit;cursor:pointer;touch-action:manipulation}
 .ow-app :where(button,a,input,label):focus-visible,.ow-sheet :where(button,a):focus-visible{outline:2px solid var(--ring);outline-offset:2px}
 .ow-app :where(p,ul,dl,dd,h1,h2),.ow-sheet :where(p,ul,dl,dd,h2){margin:0;padding:0}
 .ow-app :where(ul),.ow-sheet :where(ul){list-style:none}
@@ -23,7 +23,7 @@
 
 /* Navigation */
 .ow-nav{position:fixed;z-index:42;bottom:calc(.75rem + env(safe-area-inset-bottom));left:50%;translate:-50% 0;width:min(calc(100% - 2rem),23rem);height:4.25rem;padding:.375rem .5rem;display:flex;gap:2px;border-radius:1.5rem;background:rgb(255 255 255/.94);backdrop-filter:blur(20px) saturate(180%);border:1px solid rgb(255 255 255/.8);box-shadow:0 10px 30px rgb(43 27 21/.16),0 2px 6px rgb(43 27 21/.07)}
-.ow-nav button{flex:1;min-width:0;display:grid;justify-items:center;align-content:center;gap:3px;border-radius:1.1rem;font-size:11.5px;font-weight:600;line-height:1.2;color:var(--muted-foreground);text-align:center}
+.ow-nav button{flex:1;min-width:0;display:grid;justify-items:center;align-content:center;gap:3px;border-radius:1.1rem;font-size:12px;font-weight:600;line-height:1.2;color:var(--muted-foreground);text-align:center}
 .ow-nav i{position:relative;display:grid;place-items:center;width:3.25rem;height:1.9rem;border-radius:999px;transition:background-color .15s}
 .ow-nav svg{width:22px;height:22px}
 .ow-nav [aria-current=page]{color:var(--primary)}
@@ -159,7 +159,10 @@
 .ad-document .ow-sheet [data-slot=dialog-title]{font-size:1.1rem;font-weight:700;line-height:1.35;margin:0}
 .ow-sheet [data-slot=dialog-description]{margin:.35rem 0 0;font-size:14px;line-height:1.45}
 .ow-sheet-body{display:grid;gap:.875rem;padding:.875rem 1.25rem 1.25rem;overflow-y:auto;overscroll-behavior:contain}
-.ow-sheet [data-slot=dialog-close]{top:.875rem;right:.875rem;width:2.5rem;height:2.5rem;display:grid;place-items:center;border-radius:50%;background:var(--ui-muted);opacity:1}
+/* All dialogs of these pages close with the same round button, and a switch answers beyond its own edge. */
+.ad-document [data-slot=dialog-content]>[data-slot=dialog-close]{top:.75rem;right:.75rem;width:2.75rem;height:2.75rem;display:grid;place-items:center;border-radius:50%;background:var(--ui-muted);opacity:1}
+.ad-document [data-slot=switch]{position:relative}
+.ad-document [data-slot=switch]::after{content:'';position:absolute;inset:-12px -8px}
 @media(max-width:640px){
  .ad-document .ow-sheet[data-slot=dialog-content]{inset:auto 0 0;translate:none;width:100%;max-width:none;max-height:92dvh;border-radius:1.5rem 1.5rem 0 0;padding-bottom:env(safe-area-inset-bottom);animation:ow-rise .32s cubic-bezier(.32,.72,0,1)}
  .ow-sheet::before{content:'';flex:none;width:40px;height:4px;margin:8px auto -6px;border-radius:4px;background:#dcd3cb}
@@ -189,7 +192,7 @@
 .ow-panel h2+.ow-hint{margin-top:-.75rem}
 .ow-settings,.ow-soldout,.ow-booking{display:grid;gap:.875rem}
 .ow-account{margin-top:.875rem}
-.ow-toggle{display:flex;align-items:center;justify-content:space-between;gap:1rem;cursor:pointer}
+.ow-toggle{display:flex;align-items:center;justify-content:space-between;gap:1rem;line-height:1.5;cursor:pointer}
 .ow-toggle b{display:block;font-weight:600}
 .ow-toggle small{display:block}
 .ow-hours li+li{border-top:1px solid var(--border)}
@@ -313,31 +316,67 @@
 .ow-tag.cancelled{background:#fdecea;color:#9b1c14}
 
 /* Editors slide up like the sheets do. */
+.ad-document .ad-editor[data-slot=dialog-content]{background:#fff}
 @media(max-width:640px){
  .ad-document .ad-editor[data-slot=dialog-content]{inset:auto 0 0;translate:none;width:100%;max-width:none;max-height:92dvh;border-radius:1.5rem 1.5rem 0 0;padding-bottom:env(safe-area-inset-bottom);animation:ow-rise .32s cubic-bezier(.32,.72,0,1)}
  .ad-document .ad-editor footer>*{flex:1 1 8rem;min-height:2.9rem;margin:0}
+ .ad-document .ad-editor[data-slot=dialog-content]::before{content:'';width:40px;height:4px;margin:8px auto -6px;border-radius:4px;background:#dcd3cb}
+ .ad-document .ad-editor .ad-editor-header{padding:1.25rem 3.75rem .5rem 1.125rem;text-align:left}
+ .ad-document [data-slot=dialog-content] :is([data-slot=button],[data-slot=input],[data-slot=select-trigger]){min-height:2.75rem}
+ .ad-document [data-slot=dialog-content] :is([data-size^=icon],.studio-langs button){min-width:2.75rem}
 }
+
+/* The menu as a list: a photo, the name, the price and one switch. Touching the row opens the dish. */
+.ad-menu-table tbody tr{cursor:pointer}
+.ad-menu-table .hidden-dish td:first-child{opacity:.6}
+.ad-mobile-category{display:none!important}
 @media(max-width:760px){
- .ad-app .ad-promo-table tr{row-gap:.6rem}
- .ad-app .ad-promo-table td[data-label="Mã giảm"]{grid-column:1;grid-row:3}
- .ad-app .ad-promo-table td[data-label="Mã giảm"]:has(.ad-muted){display:none}
- .ad-app .ad-promo-table td[data-label="Khung hiển thị"]{grid-column:1/-1;grid-row:2;font-size:13px}
- .ad-app .ad-promo-table td[data-label="Lượt dùng"]{grid-column:1;grid-row:3;justify-self:start}
- .ad-app .ad-promo-table td[data-label="Mã giảm"]:not(:has(.ad-muted))~td[data-label="Lượt dùng"]{grid-row:4}
- .ad-app .ad-promo-table :is(td[data-label="Trạng thái"],td:last-child){grid-row:3}
+ .ad-app .ad-menu-table{display:block;min-width:0}
+ .ad-app .ad-menu-table thead,.ad-app .ad-menu-table :is(td[data-label="Danh mục"],.ad-code,.ad-edit-button svg){display:none}
+ .ad-app .ad-menu-table tbody{display:block;border-radius:1.25rem;background:#fff;overflow:hidden;box-shadow:0 1px 2px rgb(43 27 21/.04),0 6px 20px rgb(43 27 21/.05)}
+ .ad-app .ad-menu-table tr{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto 1fr;gap:0 .75rem;padding:.75rem 0 .75rem 1rem;border:0;background:none}
+ .ad-app .ad-menu-table tr+tr{border-top:1px solid var(--border)}
+ .ad-app .ad-menu-table td,.ad-app .ad-menu-table td:first-child{width:auto;min-width:0;padding:0;border:0;white-space:normal}
+ .ad-app .ad-menu-table td:first-child{grid-row:1/3}
+ .ad-app .ad-menu-table td:first-child>div{align-items:flex-start;gap:.75rem}
+ .ad-app .ad-menu-table td:first-child b{display:block;font-size:15px;line-height:1.35}
+ .ad-app .ad-menu-table :is(img,.ad-image-placeholder){width:3.5rem;height:3.5rem;border-radius:.9rem}
+ .ad-app .ad-menu-table small{margin-top:2px;font-size:13px;line-height:1.4}
+ .ad-app .ad-menu-table b+small{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+ .ad-app .ad-menu-table .ad-mobile-category{display:block!important;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+ .ad-app .ad-menu-table td[data-label="Đơn giá"]{grid-area:1/2;padding-right:1rem;text-align:right;font-size:15px;line-height:1.35}
+ /* The pencil spreads over the whole row, below the switch. */
+ .ad-app .ad-menu-table td:last-child{position:absolute;inset:0}
+ .ad-app .ad-menu-table .ad-edit-button{width:100%;height:100%;border-radius:0;background:none}
+ .ad-app .ad-menu-table td[data-label="Trạng thái"]{z-index:1;grid-area:2/2;justify-self:end;align-self:end;padding:.5rem 1.15rem .15rem .5rem}
+ .ad-app .ad-menu-table .ad-sale-toggle>span{display:none}
+ .ad-app .ad-menu-table [data-slot=switch]{scale:1.15}
 }
+
+/* Offers */
+.ow-app .ad-promos li{padding-right:0!important}
+.ad-promos li>button:first-child{display:flex;align-items:center;gap:.75rem;flex:1;min-width:0;min-height:3rem}
+.ad-promos i{display:grid;place-items:center;width:2.75rem;height:2.75rem;flex:none;border-radius:.95rem;background:var(--accent);color:var(--primary)}
+.ad-promos i svg{width:20px;height:20px}
+.ad-promos small{white-space:normal}
+.ad-promos .off :is(i,span){opacity:.6}
+.ow-app .ad-promos [data-slot=switch]{margin:0 1.1rem 0 .35rem;scale:1.15}
 
 /* Older pages inside the phone shell: the bar already shows the title, and numbers can wait for a larger screen. */
 .ow-app.compact .ad-content h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .ow-app.compact .ad-catalog-heading{display:none}
 .ow-app.compact .ad-page-heading{margin-bottom:.75rem}
+.ow-app.compact .ad-content [data-slot=button],.ow-app.compact .ad-content :is([data-slot=toggle-group-item],[data-slot=select-trigger]){min-height:2.75rem}
+.ow-app.compact .ad-content :is([data-slot=button][data-size^=icon],.ad-calendar [data-slot=button],.studio-langs button){min-width:2.75rem}
+.ow-app.compact .ad-calendar [data-slot=input]{height:2.75rem;width:9rem}
+.ow-app.compact .ad-catalog-controls{grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}
+.ow-app.compact .ad-catalog-controls :is(.ad-search,[data-slot=select-trigger]:nth-child(2):last-child){grid-column:1/-1}
+.ow-app.compact .ad-catalog-controls [data-slot=select-trigger]{font-size:14px}
 .ow-app.compact .ad-menu-heading .ad-action-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;gap:.5rem}
 .ow-app.compact .ow-long{display:none}
 .ow-app.compact .ow-short{display:inline}
 .ow-app.compact .ad-menu-heading .ad-action-row [data-slot=button]{height:2.75rem;padding-inline:.5rem;font-size:13px}
 .ow-app.compact .ad-menu-heading .ad-action-row .ad-primary{order:-1;grid-column:1/-1;height:3rem;font-size:15px}
-.ad-used{display:none}
-.ow-app.compact .ad-used{display:inline;color:var(--muted-foreground)}
 
 /* Kitchen: read from an arm's length away */
 .ow-bep main{padding:0 1rem calc(1.5rem + env(safe-area-inset-bottom))}

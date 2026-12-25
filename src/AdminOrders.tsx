@@ -16,7 +16,7 @@ import { printTickets, ticketOf } from '@/lib/print-ticket';
 import { api, ApiFailure } from '@/lib/api';
 import { tenant } from '@/lib/tenant';
 import {
-  ago, clock, dayAndTime, dayOf, dishCount, money, orderLabel, orderNo, refusals, refusalText, statusLabels, when,
+  ago, clock, dayAndTime, dayOf, dishCount, money, orderLabel, orderNo, refusals, refusalText, span, statusLabels, when,
   type Order,
 } from './admin-data';
 
@@ -148,7 +148,7 @@ function OpenOrder({ order, now, busy, act, open, retime }: { order: Order; now:
       <p className={'ow-wish' + (ready ? ' done' : late ? ' late' : '')}>
         {ready ? <Check aria-hidden/> : <Timer aria-hidden/>}
         {ready ? 'Sẵn sàng, chờ khách lấy'
-          : order.due_at ? 'Xong lúc ' + when(order.due_at, now) + (late ? ' · trễ ' + -left + ' phút' : left < 60 ? ' · còn ' + left + ' phút' : '')
+          : order.due_at ? 'Xong lúc ' + when(order.due_at, now) + (late ? ' · trễ ' + span(-left) : left < 60 ? ' · còn ' + left + ' phút' : '')
           : statusLabels[order.status]}
       </p>
       <Dishes order={order}/>

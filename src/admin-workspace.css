@@ -43,16 +43,16 @@ html.ad-document {
 .ad-brand{display:flex;gap:11px;align-items:center;padding:0 9px 8px}
 .ad-brand>span{background:var(--primary);color:white;border-radius:14px;display:grid;place-items:center;width:40px;height:40px}
 .ad-brand b{font-size:17px;letter-spacing:-.025em}
-.ad-brand small{display:block;color:#cdb5a9;font-size:11px}
+.ad-brand small{display:block;color:#cdb5a9;font-size:12px}
 .ad-app .ad-sidebar nav{display:grid;gap:3px;padding-bottom:18px}
 .ad-app .ad-sidebar nav button{position:relative;gap:11px;height:39px;justify-content:flex-start;padding-inline:13px;font-size:13px;font-weight:500;color:#e9d9d0}
 .ad-app .ad-sidebar nav button svg{width:17px;height:17px}
 .ad-app .ad-sidebar nav button[data-section]{margin-top:34px}
-.ad-app .ad-sidebar nav button[data-section]::after{content:attr(data-section);position:absolute;top:-22px;left:13px;font-weight:600;color:#b99d90;font-size:11px;pointer-events:none}
+.ad-app .ad-sidebar nav button[data-section]::after{content:attr(data-section);position:absolute;top:-22px;left:13px;font-weight:600;color:#b99d90;font-size:12px;pointer-events:none}
 .ad-app .ad-sidebar nav button:hover,.ad-app .ad-store-link:hover{background:#402920;color:white}
 .ad-app .ad-sidebar nav button[aria-current=page]{background:var(--primary);color:white;font-weight:600}
 .ad-app .ad-sidebar nav button[aria-current=page] svg{color:white}
-.ad-app .ad-sidebar nav button b{margin-left:auto;min-width:20px;line-height:19px;font-size:11px;border-radius:999px;background:var(--amber);color:var(--rail);padding:0 5px;text-align:center}
+.ad-app .ad-sidebar nav button b{margin-left:auto;min-width:20px;line-height:19px;font-size:12px;border-radius:999px;background:var(--amber);color:var(--rail);padding:0 5px;text-align:center}
 .ad-store-link{margin-top:auto;justify-content:start;color:#e9d9d0;border:1px solid #5f463b;min-height:40px;font-size:13px}
 .ad-store-link svg:last-child{margin-left:auto}
 .ad-app .ad-preview{padding:7px 12px;font-size:12px;background:#fff4dc;color:#704517;margin-bottom:16px}
@@ -91,7 +91,7 @@ html.ad-document {
 .ad-pending :is(td,th):last-child{width:44px;color:var(--muted-foreground)}
 .ad-queue-guest{display:flex;align-items:center;gap:10px;white-space:normal;overflow-wrap:anywhere}
 .ad-queue-guest b{font-weight:600}
-.ad-queue-guest small{display:block;margin-top:4px;color:var(--muted-foreground);font-size:11px}
+.ad-queue-guest small{display:block;margin-top:4px;color:var(--muted-foreground);font-size:12px}
 .ad-queue-guest svg{height:34px;width:34px;padding:8px;flex:none;border-radius:50%;background:var(--secondary);color:var(--primary)}
 .ad-app .ad-hourly{height:192px;margin-bottom:14px;aspect-ratio:auto;margin-inline:8px}
 .ad-volume footer{min-height:48px;border-top:1px solid var(--border);margin-top:auto}
@@ -104,7 +104,7 @@ html.ad-document {
 .ad-app .ad-order-tabs [data-slot=tabs-trigger]{flex:none;gap:7px;background:white;border:1px solid var(--border);color:var(--muted-foreground);padding:7px 13px;font-size:13px;min-height:34px;height:auto}
 .ad-app .ad-order-tabs [data-slot=tabs-trigger][data-state=active]{background:var(--accent);color:var(--accent-foreground);border-color:#ecc8b9}
 .ad-app .ad-catalog-controls :is(.ad-search,[data-slot=select-trigger]){background:white;border-color:var(--input)}
-.ad-app .ad-menu-table th,.ad-app .ad-promo-table th{background:#faf7f4;font-size:12px;color:var(--muted-foreground)}
+.ad-app .ad-menu-table th{background:#faf7f4;font-size:12px;color:var(--muted-foreground)}
 .ad-app .ad-menu-table td{padding-block:13px}
 .ad-app .ad-catalog-stat{gap:8px;padding:15px 18px}
 .ad-app .ad-catalog-stat svg{color:var(--primary)}
@@ -167,7 +167,7 @@ html.ad-document {
  .ad-volume [data-slot=empty],.ad-queue [data-slot=empty]{padding:24px 14px 30px}
 }
 @media(max-width:370px){
- .ad-total>div{font-size:11px}
+ .ad-total>div{font-size:12px}
  .ad-total>div svg{display:none}
  .ad-total strong{font-size:20px}
 }
@@ -185,10 +185,9 @@ html.ad-document {
  .ad-app .ad-catalog-count .ad-catalog-stat{flex:1;display:block;padding:12px 8px;border:0;border-radius:0;text-align:center}
  .ad-app .ad-catalog-count .ad-catalog-stat+.ad-catalog-stat{border-left:1px solid var(--border)}
  .ad-app .ad-catalog-count .ad-catalog-stat svg{display:none}
- .ad-app .ad-catalog-count .ad-catalog-stat span{display:block;font-size:11px;line-height:1.35;min-height:30px}
+ .ad-app .ad-catalog-count .ad-catalog-stat span{display:block;font-size:12px;line-height:1.35;min-height:30px}
  .ad-app .ad-catalog-count .ad-catalog-stat p{font-size:0;margin:4px 0 0}
  .ad-app .ad-catalog-count .ad-catalog-stat b{font-size:18px}
- .ad-app .ad-menu-table td:first-child{padding-block:0}
 }
 @media(max-width:400px){
  .ad-app .ad-catalog-controls{grid-template-columns:1fr;gap:6px}

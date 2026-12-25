@@ -5,15 +5,15 @@ import { SearchField } from '@/components/SearchField';
 import { ConfirmDelete } from '@/components/ConfirmDelete';
 import {useEffect,useState} from 'react';
 import {toast} from 'sonner';
-import {BadgePercent,Clock,PauseCircle,Pencil,Plus,Search,Ticket,Trash2,TrendingUp} from 'lucide-react';
+import {BadgePercent,Clock,PauseCircle,Plus,Search,Ticket,Trash2,TrendingUp} from 'lucide-react';
 import {Dialog,DialogContent,DialogHeader,DialogTitle} from '@/components/ui/dialog';
-import {Table,TableHeader,TableBody,TableRow,TableHead,TableCell} from '@/components/ui/table';
+import {Skeleton} from '@/components/ui/skeleton';
+import {RowButton} from '@/components/RowButton';
 import {Button} from '@/components/ui/button';
 import {Input} from '@/components/ui/input';
 import {Label} from '@/components/ui/label';
 import {Textarea} from '@/components/ui/textarea';
 import {Switch} from '@/components/ui/switch';
-import {Badge as StatusBadge} from '@/components/ui/badge';
 import {Card} from '@/components/ui/card';
 import {Select,SelectContent,SelectItem,SelectTrigger,SelectValue} from '@/components/ui/select';
 import {money} from './admin-data';
@@ -67,6 +67,12 @@ const blank=():Promo=>({id:crypto.randomUUID(),name:'',description:'',type:'cart
 
 const isPercent=(t:PromoType)=>t==='cart_percent'||t==='item_percent';
 const isAmount=(t:PromoType)=>t==='cart_amount';
+
+const summary=(p:Promo)=>[
+ !USABLE.includes(p.type)&&'Chưa áp dụng được',
+ isPercent(p.type)?'Giảm '+p.percent+'%':isAmount(p.type)?'Giảm '+money(p.amount_cents):TYPE_LABELS[p.type],
+ p.min_order_cents>0&&'đơn từ '+money(p.min_order_cents),
+].filter(Boolean).join(' · ');
 
 function windowLabel(p:Promo){
  if(p.display==='coupon_only')return p.coupon?('Mã: '+p.coupon):'Chỉ dùng mã';
@@ -143,19 +149,15 @@ export function AdminPromotions({preview}:{preview:boolean}){
    <Select value={status} onValueChange={setStatus}><SelectTrigger aria-label="Trạng thái ưu đãi" className="w-48"><SelectValue/></SelectTrigger><SelectContent><SelectItem value="ALL">Tất cả trạng thái</SelectItem><SelectItem value="ON">Đang chạy</SelectItem><SelectItem value="OFF">Tạm dừng</SelectItem></SelectContent></Select>
   </div>
 
-  {loading?<p role="status" className="ad-muted">Đang tải ưu đãi…</p>:<div className="ad-table-wrap"><Table className="ad-menu-table ad-promo-table">
-   <TableHeader><TableRow><TableHead>Ưu đãi</TableHead><TableHead>Mã giảm</TableHead><TableHead>Khung hiển thị</TableHead><TableHead>Lượt dùng</TableHead><TableHead>Trạng thái</TableHead><TableHead><span className="sr-only">Thao tác</span></TableHead></TableRow></TableHeader>
-   <TableBody>{visible.map(p=><TableRow key={p.id}>
-    <TableCell><div><span className="ad-promo-icon"><Ticket size={18}/></span><span><b>{p.name}</b><small>{!USABLE.includes(p.type)&&<strong>Chưa áp dụng được · </strong>}{TYPE_LABELS[p.type]}{isPercent(p.type)?` · −${p.percent}%`:isAmount(p.type)?` · −${money(p.amount_cents)}`:''}{p.min_order_cents?` · đơn từ ${money(p.min_order_cents)}`:''}</small></span></div></TableCell>
-    <TableCell data-label="Mã giảm">{p.coupon?<StatusBadge variant="secondary" className="ad-category-badge">{p.coupon}</StatusBadge>:<span className="ad-muted">—</span>}</TableCell>
-    <TableCell data-label="Khung hiển thị"><span className="ad-promo-window">{p.display==='limited'&&<Clock size={13}/>}{windowLabel(p)}</span></TableCell>
-    <TableCell data-label="Lượt dùng"><b>{p.used}</b><span className="ad-used"> lượt</span></TableCell>
-    <TableCell data-label="Trạng thái"><div className="ad-sale-toggle"><Switch aria-label={'Bật ưu đãi '+p.name} checked={p.active} disabled={busy} onCheckedChange={active=>void toggleActive(p,active)}/><span>{p.active?'Đang chạy':'Tạm dừng'}</span></div></TableCell>
-    <TableCell><Button variant="ghost" size="icon" className="ad-edit-button" aria-label={'Sửa '+p.name} onClick={()=>{clearFormError();setIsNew(false);setEditor({...p});}}><Pencil size={16}/></Button></TableCell>
-   </TableRow>)}</TableBody>
-  </Table>
-  {!visible.length&&<Empty className="ad-empty gap-2"><Search size={28}/><EmptyTitle>Chưa có ưu đãi phù hợp</EmptyTitle><EmptyDescription>Đổi bộ lọc hoặc thêm ưu đãi mới.</EmptyDescription></Empty>}
-  </div>}
+  {loading?<Skeleton role="status" aria-label="Đang tải ưu đãi" className="h-40 rounded-2xl"/>:visible.length?<ul className="ow-rows ad-promos">
+   {visible.map(p=><li key={p.id} className={p.active?undefined:'off'}>
+    <RowButton onClick={()=>{clearFormError();setIsNew(false);setEditor({...p})}}>
+     <i aria-hidden><Ticket/></i>
+     <span><b>{p.name}</b><small>{summary(p)}</small><small>{windowLabel(p)}{p.used>0&&' · đã dùng '+p.used+' lần'}</small></span>
+    </RowButton>
+    <Switch aria-label={'Bật ưu đãi '+p.name} checked={p.active} disabled={busy} onCheckedChange={active=>void toggleActive(p,active)}/>
+   </li>)}
+  </ul>:<Empty className="ad-empty gap-2"><Search size={28}/><EmptyTitle>Chưa có ưu đãi phù hợp</EmptyTitle><EmptyDescription>Đổi bộ lọc hoặc thêm ưu đãi mới.</EmptyDescription></Empty>}
 
   {editor&&<Modal title={isNew?'Thêm ưu đãi mới':'Chỉnh sửa ưu đãi'} close={()=>setEditor(null)}>
    <form onSubmit={e=>{e.preventDefault();void save();}}><div className="ad-editor-body">

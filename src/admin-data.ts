@@ -58,10 +58,12 @@ export const dayAndTime = (at: string | number | Date) =>
   new Date(at).toLocaleString('de-DE', { ...zone, day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
 /** "18:30" today, "26.12., 18:30" on any other day. */
 export const when = (at: string, now = Date.now()) => (dayOf(at) === dayOf(now) ? clock(at) : dayAndTime(at));
-/** "vừa xong", "3 phút", "2 giờ". */
+/** "8 phút", "3 giờ", "2 ngày". */
+export const span = (minutes: number) =>
+  minutes < 60 ? minutes + ' phút' : minutes < 1440 ? Math.floor(minutes / 60) + ' giờ' : Math.floor(minutes / 1440) + ' ngày';
 export function ago(at: string, now: number) {
   const minutes = Math.floor((now - Date.parse(at)) / 60_000);
-  return minutes < 1 ? 'vừa xong' : minutes < 60 ? minutes + ' phút' : Math.floor(minutes / 60) + ' giờ';
+  return minutes < 1 ? 'vừa xong' : span(minutes);
 }
 
 const minutesAgo = (minutes: number) => new Date(Date.now() - minutes * 60_000).toISOString();

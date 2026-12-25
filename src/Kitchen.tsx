@@ -11,7 +11,7 @@ import { printTickets } from '@/lib/print-ticket';
 import { useBell, useWakeLock } from '@/lib/ring';
 import { api, ApiFailure } from '@/lib/api';
 import { tenantKey } from '@/lib/tenant';
-import { clock, dayOf, orderLabel, orderNo, when } from './admin-data';
+import { clock, dayOf, orderLabel, orderNo, span, when } from './admin-data';
 import './admin-theme.css';
 import './admin-workspace.css';
 import './owner.css';
@@ -88,7 +88,7 @@ function Bon({ ticket, now, fresh, busy, ticked, tick, finish }: {
         {ticket.dueAt && (
           <time dateTime={ticket.dueAt}>
             <b>{when(ticket.dueAt, now)}</b>
-            {left !== null && left < 60 && <small>{left < 0 ? 'trễ ' + -left + ' phút' : 'còn ' + left + ' phút'}</small>}
+            {left !== null && left < 60 && <small>{left < 0 ? 'trễ ' + span(-left) : 'còn ' + left + ' phút'}</small>}
           </time>
         )}
       </header>

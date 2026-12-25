@@ -120,7 +120,7 @@
   gap: 4px;
 }
 .studio .studio-langs button {
-  font-size: 11px;
+  font-size: 12px;
   padding: 5px 8px;
 }
 .studio .drop {
@@ -198,6 +198,12 @@
   color: var(--muted-foreground);
 }
 @media (max-width: 760px) {
+  .studio .report-dates {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .studio .report-dates > :last-child {
+    grid-column: 1/-1;
+  }
   .studio .split {
     grid-template-columns: minmax(0, 1fr);
   }

@@ -90,8 +90,8 @@ export function MediaLibrary({ preview, pick }: { preview: boolean; pick?: (a: A
         }}
       >
         <Upload size={20} />
-        {progress || 'Thả ảnh vào đây hoặc chọn từ máy'}
-        <small>JPG, PNG, WebP · tối đa 5 MB trước nén</small>
+        {progress || 'Chọn ảnh từ máy'}
+        <small>JPG, PNG, WebP · tối đa 5 MB mỗi ảnh</small>
         <Input
           multiple
           hidden

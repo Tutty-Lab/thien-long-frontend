@@ -5,7 +5,6 @@
 .ad-app .ad-page-heading { margin-bottom: 20px; flex-wrap: wrap; gap: 14px; }
 .ad-app .ad-action-row { min-width: 0; max-width: 100%; flex-wrap: wrap; gap: 8px; }
 .ad-app :is([data-slot=card],.ad-surface,.ad-table-wrap) { border-radius: 16px; box-shadow: none; min-width: 0; }
-.ad-cat-row-info { overflow-wrap: anywhere; white-space: normal; }
 .ad-app .ad-search { height: 42px; background: var(--card); border-radius: 999px; }
 .ad-app .ad-search [data-slot=input-group-control] {
   min-height: 0; height: 100%; border: none; border-radius: inherit;
@@ -47,9 +46,6 @@
 .ad-document .ad-editor [data-slot=select-trigger] { white-space: normal; height: auto; min-height: 40px; text-align: left; }
 .ad-document .ad-editor [data-slot=select-value] { display: block; }
 @media (max-width: 460px) {
-  .ad-document .ad-editor .ad-form-grid { grid-template-columns: minmax(0,1fr); }
+  .ad-document .ad-editor .ad-form-grid:not(.pair) { grid-template-columns: minmax(0,1fr); }
   .ad-document .ad-editor footer { flex-wrap: wrap; }
-  .ad-document .ad-editor .ad-cat-row { flex-wrap: wrap; }
-  .ad-document .ad-editor .ad-opt-row { flex-wrap: wrap; }
-  .ad-document .ad-editor .ad-opt-row input:first-child { flex-basis: 100%; }
 }

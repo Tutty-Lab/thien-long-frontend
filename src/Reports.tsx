@@ -46,8 +46,8 @@ function Bars({ data, revenue = false }: { data: { label: string; value: number 
     <ChartContainer className="aspect-auto h-[202px] w-full" config={{value:{label:revenue?"Doanh thu":"Đơn hàng",color:revenue?"var(--primary)":"#8c6b5c"}}}>
       <BarChart data={data} margin={{ left: 0, right: 12, top: 10 }}>
         <CartesianGrid vertical={false} strokeDasharray="4 4" />
-        <XAxis dataKey="label" fontSize={11} minTickGap={22} axisLine={false} tickLine={false} />
-        <YAxis width={42} fontSize={11} axisLine={false} tickLine={false} allowDecimals={revenue} />
+        <XAxis dataKey="label" fontSize={12} minTickGap={22} axisLine={false} tickLine={false} />
+        <YAxis width={42} fontSize={12} axisLine={false} tickLine={false} allowDecimals={revenue} />
         <ChartTooltip content={<ChartTooltipContent formatter={v=><strong>{revenue ? money(Number(v)*100) : String(v)+" đơn"}</strong>}/>}/>
         <Bar dataKey="value" radius={[5, 5, 0, 0]} fill="var(--color-value)" isAnimationActive={false} maxBarSize={40} />
       </BarChart>
@@ -96,7 +96,7 @@ export function Reports({ preview }: { preview: boolean }) {
           ))}
           <small>Giờ Berlin</small>
         </div>
-        <div className="fields">
+        <div className="fields report-dates">
           <Label>
             Từ ngày
             <Input type="date" value={from} onChange={(e) => F(e.target.value)} />

@@ -91,7 +91,14 @@ const assert = require('node:assert/strict');
           await page.locator('[aria-label="Tiêu đề de"]').fill('Willkommen');
         }
         if (i === 8) await page.getByRole('button',{name:'Viết bài'}).click();
-        if (i === 11) await page.getByText('+ Tạo thông báo').click();
+        if (i === 11) {
+          await page.getByRole('button', { name: 'Tạo thông báo' }).click();
+          const sheet = page.getByRole('dialog');
+          await sheet.getByRole('button', { name: 'Lưu thông báo' }).waitFor();
+          assert(await sheet.evaluate((el) => el.scrollWidth <= el.clientWidth + 1), 'Announcement editor overflow');
+          await page.keyboard.press('Escape');
+          await sheet.waitFor({ state: 'detached' });
+        }
         if (i === 10) {
           await page.getByText('30 ngày').click();
           if (width === 1489) {
