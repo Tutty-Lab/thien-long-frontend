@@ -1,5 +1,6 @@
 // A table the guest has booked and now chooses dishes for. The page is opened with ?reservierung=<id>&um=<time>&personen=<n>.
-import {tenantKey} from './tenant';
+import {paths} from '../landing-content';
+import {tenantKey, withTenant} from './tenant';
 
 export type BookedTable = {id: string; at: string; guests: number};
 const KEY = tenantKey('order-booking');
@@ -12,6 +13,10 @@ export function parseBookedTable(value: unknown, now = Date.now()): BookedTable 
   if (typeof id !== 'string' || !UUID.test(id) || !(time > now) || !Number.isInteger(people) || people < 1 || people > 30) return null;
   return {id, at: new Date(time).toISOString(), guests: people};
 }
+
+/** Where the guest chooses the dishes for this table. */
+export const bookedTableHref = ({id, at, guests}: BookedTable) =>
+  withTenant(paths.order + '?' + new URLSearchParams({reservierung: id, um: at, personen: String(guests)}));
 
 export function storeBookedTable(table: BookedTable | null) {
   try { table ? sessionStorage.setItem(KEY, JSON.stringify(table)) : sessionStorage.removeItem(KEY); } catch { /* Private browsing: the address still has it. */ }

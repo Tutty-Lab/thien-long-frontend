@@ -9,7 +9,8 @@ const assert = require('node:assert/strict');
       errors = [];
     page.on('pageerror', (e) => errors.push(e.message));
     let admin = true,
-      enabled = false;
+      enabled = false,
+      preorder = false;
     const article = {
       id: '1',
       slug: 'test-post',
@@ -29,6 +30,7 @@ const assert = require('node:assert/strict');
           ? {
               lastDate: '2099-12-01',
               max_party: 5,
+              preorder,
               slots: [{ at: '2099-10-01T10:00:00.000Z', time: '12:00', remaining: 3 }],
             }
           : action === 'reservations'
@@ -160,6 +162,20 @@ const assert = require('node:assert/strict');
     await check('booking');
     await page.locator('.rh-reserve form button').click();
     await page.getByText(/#sample-i/).waitFor();
+    // Dishes for the table: offered only where the shop wants them.
+    const dishes = page.locator('.rh-reserve a[href*="reservierung="]');
+    assert.equal(await dishes.count(), 0);
+    preorder = true;
+    await page.reload();
+    await date.fill('2099-10-01');
+    await page.locator('.rh-reserve select').selectOption({ index: 1 });
+    await page.locator('input[name="name"]').fill('Demo');
+    await page.locator('input[name="phone"]').fill('123456789');
+    await page.locator('input[name="party_size"]').fill('3');
+    await page.locator('.rh-reserve form button').click();
+    await dishes.waitFor();
+    await check('booked');
+    assert.equal(await dishes.getAttribute('href'), '/online-bestellen/?reservierung=sample-id&um=2099-10-01T10%3A00%3A00.000Z&personen=3');
     assert.deepEqual(errors, []);
     console.log(
       JSON.stringify({
@@ -171,6 +187,7 @@ const assert = require('node:assert/strict');
         blog: true,
         disabledBooking: true,
         bookingRequest: true,
+        bookingDishes: true,
         mediaMultiUpload: true,
         reportDownload: true,
       }),

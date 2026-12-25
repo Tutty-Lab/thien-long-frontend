@@ -88,7 +88,7 @@ export const markSearch = (marks: readonly string[]) =>
 
 export const FACTS: Record<Lang, {allergens: string; additives: string; none: string; unknown: string; source: string; hint: string}> = {
   de: {
-    allergens: 'Allergene', additives: 'Zusatzstoffe', none: 'laut Restaurant keine',
+    allergens: 'Allergene', additives: 'Zusatzstoffe', none: 'keine, laut Restaurant',
     unknown: 'Zu Allergenen und Zusatzstoffen gibt es für dieses Gericht noch keine Angaben. Bei einer Allergie bitte vor der Bestellung nachfragen',
     source: 'Angaben vom Restaurant. Bei einer Allergie bitte zusätzlich nachfragen',
     hint: 'Allergene und Zusatzstoffe stehen bei jedem Gericht: einfach antippen.',

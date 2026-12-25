@@ -20,6 +20,9 @@
 .shop-page form button { height: 52px; border: 0; border-radius: 12px; background: var(--om-accent); color: #fff; font-size: 16px; font-weight: 650; }
 .shop-page form button:enabled:hover { background: var(--om-accent-strong); color: #fff; }
 .shop-page form button:disabled { background: #c9b9ae; opacity: 1; }
+.shop-page .booking-sent { display: grid; gap: 14px; margin-top: 20px; }
+.shop-page .booking-sent a { justify-self: start; height: 52px; padding-inline: 24px; border: 0; border-radius: 12px; background: var(--om-accent); color: #fff; font-size: 16px; font-weight: 650; }
+.shop-page .booking-sent a:hover { background: var(--om-accent-strong); }
 .shop-page .public-blocks { width: auto; margin: 0; }
 .shop-page .article-copy, .shop-page .article-copy :is(h2, h3) { font-family: inherit; }
 @media (max-width: 480px) { .shop-page form { grid-template-columns: minmax(0, 1fr); } }
