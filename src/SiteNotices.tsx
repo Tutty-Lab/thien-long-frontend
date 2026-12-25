@@ -1,4 +1,4 @@
-import { apiUrl, tenantKey } from './lib/tenant';
+import { apiUrl, tenantKey, withTenant } from './lib/tenant';
 import { Button } from '@/components/ui/button';
 import { useEffect, useState } from 'react';
 import { X } from 'lucide-react';
@@ -77,7 +77,7 @@ export function SiteNotices({ language }: { language: Language }) {
           <p>{translate(a.content.body, language)}</p>
         </div>
         {a.content.ctaHref && (
-          <a href={a.content.ctaHref} onClick={() => dialog && close(a)}>
+          <a href={withTenant(a.content.ctaHref)} onClick={() => dialog && close(a)}>
             {label || a.content.ctaHref}
           </a>
         )}

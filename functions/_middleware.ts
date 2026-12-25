@@ -22,7 +22,10 @@ export async function onRequest({request, env, next}: Context) {
   if (flagship || path === '/superadmin') return APP.test(path) ? env.ASSETS.fetch(new URL('/app', url)) : next();
   if (path === '/robots.txt') return page(shopRobots(url.origin), 200, 'text/plain');
   if (path === '/sitemap.xml') return page(shopSitemap(url.origin), 200, 'application/xml');
-  if (/\.\w+$/.test(path)) return next();
+  if (/\.\w+$/.test(path)) {
+    const file = await next();
+    if (file.status !== 404) return file; // the page for missing files is Thiên Long's
+  }
 
   const [shell, answer] = await Promise.all([
     env.ASSETS.fetch(new URL('/shop-shell', url)).then(response => response.text()),
@@ -33,7 +36,7 @@ export async function onRequest({request, env, next}: Context) {
   if (!answer?.ok) return page(fill('<title>Online bestellen</title><meta name="robots" content="noindex"/>'), answer?.status === 404 ? 404 : 503);
   const shop = await answer.json() as ShopState;
   const known = !!publicPage(path);
-  // On a shared host the address is not the shop's own; a host nobody has registered shows Thiên Long.
+  // On a shared host the address is not the shop's own, and Thiên Long is to be found at its own website.
   const indexed = known && !tenant && shop.slug !== FLAGSHIP;
   return page(fill(shopHead(shop, path, {origin: url.origin, indexed}), shop.language), known || APP.test(path) ? 200 : 404);
 }

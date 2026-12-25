@@ -323,7 +323,7 @@ export function AdminPortal() {
     formError('Phiên đăng nhập đã hết hạn.');
   }, [orders.problem, authenticated, signOut]);
   const logout = async () => {
-    if (preview) { location.href = '/admin'; return; }
+    if (preview) { location.href = withTenant('/admin'); return; }
     setBusy(true);
     try {
       await forgetDevice().catch(() => {}); // needs the session that is about to end
@@ -387,7 +387,7 @@ export function AdminPortal() {
         )}
         <main className="ad-content">
           {compact && fromOperator() && <a className="ow-operator" href="/superadmin"><ChevronLeft/>Superadmin</a>}
-          {preview && <div className="ad-preview" role="status"><span>Dữ liệu mẫu · Không lưu thay đổi</span><a href="/admin">Thoát xem thử</a></div>}
+          {preview && <div className="ad-preview" role="status"><span>Dữ liệu mẫu · Không lưu thay đổi</span><a href={withTenant('/admin')}>Thoát xem thử</a></div>}
           {orders.problem === 'offline' && <p className="ow-offline" role="alert"><WifiOff/>Mất kết nối, có thể đang thiếu đơn mới. Đang thử lại…</p>}
           {bell.blocked && !preview && <p className="ow-tap" role="status"><BellRing/>Chạm vào màn hình để bật chuông báo đơn.</p>}
           <Mishap key={page}>

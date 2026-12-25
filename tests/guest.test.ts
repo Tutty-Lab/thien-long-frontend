@@ -102,6 +102,7 @@ test('links, calls and stored data stay with the shop in the address', () => {
   assert.equal(apiUrl('order&id=1'), '/api/index?action=order&id=1&tenant=pho-viet');
   assert.equal(withTenant('/checkout'), '/checkout?tenant=pho-viet');
   assert.equal(withTenant('/online-bestellen/?tisch=4#menu'), '/online-bestellen/?tisch=4&tenant=pho-viet#menu');
+  for (const elsewhere of ['https://pho.example/', '//pho.example/', 'mailto:pho@host.example', '#top', '']) assert.equal(withTenant(elsewhere), elsewhere);
   assert.equal(tenantKey('pickup-cart'), 'pickup-cart:pho-viet');
   assert.equal(phoneHref('07321 / 00 00-00'), 'tel:07321000000');
 });

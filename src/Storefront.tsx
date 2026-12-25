@@ -493,10 +493,10 @@ export function Storefront(){
  if (checkoutPage) {
    const regular = lines.reduce((sum, line) => sum + Math.round(line.regular * 100) * line.quantity, 0) / 100;
    const fields = [
-     {key:'name', label:t('name'), autoComplete:'name', min:2},
-     {key:'phone', label:t('phone'), autoComplete:'tel', min:7},
+     {key:'name', label:t('name'), autoComplete:'name', valid:customer.name.trim().length>=2},
+     {key:'phone', label:t('phone'), autoComplete:'tel', valid:customer.phone.replace(/\D/g,'').length>=7},
    ] as const;
-   const validContact = atTable ? /^[A-Za-z0-9][A-Za-z0-9-]{0,15}$/.test(tableNumber.trim()) : fields.every(({key,min})=>customer[key].trim().length>=min);
+   const validContact = atTable ? /^[A-Za-z0-9][A-Za-z0-9-]{0,15}$/.test(tableNumber.trim()) : fields.every(field=>field.valid);
    const CO=CHECKOUT_TEXT[lang];
    const secondsLeft=Math.max(0,Math.ceil((resendAt-tick)/1000));
    const busy=sending||codeSending;
@@ -519,7 +519,7 @@ export function Storefront(){
    const fieldError=(key:'name'|'phone')=>key==='name'?CO.nameError:CO.phoneError;
    const focusFirstInvalid=()=>{
      setTouched({name:true,phone:true,table:true});
-     const id=atTable?'pc-table':'pc-'+(fields.find(({key,min})=>customer[key].trim().length<min)?.key??'name');
+     const id=atTable?'pc-table':'pc-'+(fields.find(field=>!field.valid)?.key??'name');
      requestAnimationFrame(()=>document.getElementById(id)?.focus());
    };
    return <ReducedMotionConfig><main className="order-menu pickup-checkout">
@@ -644,8 +644,8 @@ export function Storefront(){
                      aria-invalid={touched.table&&!validContact||undefined} aria-describedby={touched.table&&!validContact?'pc-table-error':undefined}
                      onChange={e=>setTableNumber(e.target.value)} onBlur={()=>setTouched(prev=>({...prev,table:true}))}/>
                    {touched.table&&!validContact && <p className="pc-error" id="pc-table-error">{t('tableError')}</p>}
-                 </Field> : fields.map(({key,label,autoComplete,min})=>{
-                   const invalid=!!touched[key] && customer[key].trim().length<min;
+                 </Field> : fields.map(({key,label,autoComplete,valid})=>{
+                   const invalid=!!touched[key] && !valid;
                    const describedBy=[invalid?`pc-${key}-error`:'',key==='phone'&&needsCode?'pc-phone-help':''].filter(Boolean).join(' ')||undefined;
                    return <Field key={key} className="gap-1.5" data-invalid={invalid||undefined}>
                      <FieldLabel htmlFor={'pc-'+key}>{label}</FieldLabel>
